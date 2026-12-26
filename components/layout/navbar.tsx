@@ -10,7 +10,13 @@ function isActive(pathname: string, href: string): boolean {
   return path === "/" ? pathname === "/" : pathname.startsWith(path);
 }
 
-type NavIconName = "home" | "book" | "bookmark" | "info" | "settings";
+type NavIconName =
+  | "home"
+  | "book"
+  | "bookmark"
+  | "changelog"
+  | "info"
+  | "settings";
 
 function NavIcon({ name }: { name: NavIconName }) {
   return (
@@ -39,6 +45,13 @@ function NavIcon({ name }: { name: NavIconName }) {
       {name === "bookmark" && (
         <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
       )}
+      {name === "changelog" && (
+        <>
+          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+          <path d="M3 3v5h5" />
+          <path d="M12 7v5l4 2" />
+        </>
+      )}
       {name === "info" && (
         <>
           <circle cx="12" cy="12" r="10" />
@@ -59,12 +72,49 @@ function NavIcon({ name }: { name: NavIconName }) {
 export default function Navbar() {
   const pathname = usePathname();
   const strings = dictionaries[useLocale()];
-  const navLinks: { label: string; href: string; icon: NavIconName }[] = [
-    { label: strings.navHome, href: "/", icon: "home" },
-    { label: strings.navRead, href: "/quran-apps?page=1", icon: "book" },
-    { label: strings.navBookmarks, href: "/bookmarks", icon: "bookmark" },
-    { label: strings.navAbout, href: "/about", icon: "info" },
-    { label: strings.navSettings, href: "/settings", icon: "settings" },
+  const navLinks: {
+    label: string;
+    /** Label pendek untuk pill navigasi mobile (6 item). */
+    shortLabel: string;
+    href: string;
+    icon: NavIconName;
+  }[] = [
+    {
+      label: strings.navHome,
+      shortLabel: strings.navHomeShort,
+      href: "/",
+      icon: "home",
+    },
+    {
+      label: strings.navRead,
+      shortLabel: strings.navReadShort,
+      href: "/quran-apps?page=1",
+      icon: "book",
+    },
+    {
+      label: strings.navBookmarks,
+      shortLabel: strings.navBookmarksShort,
+      href: "/bookmarks",
+      icon: "bookmark",
+    },
+    {
+      label: strings.navChangelog,
+      shortLabel: strings.navChangelogShort,
+      href: "/changelog",
+      icon: "changelog",
+    },
+    {
+      label: strings.navAbout,
+      shortLabel: strings.navAboutShort,
+      href: "/about",
+      icon: "info",
+    },
+    {
+      label: strings.navSettings,
+      shortLabel: strings.navSettingsShort,
+      href: "/settings",
+      icon: "settings",
+    },
   ];
 
   const linkClassName = (href: string) =>
@@ -132,7 +182,7 @@ export default function Navbar() {
       {/* Navigasi mobile: pill mengambang di bawah layar (modern, ikon + label). */}
       <nav
         aria-label="Navigasi utama"
-        className="fixed inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 mx-auto flex w-[calc(100%-2rem)] max-w-md items-center justify-between gap-1 rounded-full border border-white/10 bg-green-900/95 px-2 py-2 text-green-100 shadow-2xl shadow-green-950/30 backdrop-blur-md md:hidden"
+        className="fixed inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 mx-auto flex w-[calc(100%-1.5rem)] max-w-md items-center justify-between gap-0.5 rounded-full border border-white/10 bg-green-900/95 px-1.5 py-2 text-green-100 shadow-2xl shadow-green-950/30 backdrop-blur-md md:hidden"
       >
         {navLinks.map((link) => {
           const active = isActive(pathname, link.href);
@@ -141,14 +191,14 @@ export default function Navbar() {
               key={link.href}
               href={link.href}
               aria-current={active ? "page" : undefined}
-              className={`flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-2 py-1.5 text-[10px] font-semibold transition-all duration-300 focus-visible:ring-2 focus-visible:ring-green-300 focus-visible:outline-none ${
+              className={`flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-1 py-1.5 text-[9px] font-semibold tracking-tight transition-all duration-300 focus-visible:ring-2 focus-visible:ring-green-300 focus-visible:outline-none sm:text-[10px] ${
                 active
                   ? "bg-white text-green-900 shadow-sm"
                   : "text-green-100 hover:bg-white/10"
               }`}
             >
               <NavIcon name={link.icon} />
-              <span className="max-w-full truncate">{link.label}</span>
+              <span className="max-w-full truncate">{link.shortLabel}</span>
             </Link>
           );
         })}
