@@ -35,6 +35,8 @@ export interface UIStrings {
   changelogTitle: string;
   changelogSubtitle: string;
   changelogPageInfo: (total: number) => string;
+  changelogFilterLabel: string;
+  changelogAllTags: string;
   changelogLatest: string;
   changelogTags: Record<
     "feature" | "fix" | "ui" | "api" | "docs" | "pwa" | "performance",
@@ -190,9 +192,10 @@ const en: UIStrings = {
 
   changelogEyebrow: "Changelog",
   changelogTitle: "Update Log",
-  changelogSubtitle:
-    "A timeline of the important updates for this Qur'an web app, taken from the project's Git history. Up to 10 updates are shown per page.",
-  changelogPageInfo: (total) => `${total} updates in total`,
+  changelogSubtitle: "Important updates for this Qur'an web app.",
+  changelogPageInfo: (total) => `${total} updates`,
+  changelogFilterLabel: "Filter updates by category",
+  changelogAllTags: "All",
   changelogLatest: "Latest",
   changelogTags: {
     feature: "Feature",
@@ -380,9 +383,10 @@ const id: UIStrings = {
 
   changelogEyebrow: "Riwayat Versi",
   changelogTitle: "Log Pembaruan",
-  changelogSubtitle:
-    "Linimasa pembaruan penting aplikasi web Qur'an ini, diambil dari riwayat Git proyek. Maksimal 10 pembaruan ditampilkan per halaman.",
+  changelogSubtitle: "Pembaruan penting untuk aplikasi web Qur'an ini.",
   changelogPageInfo: (total) => `${total} pembaruan`,
+  changelogFilterLabel: "Filter pembaruan berdasarkan kategori",
+  changelogAllTags: "Semua",
   changelogLatest: "Terbaru",
   changelogTags: {
     feature: "Fitur",
@@ -570,9 +574,10 @@ const ja: UIStrings = {
 
   changelogEyebrow: "更新履歴",
   changelogTitle: "アップデートログ",
-  changelogSubtitle:
-    "プロジェクトの Git 履歴から抜粋した、このクルアーン・ウェブアプリの主な更新のタイムラインです。1ページに最大10件表示します。",
+  changelogSubtitle: "このクルアーン・ウェブアプリの主なアップデートです。",
   changelogPageInfo: (total) => `全 ${total} 件の更新`,
+  changelogFilterLabel: "カテゴリで更新を絞り込む",
+  changelogAllTags: "すべて",
   changelogLatest: "最新",
   changelogTags: {
     feature: "機能",

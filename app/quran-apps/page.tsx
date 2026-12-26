@@ -156,7 +156,7 @@ async function SuratList({
         basePath="/quran-apps"
         totalPage={totalPage}
         currentPage={halamanAktif}
-        query={query || undefined}
+        query={query ? { q: query } : undefined}
         labels={{
           nav: strings.paginationNav,
           first: strings.paginationFirst,

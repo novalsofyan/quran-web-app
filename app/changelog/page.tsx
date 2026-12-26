@@ -1,8 +1,14 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { dictionaries } from "@/lib/i18n/dictionaries";
 import { getLocale } from "@/lib/i18n/server";
-import { getChangelogPage } from "@/lib/changelog";
+import {
+  CHANGELOG,
+  CHANGELOG_TAGS,
+  getChangelogPage,
+  isChangelogTag,
+} from "@/lib/changelog";
 import Pagination from "@/components/ui/pagination";
 
 export function generateMetadata(): Metadata {
@@ -36,19 +42,28 @@ function ChangelogFallback() {
 async function ChangelogContent({
   searchParams,
 }: {
-  searchParams: Promise<{ page?: string | string[] }>;
+  searchParams: Promise<{
+    page?: string | string[];
+    tag?: string | string[];
+  }>;
 }) {
-  const { page } = await searchParams;
+  const { page, tag } = await searchParams;
   const locale = await getLocale();
   const strings = dictionaries[locale];
 
+  const rawTag = typeof tag === "string" ? tag : undefined;
+  const activeTag = isChangelogTag(rawTag) ? rawTag : undefined;
   const requestedPage = Number.parseInt(
     typeof page === "string" ? page : "1",
     10,
   );
   const { entries, totalPage, currentPage, total } = getChangelogPage(
     Number.isNaN(requestedPage) ? 1 : requestedPage,
+    activeTag,
   );
+  const latestId = CHANGELOG[0]?.id;
+  const filterBaseClassName =
+    "rounded-full px-4 py-2 text-sm font-medium transition-all duration-300 focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:outline-none active:scale-[0.97]";
 
   return (
     <>
@@ -67,8 +82,42 @@ async function ChangelogContent({
         </p>
       </header>
 
+      <nav
+        aria-label={strings.changelogFilterLabel}
+        className="mt-6 flex flex-wrap items-center gap-2"
+      >
+        <Link
+          href="/changelog"
+          aria-current={!activeTag ? "page" : undefined}
+          className={`${filterBaseClassName} ${
+            !activeTag
+              ? "bg-green-700 text-white shadow-md hover:bg-green-800"
+              : "bg-white text-neutral-700 ring-1 ring-green-900/15 hover:-translate-y-0.5 hover:border-green-600/50 hover:bg-green-50 hover:text-green-800 hover:shadow-sm dark:bg-neutral-800 dark:text-neutral-200 dark:ring-white/15 dark:hover:bg-neutral-700"
+          }`}
+        >
+          {strings.changelogAllTags}
+        </Link>
+        {CHANGELOG_TAGS.map((tagKey) => {
+          const active = activeTag === tagKey;
+          return (
+            <Link
+              key={tagKey}
+              href={`/changelog?tag=${tagKey}`}
+              aria-current={active ? "page" : undefined}
+              className={`${filterBaseClassName} ${
+                active
+                  ? "bg-green-700 text-white shadow-md hover:bg-green-800"
+                  : "bg-white text-neutral-700 ring-1 ring-green-900/15 hover:-translate-y-0.5 hover:border-green-600/50 hover:bg-green-50 hover:text-green-800 hover:shadow-sm dark:bg-neutral-800 dark:text-neutral-200 dark:ring-white/15 dark:hover:bg-neutral-700"
+              }`}
+            >
+              {strings.changelogTags[tagKey]}
+            </Link>
+          );
+        })}
+      </nav>
+
       <ol className="mt-8 space-y-4 border-l-2 border-green-700/20 pl-5 sm:pl-7 dark:border-white/10">
-        {entries.map((entry, index) => (
+        {entries.map((entry) => (
           <li key={entry.id} className="relative">
             <span
               aria-hidden="true"
@@ -85,7 +134,7 @@ async function ChangelogContent({
                 <span className="rounded-full bg-green-50 px-2.5 py-1 text-[11px] font-semibold text-green-800 ring-1 ring-green-700/15 dark:bg-green-950 dark:text-green-300 dark:ring-white/10">
                   {strings.changelogTags[entry.tag]}
                 </span>
-                {currentPage === 1 && index === 0 && (
+                {entry.id === latestId && (
                   <span className="rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-bold text-amber-800 dark:bg-amber-950 dark:text-amber-300">
                     {strings.changelogLatest}
                   </span>
@@ -117,18 +166,21 @@ async function ChangelogContent({
         ))}
       </ol>
 
-      <Pagination
-        basePath="/changelog"
-        totalPage={totalPage}
-        currentPage={currentPage}
-        labels={{
-          nav: strings.paginationNav,
-          first: strings.paginationFirst,
-          prev: strings.paginationPrev,
-          next: strings.paginationNext,
-          last: strings.paginationLast,
-        }}
-      />
+      {totalPage > 1 && (
+        <Pagination
+          basePath="/changelog"
+          totalPage={totalPage}
+          currentPage={currentPage}
+          query={activeTag ? { tag: activeTag } : undefined}
+          labels={{
+            nav: strings.paginationNav,
+            first: strings.paginationFirst,
+            prev: strings.paginationPrev,
+            next: strings.paginationNext,
+            last: strings.paginationLast,
+          }}
+        />
+      )}
     </>
   );
 }
