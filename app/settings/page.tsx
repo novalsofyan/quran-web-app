@@ -8,15 +8,15 @@ import { getLocale } from "@/lib/i18n/server";
 import SettingsPanel from "@/components/settings/settings-panel";
 
 export function generateMetadata(): Metadata {
-  return { title: dictionaries.en.settingsTitle };
+  return { title: dictionaries.en.settingsPageTitle };
 }
 
 async function SettingsContent() {
-  const [translations, cookieStore, locale] = await Promise.all([
-    getTranslations(),
-    cookies(),
-    getLocale(),
-  ]);
+  // Urutan sekuensial disengaja: baca cookie request dulu, baru cache API
+  // (pelajaran dari Cache Components di OpenNext/Cloudflare).
+  const locale = await getLocale();
+  const cookieStore = await cookies();
+  const translations = await getTranslations();
   const strings = dictionaries[locale];
   const initialTranslationKey = cookieStore.get(TRANSLATION_COOKIE)?.value ?? "";
 
@@ -24,10 +24,10 @@ async function SettingsContent() {
     <main className="mx-auto w-full max-w-3xl grow px-4 pt-10 pb-16 sm:px-6">
       <header className="animate-fade-up max-w-2xl">
         <p className="text-xs font-semibold tracking-widest text-green-700 uppercase dark:text-green-400">
-          ⚙️
+          {strings.settingsEyebrow}
         </p>
         <h1 className="mt-2 text-3xl font-bold tracking-tight text-green-950 sm:text-4xl dark:text-white">
-          {strings.settingsTitle}
+          {strings.settingsPageTitle}
         </h1>
       </header>
 

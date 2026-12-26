@@ -22,6 +22,7 @@ export interface UIStrings {
   navRead: string;
   navAbout: string;
   navSettings: string;
+  navBookmarks: string;
   brandSubtitle: string;
 
   heroBadge: string;
@@ -65,6 +66,8 @@ export interface UIStrings {
   footerTagline: string;
 
   settingsTitle: string;
+  settingsEyebrow: string;
+  settingsPageTitle: string;
   siteLanguage: string;
   fontSize: string;
   uiFontSizeLabel: string;
@@ -97,6 +100,10 @@ export interface UIStrings {
   bookmarkVerse: string;
   unbookmarkVerse: string;
   bookmarksTitle: string;
+  bookmarksSubtitle: string;
+  bookmarksEmptyTitle: string;
+  bookmarksEmptyDesc: string;
+  bookmarksStartReading: string;
   removeBookmark: string;
   correctionToggle: string;
   correctionNoteLabel: string;
@@ -144,6 +151,7 @@ const en: UIStrings = {
   navRead: "Read Qur'an",
   navAbout: "About",
   navSettings: "Settings",
+  navBookmarks: "Bookmarks",
   brandSubtitle: "by Lucid Dreamworks Dev",
 
   heroBadge: "English, Indonesian & Japanese translations",
@@ -208,6 +216,8 @@ const en: UIStrings = {
     "Read the Qur'an with Uthmani Hafs v20 text & English, Indonesian, or Japanese translations.",
 
   settingsTitle: "Settings",
+  settingsEyebrow: "Preferences",
+  settingsPageTitle: "App Settings",
   siteLanguage: "App Language",
   fontSize: "Font Size",
   uiFontSizeLabel: "Website text",
@@ -240,6 +250,11 @@ const en: UIStrings = {
   bookmarkVerse: "Bookmark verse",
   unbookmarkVerse: "Remove bookmark",
   bookmarksTitle: "Bookmarked Verses",
+  bookmarksSubtitle: "Saved verses on this device.",
+  bookmarksEmptyTitle: "No bookmarked verses yet",
+  bookmarksEmptyDesc:
+    "Open any surah and tap “Bookmark verse” under a verse to save it here. Bookmarks are stored on this device.",
+  bookmarksStartReading: "Start reading →",
   removeBookmark: "Remove bookmark",
   correctionToggle: "Suggest a correction",
   correctionNoteLabel: "Correction note",
@@ -290,6 +305,7 @@ const id: UIStrings = {
   navRead: "Baca Qur'an",
   navAbout: "Tentang",
   navSettings: "Pengaturan",
+  navBookmarks: "Bookmark",
   brandSubtitle: "Oleh Lucid Dreamworks Dev",
 
   heroBadge: "Terjemahan Inggris, Indonesia & Jepang",
@@ -354,6 +370,8 @@ const id: UIStrings = {
     "Baca Al-Qur'an dengan teks Uthmani Hafs v20 & terjemahan Inggris, Indonesia & Jepang.",
 
   settingsTitle: "Pengaturan",
+  settingsEyebrow: "Preferensi",
+  settingsPageTitle: "Pengaturan Aplikasi",
   siteLanguage: "Bahasa Aplikasi",
   fontSize: "Ukuran Font",
   uiFontSizeLabel: "Teks website",
@@ -386,6 +404,11 @@ const id: UIStrings = {
   bookmarkVerse: "Bookmark ayat",
   unbookmarkVerse: "Hapus bookmark",
   bookmarksTitle: "Ayat yang Di-bookmark",
+  bookmarksSubtitle: "Ayat tersimpan di perangkat ini.",
+  bookmarksEmptyTitle: "Belum ada ayat yang di-bookmark",
+  bookmarksEmptyDesc:
+    "Buka surat mana pun lalu tekan tombol “Bookmark ayat” di bawah ayat untuk menyimpannya di sini. Bookmark tersimpan di perangkat ini.",
+  bookmarksStartReading: "Mulai baca →",
   removeBookmark: "Hapus bookmark",
   correctionToggle: "Usulkan koreksi",
   correctionNoteLabel: "Catatan koreksi",
@@ -436,6 +459,7 @@ const ja: UIStrings = {
   navRead: "クルアーンを読む",
   navAbout: "概要",
   navSettings: "設定",
+  navBookmarks: "ブックマーク",
   brandSubtitle: "Lucid Dreamworks Dev 作",
 
   heroBadge: "英語・インドネシア語・日本語の翻訳",
@@ -499,6 +523,8 @@ const ja: UIStrings = {
     "ウスマーニー版ハフス v20 の原典と、英語・インドネシア語・日本語の翻訳でクルアーンを読めます。",
 
   settingsTitle: "設定",
+  settingsEyebrow: "環境設定",
+  settingsPageTitle: "アプリの設定",
   siteLanguage: "アプリの言語",
   fontSize: "フォントサイズ",
   uiFontSizeLabel: "ウェブサイトの文字",
@@ -531,6 +557,11 @@ const ja: UIStrings = {
   bookmarkVerse: "節をブックマーク",
   unbookmarkVerse: "ブックマークを削除",
   bookmarksTitle: "ブックマークした節",
+  bookmarksSubtitle: "この端末に保存された節です。",
+  bookmarksEmptyTitle: "ブックマークした節はまだありません",
+  bookmarksEmptyDesc:
+    "好きなスーラを開き、節の下にある「節をブックマーク」ボタンを押すとここに保存されます。ブックマークはこの端末に保存されます。",
+  bookmarksStartReading: "読み始める →",
   removeBookmark: "ブックマークを削除",
   correctionToggle: "修正を提案",
   correctionNoteLabel: "修正メモ",

@@ -10,7 +10,7 @@ function isActive(pathname: string, href: string): boolean {
   return path === "/" ? pathname === "/" : pathname.startsWith(path);
 }
 
-type NavIconName = "home" | "book" | "info" | "settings";
+type NavIconName = "home" | "book" | "bookmark" | "info" | "settings";
 
 function NavIcon({ name }: { name: NavIconName }) {
   return (
@@ -36,6 +36,9 @@ function NavIcon({ name }: { name: NavIconName }) {
           <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
         </>
       )}
+      {name === "bookmark" && (
+        <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+      )}
       {name === "info" && (
         <>
           <circle cx="12" cy="12" r="10" />
@@ -59,6 +62,7 @@ export default function Navbar() {
   const navLinks: { label: string; href: string; icon: NavIconName }[] = [
     { label: strings.navHome, href: "/", icon: "home" },
     { label: strings.navRead, href: "/quran-apps?page=1", icon: "book" },
+    { label: strings.navBookmarks, href: "/bookmarks", icon: "bookmark" },
     { label: strings.navAbout, href: "/about", icon: "info" },
     { label: strings.navSettings, href: "/settings", icon: "settings" },
   ];

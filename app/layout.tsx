@@ -47,8 +47,11 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // suppressHydrationWarning: script `font-scale-init` mengubah atribut
+  // `style` <html> sebelum hidrasi (pola resmi Next.js "Preventing flash
+  // before hydration") sehingga React tidak menganggapnya mismatch.
   return (
-    <html lang="en" className={poppins.variable}>
+    <html lang="en" className={poppins.variable} suppressHydrationWarning>
       <body className="font-sans antialiased">
         {/* Terapkan ukuran font tersimpan sebelum paint pertama agar tidak kedip. */}
         <Script id="font-scale-init" strategy="beforeInteractive">
