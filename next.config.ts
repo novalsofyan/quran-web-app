@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
 
 // Versioning: Major.Page.Feature.HotfixMinorRefactoring (semua angka turunan menjadi 0 jika angka hirarki tertinggi berubah)
 // Major: Versi aplikasi
@@ -16,3 +17,6 @@ const nextConfig: NextConfig = {
 };
 
 export default nextConfig;
+
+// Memastikan `next dev` lokal memakai binding Cloudflare (OpenNext).
+initOpenNextCloudflareForDev();
