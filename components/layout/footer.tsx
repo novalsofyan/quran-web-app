@@ -23,6 +23,9 @@ export default async function Footer() {
           <Link href="/about" className="rounded-full px-3 py-1.5 transition-colors duration-300 hover:bg-white/10">
             {strings.navAbout}
           </Link>
+          <Link href="/settings" className="rounded-full px-3 py-1.5 transition-colors duration-300 hover:bg-white/10">
+            {strings.navSettings}
+          </Link>
         </nav>
       </div>
       <div className="border-t border-white/10">

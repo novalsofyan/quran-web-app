@@ -21,6 +21,7 @@ export interface UIStrings {
   navHome: string;
   navRead: string;
   navAbout: string;
+  navSettings: string;
   brandSubtitle: string;
 
   heroBadge: string;
@@ -142,6 +143,7 @@ const en: UIStrings = {
   navHome: "Home",
   navRead: "Read Qur'an",
   navAbout: "About",
+  navSettings: "Settings",
   brandSubtitle: "by Lucid Dreamworks Dev",
 
   heroBadge: "English, Indonesian & Japanese translations",
@@ -184,8 +186,7 @@ const en: UIStrings = {
   translationChip: "Translation options",
   uthmaniChip: "Uthmani Hafs v20 text",
   activeTranslation: "Active translation",
-  changeTranslationHint:
-    "change it with the Settings button at the bottom right.",
+  changeTranslationHint: "change it on the Settings page.",
   notesLabel: "Note",
   prevSurah: "Previous Surah",
   nextSurah: "Next Surah",
@@ -288,6 +289,7 @@ const id: UIStrings = {
   navHome: "Home",
   navRead: "Baca Qur'an",
   navAbout: "Tentang",
+  navSettings: "Pengaturan",
   brandSubtitle: "Oleh Lucid Dreamworks Dev",
 
   heroBadge: "Terjemahan Inggris, Indonesia & Jepang",
@@ -330,8 +332,7 @@ const id: UIStrings = {
   translationChip: "Pilihan Bahasa Terjemahan",
   uthmaniChip: "Teks Uthmani Hafs v20",
   activeTranslation: "Terjemahan aktif",
-  changeTranslationHint:
-    "ganti lewat tombol Pengaturan di kanan bawah.",
+  changeTranslationHint: "ganti di halaman Pengaturan.",
   notesLabel: "Catatan",
   prevSurah: "Surat Sebelumnya",
   nextSurah: "Surat Berikutnya",
@@ -434,6 +435,7 @@ const ja: UIStrings = {
   navHome: "ホーム",
   navRead: "クルアーンを読む",
   navAbout: "概要",
+  navSettings: "設定",
   brandSubtitle: "Lucid Dreamworks Dev 作",
 
   heroBadge: "英語・インドネシア語・日本語の翻訳",
@@ -476,7 +478,7 @@ const ja: UIStrings = {
   translationChip: "翻訳オプション",
   uthmaniChip: "ウスマーニー版ハフス v20",
   activeTranslation: "現在の翻訳",
-  changeTranslationHint: "右下の設定ボタンから変更できます。",
+  changeTranslationHint: "設定ページから変更できます。",
   notesLabel: "注釈",
   prevSurah: "前のスーラ",
   nextSurah: "次のスーラ",
