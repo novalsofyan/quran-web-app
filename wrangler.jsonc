@@ -22,13 +22,12 @@
       "service": "quran-web-app"
     }
   ],
-  // Incremental cache (R2) untuk Cache Components/`use cache`.
-  // Buat bucket sekali sebelum deploy pertama:
-  //   npx wrangler r2 bucket create quran-web-app-cache
-  "r2_buckets": [
+  // Incremental cache (KV) untuk Cache Components/`use cache`.
+  // R2 belum diaktifkan di akun; ganti ke r2_buckets bila sudah aktif.
+  "kv_namespaces": [
     {
-      "binding": "NEXT_INC_CACHE_R2_BUCKET",
-      "bucket_name": "quran-web-app-cache"
+      "binding": "NEXT_INC_CACHE_KV",
+      "id": "f094c4db793f4443890cacef07c0d4ce"
     }
   ]
 }

@@ -1,12 +1,13 @@
 import { defineCloudflareConfig } from "@opennextjs/cloudflare";
-import r2IncrementalCache from "@opennextjs/cloudflare/overrides/incremental-cache/r2-incremental-cache";
+import kvIncrementalCache from "@opennextjs/cloudflare/overrides/incremental-cache/kv-incremental-cache";
 
-// R2 incremental cache: diperlukan karena aplikasi memakai
+// KV incremental cache: diperlukan karena aplikasi memakai
 // Cache Components (`'use cache'`), yang tidak didukung
-// static-assets incremental cache.
-// Bucket `quran-web-app-cache` harus dibuat sekali di akun
-// Cloudflare sebelum deploy pertama:
-//   npx wrangler r2 bucket create quran-web-app-cache
+// static-assets incremental cache. R2 belum diaktifkan di akun,
+// dan KV langsung tersedia tanpa setup tambahan.
+// Untuk beralih ke R2 nanti, ganti dengan import
+// `r2-incremental-cache` dan binding NEXT_INC_CACHE_R2_BUCKET
+// di wrangler.jsonc.
 export default defineCloudflareConfig({
-  incrementalCache: r2IncrementalCache,
+  incrementalCache: kvIncrementalCache,
 });
