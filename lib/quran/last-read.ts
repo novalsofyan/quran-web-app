@@ -9,7 +9,8 @@ export interface LastRead {
   updatedAt: number;
 }
 
-const STORAGE_KEY = "quran-web:last-read";
+export const LAST_READ_STORAGE_KEY = "quran-web:last-read";
+const STORAGE_KEY = LAST_READ_STORAGE_KEY;
 export const LAST_READ_EVENT = "quran:last-read-changed";
 
 export function readLastRead(): LastRead | null {

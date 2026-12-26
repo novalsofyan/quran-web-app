@@ -10,7 +10,8 @@ export interface AyatBookmark {
   addedAt: number;
 }
 
-const STORAGE_KEY = "quran-web:bookmarks";
+export const BOOKMARKS_STORAGE_KEY = "quran-web:bookmarks";
+const STORAGE_KEY = BOOKMARKS_STORAGE_KEY;
 export const BOOKMARKS_EVENT = "quran:bookmarks-changed";
 
 export function readBookmarks(): AyatBookmark[] {
