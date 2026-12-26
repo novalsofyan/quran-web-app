@@ -1,4 +1,4 @@
-const CACHE_NAME = "quran-app-v4";
+const CACHE_NAME = "quran-app-v5";
 
 // App shell yang di-precache saat install agar aplikasi bisa dibuka
 // offline sejak pertama kali dipasang. Halaman surat yang pernah
@@ -9,6 +9,7 @@ const URLS_TO_CACHE = [
   "/about",
   "/settings",
   "/bookmarks",
+  "/changelog",
   "/manifest.webmanifest",
   "/favicon.ico",
   "/img/quran-logo.svg",

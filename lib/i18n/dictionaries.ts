@@ -23,6 +23,23 @@ export interface UIStrings {
   navAbout: string;
   navSettings: string;
   navBookmarks: string;
+  navChangelog: string;
+  navHomeShort: string;
+  navReadShort: string;
+  navBookmarksShort: string;
+  navChangelogShort: string;
+  navAboutShort: string;
+  navSettingsShort: string;
+
+  changelogEyebrow: string;
+  changelogTitle: string;
+  changelogSubtitle: string;
+  changelogPageInfo: (total: number) => string;
+  changelogLatest: string;
+  changelogTags: Record<
+    "feature" | "fix" | "ui" | "api" | "docs" | "pwa" | "performance",
+    string
+  >;
   brandSubtitle: string;
 
   heroBadge: string;
@@ -163,6 +180,29 @@ const en: UIStrings = {
   navAbout: "About",
   navSettings: "Settings",
   navBookmarks: "Bookmarks",
+  navChangelog: "Updates",
+  navHomeShort: "Home",
+  navReadShort: "Read",
+  navBookmarksShort: "Bookmark",
+  navChangelogShort: "Updates",
+  navAboutShort: "About",
+  navSettingsShort: "Settings",
+
+  changelogEyebrow: "Changelog",
+  changelogTitle: "Update Log",
+  changelogSubtitle:
+    "A timeline of the important updates for this Qur'an web app, taken from the project's Git history. Up to 10 updates are shown per page.",
+  changelogPageInfo: (total) => `${total} updates in total`,
+  changelogLatest: "Latest",
+  changelogTags: {
+    feature: "Feature",
+    fix: "Fix",
+    ui: "UI",
+    api: "API",
+    docs: "Docs",
+    pwa: "PWA",
+    performance: "Performance",
+  },
   brandSubtitle: "by Lucid Dreamworks Dev",
 
   heroBadge: "English, Indonesian & Japanese translations",
@@ -330,6 +370,29 @@ const id: UIStrings = {
   navAbout: "Tentang",
   navSettings: "Pengaturan",
   navBookmarks: "Bookmark",
+  navChangelog: "Update",
+  navHomeShort: "Home",
+  navReadShort: "Baca",
+  navBookmarksShort: "Bookmark",
+  navChangelogShort: "Update",
+  navAboutShort: "Tentang",
+  navSettingsShort: "Setelan",
+
+  changelogEyebrow: "Riwayat Versi",
+  changelogTitle: "Log Pembaruan",
+  changelogSubtitle:
+    "Linimasa pembaruan penting aplikasi web Qur'an ini, diambil dari riwayat Git proyek. Maksimal 10 pembaruan ditampilkan per halaman.",
+  changelogPageInfo: (total) => `${total} pembaruan`,
+  changelogLatest: "Terbaru",
+  changelogTags: {
+    feature: "Fitur",
+    fix: "Perbaikan",
+    ui: "Tampilan",
+    api: "API",
+    docs: "Dokumentasi",
+    pwa: "PWA",
+    performance: "Performa",
+  },
   brandSubtitle: "Oleh Lucid Dreamworks Dev",
 
   heroBadge: "Terjemahan Inggris, Indonesia & Jepang",
@@ -497,6 +560,29 @@ const ja: UIStrings = {
   navAbout: "概要",
   navSettings: "設定",
   navBookmarks: "ブックマーク",
+  navChangelog: "更新履歴",
+  navHomeShort: "ホーム",
+  navReadShort: "読む",
+  navBookmarksShort: "ブックマーク",
+  navChangelogShort: "更新",
+  navAboutShort: "概要",
+  navSettingsShort: "設定",
+
+  changelogEyebrow: "更新履歴",
+  changelogTitle: "アップデートログ",
+  changelogSubtitle:
+    "プロジェクトの Git 履歴から抜粋した、このクルアーン・ウェブアプリの主な更新のタイムラインです。1ページに最大10件表示します。",
+  changelogPageInfo: (total) => `全 ${total} 件の更新`,
+  changelogLatest: "最新",
+  changelogTags: {
+    feature: "機能",
+    fix: "修正",
+    ui: "UI",
+    api: "API",
+    docs: "ドキュメント",
+    pwa: "PWA",
+    performance: "性能",
+  },
   brandSubtitle: "Lucid Dreamworks Dev 作",
 
   heroBadge: "英語・インドネシア語・日本語の翻訳",
