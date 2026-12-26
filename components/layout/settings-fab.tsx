@@ -41,6 +41,12 @@ function tulisCookie(nama: string, nilai: string): void {
   document.cookie = `${nama}=${encodeURIComponent(nilai)}; path=/; max-age=31536000; samesite=lax`;
 }
 
+/** Event instalasi aplikasi dari browser (belum ada di lib DOM standar). */
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
+}
+
 interface SettingsFabProps {
   translations: TranslationOption[];
   /** Kunci terjemahan aktif dari cookie, dibaca server (SSR). */
@@ -61,6 +67,33 @@ export default function SettingsFab({
 }: SettingsFabProps) {
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
+  const [installPrompt, setInstallPrompt] =
+    useState<BeforeInstallPromptEvent | null>(null);
+
+  // Tangkap event instalasi aplikasi dari browser bila tersedia.
+  useEffect(() => {
+    const handleBeforeInstall = (event: Event) => {
+      event.preventDefault();
+      setInstallPrompt(event as BeforeInstallPromptEvent);
+    };
+    const handleInstalled = () => setInstallPrompt(null);
+    window.addEventListener("beforeinstallprompt", handleBeforeInstall);
+    window.addEventListener("appinstalled", handleInstalled);
+    return () => {
+      window.removeEventListener("beforeinstallprompt", handleBeforeInstall);
+      window.removeEventListener("appinstalled", handleInstalled);
+    };
+  }, []);
+
+  const handleInstall = async () => {
+    if (!installPrompt) return;
+    setIsOpen(false);
+    await installPrompt.prompt();
+    const choice = await installPrompt.userChoice;
+    if (choice.outcome === "accepted") {
+      setInstallPrompt(null);
+    }
+  };
   const fontScale = useSyncExternalStore(
     subscribeSettings,
     getFontScaleSnapshot,
@@ -231,6 +264,24 @@ export default function SettingsFab({
           heading={strings.translationLanguage}
           onSelect={() => setIsOpen(false)}
         />
+
+        {installPrompt && (
+          <>
+            <hr className="my-5 border-green-900/10 dark:border-white/10" />
+            <button
+              type="button"
+              onClick={handleInstall}
+              className="btn-primary w-full"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <path d="m7 10 5 5 5-5" />
+                <path d="M12 15V3" />
+              </svg>
+              {strings.installApp}
+            </button>
+          </>
+        )}
 
         <p className="mt-5 text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">
           {strings.settingsSavedNote}
