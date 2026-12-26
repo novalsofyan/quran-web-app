@@ -14,10 +14,12 @@ import {
 import { dictionaries } from "@/lib/i18n/dictionaries";
 import { useLocale } from "@/lib/i18n/client";
 
+// Status disimpan sebagai KODE (bukan teks yang sudah diterjemahkan) agar
+// pesan notifikasi ikut berganti bahasa saat import mengubah locale aktif.
 type BackupStatus =
   | { kind: "idle" }
-  | { kind: "success"; message: string }
-  | { kind: "error"; message: string };
+  | { kind: "success"; code: "exported" | "imported" }
+  | { kind: "error"; code: "invalid" | "version" };
 
 /**
  * Export/import semua data lokal aplikasi (pengaturan, bookmark, terakhir
@@ -44,9 +46,9 @@ export default function DataBackup() {
       anchor.click();
       anchor.remove();
       URL.revokeObjectURL(url);
-      setStatus({ kind: "success", message: strings.backupExportSuccess });
+      setStatus({ kind: "success", code: "exported" });
     } catch {
-      setStatus({ kind: "error", message: strings.backupImportError });
+      setStatus({ kind: "error", code: "invalid" });
     }
   };
 
@@ -60,20 +62,28 @@ export default function DataBackup() {
       if (!result.ok) {
         setStatus({
           kind: "error",
-          message:
-            result.reason === "version"
-              ? strings.backupImportVersionError
-              : strings.backupImportError,
+          code: result.reason === "version" ? "version" : "invalid",
         });
         return;
       }
       applyBackup(result.backup);
-      setStatus({ kind: "success", message: strings.backupImportSuccess });
+      setStatus({ kind: "success", code: "imported" });
       router.refresh();
     } catch {
-      setStatus({ kind: "error", message: strings.backupImportError });
+      setStatus({ kind: "error", code: "invalid" });
     }
   };
+
+  const statusMessage =
+    status.kind === "success"
+      ? status.code === "exported"
+        ? strings.backupExportSuccess
+        : strings.backupImportSuccess
+      : status.kind === "error"
+        ? status.code === "version"
+          ? strings.backupImportVersionError
+          : strings.backupImportError
+        : "";
 
   return (
     <div>
@@ -115,7 +125,7 @@ export default function DataBackup() {
               : "text-green-800 dark:text-green-300"
           }`}
         >
-          {status.message}
+          {statusMessage}
         </p>
       )}
     </div>
