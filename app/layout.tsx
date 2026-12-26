@@ -60,12 +60,14 @@ export default function RootLayout({
         <ServiceWorkerRegister />
         <div className="flex min-h-dvh flex-col">
           <Navbar />
+          {/* Ruang untuk header fixed (h-16) agar konten tidak tertutup. */}
+          <div aria-hidden="true" className="h-16 shrink-0" />
           {children}
           <Suspense fallback={null}>
             <Footer />
           </Suspense>
           {/* Ruang untuk navigasi mobile mengambang di bagian bawah. */}
-          <div aria-hidden="true" className="h-24 md:hidden" />
+          <div aria-hidden="true" className="h-28 shrink-0 md:hidden" />
         </div>
       </body>
     </html>

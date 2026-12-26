@@ -1,9 +1,7 @@
 import Link from "next/link";
 import ButtonLink from "../ui/button-link";
-import LastReadCard from "../quran/last-read-card";
 import Image from "next/image";
 import type { ReactNode } from "react";
-import BookmarksCard from "../quran/bookmarks-card";
 import VerseOfTheDay from "./verse-of-the-day";
 import type { Locale, UIStrings } from "@/lib/i18n/dictionaries";
 
@@ -96,10 +94,8 @@ export default function Hero({
         </div>
       </section>
 
-      <LastReadCard />
-
-      <BookmarksCard />
-
+      {/* Terakhir Dibaca & Bookmark hanya ada di halaman masing-masing
+          (/quran-apps dan /bookmarks) agar beranda tidak redundan. */}
       <VerseOfTheDay locale={locale} strings={strings} />
 
       <section

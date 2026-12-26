@@ -76,7 +76,9 @@ export default function Navbar() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 bg-green-900 shadow-md">
+      {/* Header fixed agar tidak ikut bergeser/ter-scroll di mobile; ruang
+          atasnya disediakan oleh spacer `h-16` di app/layout.tsx. */}
+      <header className="fixed inset-x-0 top-0 z-40 bg-green-900 shadow-md">
         <nav
           aria-label="Navigasi utama"
           className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-4 sm:px-6"
@@ -130,7 +132,7 @@ export default function Navbar() {
       {/* Navigasi mobile: pill mengambang di bawah layar (modern, ikon + label). */}
       <nav
         aria-label="Navigasi utama"
-        className="fixed inset-x-0 bottom-4 z-50 mx-auto flex w-[calc(100%-2rem)] max-w-md items-center justify-between gap-1 rounded-full border border-white/10 bg-green-900/95 px-2 py-2 text-green-100 shadow-2xl shadow-green-950/30 backdrop-blur-md md:hidden"
+        className="fixed inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 mx-auto flex w-[calc(100%-2rem)] max-w-md items-center justify-between gap-1 rounded-full border border-white/10 bg-green-900/95 px-2 py-2 text-green-100 shadow-2xl shadow-green-950/30 backdrop-blur-md md:hidden"
       >
         {navLinks.map((link) => {
           const active = isActive(pathname, link.href);
