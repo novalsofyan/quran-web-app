@@ -1,6 +1,7 @@
 import uthmaniText from "./uthmani-text.json";
 
-// Hasil konversi `Quran_text.csv` dari paket Hafs_20 QuranEnc:
+// Hasil konversi `Quran_text.csv` dari paket Hafs_20 QuranEnc
+// (layanan QuranEnc di portal https://dev.islamiccontent.org/):
 // Record nomor sura -> teks Uthmani per ayat (index = nomor ayat - 1).
 // File JSON ini khusus server; jangan import dari Client Component.
 const TEXT_BY_SURA = uthmaniText as Record<string, string[]>;

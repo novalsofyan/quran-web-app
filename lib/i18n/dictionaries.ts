@@ -126,7 +126,7 @@ const en: UIStrings = {
     {
       title: "English, Indonesian & Japanese Translations",
       description:
-        "Verse meanings in English by default, plus Indonesian and Japanese editions — all served through the open QuranEnc API. The language can be changed on every surah page.",
+        "Verse meanings in English by default, plus Indonesian and Japanese editions — all served through the open QuranEnc API, via the Islamic Content developer portal (dev.islamiccontent.org). The language can be changed on every surah page.",
     },
     {
       title: "Lightweight & Installable",
@@ -164,7 +164,7 @@ const en: UIStrings = {
   aboutTeamTitle: "☕ Lucid Dreamworks Dev",
   aboutTechTitle: "🚀 Technologies Used",
   aboutFontLine: "Qur'an verse font: Uthmani Hafs v20 (KFGQPC) from QuranEnc",
-  aboutApiLine: "API from QuranEnc (English, Indonesian & Japanese translations)",
+  aboutApiLine: "API: QuranEnc service via the Islamic Content developer portal — dev.islamiccontent.org (English, Indonesian & Japanese translations)",
 
   footerTagline:
     "Read the Qur'an with Uthmani Hafs v20 text & English, Indonesian, or Japanese translations.",
@@ -235,7 +235,7 @@ const id: UIStrings = {
     {
       title: "Terjemahan Inggris, Indonesia & Jepang",
       description:
-        "Makna ayat dalam Bahasa Inggris (default), Bahasa Indonesia — termasuk edisi Kemenag RI — dan Bahasa Jepang, disalurkan melalui API terbuka QuranEnc. Bahasanya bisa dipilih di halaman setiap surat.",
+        "Makna ayat dalam Bahasa Inggris (default), Bahasa Indonesia — termasuk edisi Kemenag RI — dan Bahasa Jepang, disalurkan melalui API terbuka QuranEnc via portal pengembang Islamic Content (dev.islamiccontent.org). Bahasanya bisa dipilih di halaman setiap surat.",
     },
     {
       title: "Ringan & Bisa Dipasang",
@@ -273,7 +273,7 @@ const id: UIStrings = {
   aboutTeamTitle: "☕ Lucid Dreamworks Dev",
   aboutTechTitle: "🚀 Teknologi yang digunakan",
   aboutFontLine: "Font ayat Qur'an: Uthmani Hafs v20 (KFGQPC) dari QuranEnc",
-  aboutApiLine: "API dari QuranEnc (terjemahan Inggris, Indonesia & Jepang)",
+  aboutApiLine: "API: layanan QuranEnc via portal pengembang Islamic Content — dev.islamiccontent.org (terjemahan Inggris, Indonesia & Jepang)",
 
   footerTagline:
     "Baca Al-Qur'an dengan teks Uthmani Hafs v20 & terjemahan Inggris, Indonesia & Jepang.",
@@ -344,7 +344,7 @@ const ja: UIStrings = {
     {
       title: "英語・インドネシア語・日本語の翻訳",
       description:
-        "節の意味を英語（デフォルト）、インドネシア語（Kemenag RI 版を含む）と日本語で提供します。オープン API の QuranEnc から配信され、各スーラのページで言語を選べます。",
+        "節の意味を英語（デフォルト）、インドネシア語（Kemenag RI 版を含む）と日本語で提供します。Islamic Content 開発者ポータル（dev.islamiccontent.org）経由のオープン API、QuranEnc から配信され、各スーラのページで言語を選べます。",
     },
     {
       title: "軽量でインストール可能",
@@ -380,7 +380,7 @@ const ja: UIStrings = {
   aboutTeamTitle: "☕ Lucid Dreamworks Dev",
   aboutTechTitle: "🚀 使用技術",
   aboutFontLine: "節のフォント: QuranEnc のウスマーニー版ハフス v20（KFGQPC）",
-  aboutApiLine: "API: QuranEnc（英語・インドネシア語・日本語の翻訳）",
+  aboutApiLine: "API: Islamic Content 開発者ポータル経由の QuranEnc サービス（dev.islamiccontent.org）（英語・インドネシア語・日本語の翻訳）",
 
   footerTagline:
     "ウスマーニー版ハフス v20 の原典と、英語・インドネシア語・日本語の翻訳でクルアーンを読めます。",

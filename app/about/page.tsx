@@ -75,8 +75,8 @@ async function AboutContent() {
             <li>{strings.aboutFontLine}</li>
             <li>
               API:{" "}
-              <Link href="https://quranenc.com/en/home/api" target="_blank" rel="noopener noreferrer" className="link-text">
-                https://quranenc.com/en/home/api
+              <Link href="https://dev.islamiccontent.org/docs" target="_blank" rel="noopener noreferrer" className="link-text">
+                https://dev.islamiccontent.org/docs
               </Link>{" "}
               ({strings.aboutApiLine.replace(/^API:?\s*/, "")})
             </li>
