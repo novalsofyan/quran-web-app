@@ -1,7 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "main": ".open-next/worker.js",
-  "name": "quran-web-app",
+  "name": "quran",
   "compatibility_date": "2025-03-25",
   "compatibility_flags": [
     // Enable Node.js API
@@ -19,7 +19,7 @@
     {
       "binding": "WORKER_SELF_REFERENCE",
       // Must match the "name" of the Worker above.
-      "service": "quran-web-app"
+      "service": "quran"
     }
   ],
   // Incremental cache (KV) untuk Cache Components/`use cache`.
