@@ -1,42 +1,110 @@
-import ButtonLink from "@/components/ui/ButtonLink";
+import { Suspense } from "react";
+import ButtonLink from "@/components/ui/button-link";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { dictionaries } from "@/lib/i18n/dictionaries";
+import { getLocale } from "@/lib/i18n/server";
 
-export const metadata: Metadata = {
-  title: "About",
-};
+export function generateMetadata(): Metadata {
+  return { title: dictionaries.en.aboutTitle };
+}
+
+const cardClassName =
+  "rounded-3xl border border-green-900/10 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-green-600/40 hover:shadow-md sm:p-8 dark:border-white/10 dark:bg-neutral-900";
+
+const headingClassName =
+  "text-xl font-bold tracking-tight text-green-950 sm:text-2xl dark:text-white";
+
+async function AboutContent() {
+  const strings = dictionaries[await getLocale()];
+
+  return (
+    <main className="mx-auto w-full max-w-4xl grow px-4 pt-10 pb-16 sm:px-6">
+      <header className="animate-fade-up max-w-2xl">
+        <p className="text-xs font-semibold tracking-widest text-green-700 uppercase dark:text-green-400">
+          {strings.aboutEyebrow}
+        </p>
+        <h1 className="mt-2 text-3xl font-bold tracking-tight text-green-950 sm:text-4xl dark:text-white">
+          {strings.aboutTitle}
+        </h1>
+        <p className="mt-3 leading-relaxed text-neutral-600 dark:text-neutral-300">
+          {strings.aboutIntro}
+        </p>
+      </header>
+
+      <div className="animate-fade-up mt-8 space-y-4" style={{ animationDelay: "100ms" }}>
+        <section className={cardClassName} aria-labelledby="tujuan">
+          <h2 id="tujuan" className={headingClassName}>
+            {strings.aboutGoalsTitle}
+          </h2>
+          <ol className="mt-4 list-decimal space-y-2 pl-5 leading-relaxed text-neutral-700 marker:font-semibold marker:text-green-700 dark:text-neutral-200 dark:marker:text-green-400">
+            <li>{strings.aboutGoal1}</li>
+            <li>{strings.aboutGoal2}</li>
+          </ol>
+        </section>
+
+        <section className={cardClassName} aria-labelledby="tim">
+          <h2 id="tim" className={headingClassName}>
+            {strings.aboutTeamTitle}
+          </h2>
+          <ul className="mt-4 space-y-2 leading-relaxed text-neutral-700 dark:text-neutral-200">
+            <li>
+              <span className="font-semibold text-green-950 dark:text-white">
+                Noval Sofyan Ramadhan
+              </span>{" "}
+              <span className="text-neutral-500 dark:text-neutral-400">(NOSORA)</span>
+            </li>
+          </ul>
+        </section>
+
+        <section className={cardClassName} aria-labelledby="teknologi">
+          <h2 id="teknologi" className={headingClassName}>
+            {strings.aboutTechTitle}
+          </h2>
+          <ul className="mt-4 flex flex-wrap gap-2">
+            {["React + Next.js", "TypeScript", "Tailwind CSS"].map((tech) => (
+              <li
+                key={tech}
+                className="rounded-full bg-green-50 px-3 py-1.5 text-sm font-medium text-green-800 ring-1 ring-green-700/15 dark:bg-green-950 dark:text-green-300 dark:ring-white/10"
+              >
+                {tech}
+              </li>
+            ))}
+          </ul>
+          <ul className="mt-5 list-decimal space-y-2 pl-5 leading-relaxed text-neutral-700 marker:font-semibold marker:text-green-700 dark:text-neutral-200 dark:marker:text-green-400">
+            <li>{strings.aboutFontLine}</li>
+            <li>
+              API:{" "}
+              <Link href="https://quranenc.com/en/home/api" target="_blank" rel="noopener noreferrer" className="link-text">
+                https://quranenc.com/en/home/api
+              </Link>{" "}
+              ({strings.aboutApiLine.replace(/^API:?\s*/, "")})
+            </li>
+          </ul>
+        </section>
+      </div>
+
+      <div className="mt-8 flex justify-center">
+        <ButtonLink href="https://github.com/novalsofyan/quran-web-app">
+          GitHub Code →
+        </ButtonLink>
+      </div>
+    </main>
+  );
+}
 
 export default function Page() {
   return (
-    <div className="max-w-xs flex flex-col justify-center self-center pt-16 mt-4 pb-4 pr-4 pl-4 grow md:max-w-5xl">
-      <div className="flex flex-col paragraf mb-2 md:pl-13">
-        <h1 className="text-lg font-bold pb-4 md:text-4xl">✨ Tentang Aplikasi</h1>
-        <p className="text-base md:text-2xl">Aplikasi web Qur&apos;an ini, dibuat dengan beberapa tujuan:</p>
-        <ul className="text-base pt-4 pr-4 pl-4 pb-8 md:pb-15 md:text-2xl">
-          <li>1. Pembelajaran untuk membuat website berbasis React dengan framework Next.js.</li>
-          <li>
-            2. Selain dijadikan sebagai pembelajaran, developer ingin membuat produk yang berguna untuk manusia, khususnya yang satu kepercayaan dengan developer (islam).
-          </li>
-        </ul>
-        <h1 className="text-lg font-bold md:text-4xl">☕ Lucid Dreamworks Dev</h1>
-        <ul className="text-base pt-4 pr-4 pl-4 pb-8 md:pb-15 md:text-2xl">
-          <li>1. Noval Sofyan Ramadhan (NOSORA)</li>
-        </ul>
-        <h1 className="text-lg font-bold md:text-4xl">🚀 Teknologi yang digunakan</h1>
-        <ul className="text-base pt-4 pr-4 pl-4 md:text-2xl">
-          <li>1. React + Next.js.</li>
-          <li>2. TypeScript.</li>
-          <li>3. TailwindCSS.</li>
-          <li>4. Font Ayat Qur&apos;an: LPMQ Isep Misbah</li>
-          <li>
-            5. API dari{" "}
-            <Link href="https://equran.id/apidev/v2" target="_blank" rel="noopener noreferrer" className="link-text">
-              https://equran.id/apidev/v2
-            </Link>
-          </li>
-        </ul>
-      </div>
-      <ButtonLink input="GitHub Code" href="https://github.com/novalsofyan/quran-web-app" isSelfCentered isBlank></ButtonLink>
-    </div>
+    <Suspense
+      fallback={
+        <main className="mx-auto w-full max-w-4xl grow px-4 pt-10 pb-16 sm:px-6" aria-busy="true">
+          <div className="h-9 w-64 animate-pulse rounded-full bg-green-200 dark:bg-neutral-800" />
+          <div className="mt-8 h-40 animate-pulse rounded-3xl bg-green-200 dark:bg-neutral-800" />
+          <span className="sr-only">Loading…</span>
+        </main>
+      }
+    >
+      <AboutContent />
+    </Suspense>
   );
 }

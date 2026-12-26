@@ -1,67 +1,144 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
-import FetchAllSurat from "@/components/apiComp/FetchAllSurat";
-import TypeDataAllSurat from "@/components/apiComp/InterfaceFetchAllSurat";
-import parse from "html-react-parser";
-import Pagination from "@/components/ui/Pagination";
-import ButtonLink from "@/components/ui/ButtonLink";
+import Link from "next/link";
+import { getSuratList } from "@/lib/quran/api";
+import { fontQuran } from "@/lib/quran/font";
+import { dictionaries } from "@/lib/i18n/dictionaries";
+import { getLocale } from "@/lib/i18n/server";
+import LastReadCard from "@/components/quran/last-read-card";
+import Pagination from "@/components/ui/pagination";
 
-// Metadata untuk halaman
-export const metadata: Metadata = {
-  title: "App",
-};
+export function generateMetadata(): Metadata {
+  return { title: dictionaries.en.listTitle };
+}
 
-// Ambil seluruh data surat dari API
-const dataSuratLengkap: TypeDataAllSurat = await FetchAllSurat();
-const daftarSurat = dataSuratLengkap.data;
+const PAGE_SIZE = 12;
 
-// Konstanta untuk kebutuhan pagination
-const TOTAL_SURAT = daftarSurat.length;
-const MAKSIMAL_SURAT_PER_HALAMAN = 10;
-const TOTAL_HALAMAN = Math.ceil(TOTAL_SURAT / MAKSIMAL_SURAT_PER_HALAMAN);
+function SuratListFallback() {
+  return (
+    <div aria-busy="true">
+      <div className="h-3 w-32 animate-pulse rounded-full bg-green-200 dark:bg-neutral-800" />
+      <div className="mt-4 h-9 w-56 animate-pulse rounded-full bg-green-200 dark:bg-neutral-800" />
+      <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {Array.from({ length: PAGE_SIZE }, (_, i) => (
+          <div
+            key={i}
+            className="animate-pulse rounded-3xl border border-green-900/10 bg-white p-6 dark:border-white/10 dark:bg-neutral-900"
+          >
+            <div className="h-4 w-2/3 rounded-full bg-green-100 dark:bg-neutral-800" />
+            <div className="mt-4 h-4 w-1/3 rounded-full bg-green-100 dark:bg-neutral-800" />
+            <div className="mt-6 h-9 w-28 rounded-full bg-green-100 dark:bg-neutral-800" />
+          </div>
+        ))}
+      </div>
+      <span className="sr-only">Memuat daftar surat…</span>
+    </div>
+  );
+}
 
-export default async function Page({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  // searchParams adalah Promise, jadi butuh resolve
-  const parameterURL = await searchParams;
+async function SuratList({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string | string[] }>;
+}) {
+  const { page } = await searchParams;
+  const [daftarSurat, locale] = await Promise.all([getSuratList(), getLocale()]);
+  const strings = dictionaries[locale];
 
-  // Ambil parameter ?page= dari URL, defaultnya "1"
-  let halamanAktif = parseInt(typeof parameterURL.page === "string" ? parameterURL.page : "1");
+  const totalPage = Math.ceil(daftarSurat.length / PAGE_SIZE);
 
-  // Validasi biar menghindari user iseng
-  if (isNaN(halamanAktif) || halamanAktif < 1) {
-    halamanAktif = 1;
-  } else if (halamanAktif > TOTAL_HALAMAN) {
-    halamanAktif = TOTAL_HALAMAN;
-  }
+  // Ambil parameter ?page= dari URL, defaultnya "1"; clamp ke rentang valid.
+  const requestedPage = Number.parseInt(
+    typeof page === "string" ? page : "1",
+    10,
+  );
+  const halamanAktif = Number.isNaN(requestedPage)
+    ? 1
+    : Math.min(Math.max(requestedPage, 1), totalPage);
 
-  // Hitung batas index data surat yang akan ditampilkan di halaman ini
-  const indexAwal = (halamanAktif - 1) * MAKSIMAL_SURAT_PER_HALAMAN;
-  const indexAkhir = indexAwal + MAKSIMAL_SURAT_PER_HALAMAN;
-
-  // Ambil data surat khusus untuk halaman aktif
-  const suratUntukHalamanIni = daftarSurat.slice(indexAwal, indexAkhir);
+  const indexAwal = (halamanAktif - 1) * PAGE_SIZE;
+  const suratUntukHalamanIni = daftarSurat.slice(
+    indexAwal,
+    indexAwal + PAGE_SIZE,
+  );
 
   return (
-    <div className="container font-size-text-md flex flex-col items-center pt-16 mt-4 mb-4 grow self-center">
-      {/* Judul total surat */}
-      <h1 className="font-size-text-lg font-bold text-center">Total Surat di Al-Qur&apos;an: {TOTAL_SURAT}</h1>
+    <>
+      <header className="animate-fade-up max-w-2xl">
+        <p className="text-xs font-semibold tracking-widest text-green-700 uppercase dark:text-green-400">
+          {strings.listEyebrow}
+        </p>
+        <h1 className="mt-2 text-3xl font-bold tracking-tight text-green-950 sm:text-4xl dark:text-white">
+          {strings.listTitle}
+        </h1>
+        <p className="mt-3 text-base leading-relaxed text-neutral-600 dark:text-neutral-300">
+          {strings.listSubtitle}
+        </p>
+      </header>
 
-      {/* Render surat-surat buat halaman sekarang */}
-      {suratUntukHalamanIni.map((surat) => (
-        <div key={surat.nomor} className="card-surat flex flex-col w-4/5 max-w-[700px] p-4 mt-4 bg-white shadow-md rounded-md border border-gray-200">
-          <h2 className="font-size-text-lg font-semibold mb-2 text-center">
-            {surat.nomor}. {surat.namaLatin}
-          </h2>
-          <p>Nama Arab: {surat.nama}</p>
-          <p>Arti: {surat.arti}</p>
-          <p>Jumlah Ayat: {surat.jumlahAyat}</p>
-          <p>Tempat Turun: {surat.tempatTurun}</p>
-          <p className="font-size-text-sm text-gray-600 mt-2 mb-2">{parse(surat.deskripsi)}</p>
-          <ButtonLink input="📖 Baca Surat" href={`quran-apps/${surat.nomor}`} isSelfCentered></ButtonLink>
-        </div>
-      ))}
+      <div className="[&>section]:px-0">
+        <LastReadCard />
+      </div>
 
-      {/* Komponen navigasi halaman */}
-      <Pagination totalPage={TOTAL_HALAMAN} currentPage={halamanAktif} />
-    </div>
+      <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {suratUntukHalamanIni.map((surat, index) => (
+          <Link
+            key={surat.nomor}
+            href={`/quran-apps/${surat.nomor}`}
+            className="animate-fade-up group flex flex-col rounded-3xl border border-green-900/10 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-green-600/40 hover:shadow-lg focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:outline-none dark:border-white/10 dark:bg-neutral-900 dark:hover:border-green-500/50"
+            style={{ animationDelay: `${index * 50}ms` }}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-green-50 text-sm font-bold text-green-800 ring-1 ring-green-700/15 transition-colors duration-300 group-hover:bg-green-700 group-hover:text-white dark:bg-green-950 dark:text-green-300 dark:ring-white/10 dark:group-hover:bg-green-700 dark:group-hover:text-white">
+                {surat.nomor}
+              </span>
+              <span
+                className={`${fontQuran.className} text-2xl leading-snug text-green-900 dark:text-green-200`}
+                lang="ar"
+                dir="rtl"
+              >
+                {surat.namaArab}
+              </span>
+            </div>
+            <h2 className="mt-5 text-lg font-semibold text-green-950 dark:text-white">
+              {surat.namaLatin}
+            </h2>
+            <div className="mt-auto flex items-center justify-between pt-5">
+              <span className="rounded-full bg-green-50 px-3 py-1 text-xs font-medium text-green-800 ring-1 ring-green-700/15 dark:bg-green-950 dark:text-green-300 dark:ring-white/10">
+                {strings.versesLabel(surat.jumlahAyat)}
+              </span>
+              <span className="text-sm font-semibold text-green-700 transition-all duration-300 group-hover:translate-x-1 dark:text-green-300">
+                {strings.readSurah} →
+              </span>
+            </div>
+          </Link>
+        ))}
+      </div>
+
+      <Pagination
+        basePath="/quran-apps"
+        totalPage={totalPage}
+        currentPage={halamanAktif}
+        labels={{
+          nav: strings.paginationNav,
+          first: strings.paginationFirst,
+          prev: strings.paginationPrev,
+          next: strings.paginationNext,
+          last: strings.paginationLast,
+        }}
+      />
+    </>
+  );
+}
+
+export default function Page(props: PageProps<"/quran-apps">) {
+  return (
+    <main className="mx-auto w-full max-w-6xl grow px-4 pt-10 pb-16 sm:px-6">
+      {/* `searchParams` & locale dari cookie adalah runtime API: dibaca
+          di dalam <Suspense> agar shell tetap bisa di-prerender. */}
+      <Suspense fallback={<SuratListFallback />}>
+        <SuratList searchParams={props.searchParams} />
+      </Suspense>
+    </main>
   );
 }

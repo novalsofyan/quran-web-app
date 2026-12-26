@@ -1,0 +1,432 @@
+// Kamus UI untuk tiga bahasa antarmuka: Inggris (default), Indonesia, Jepang.
+// Bahasa antarmuka menentukan juga daftar pilihan terjemahan makna yang
+// ditampilkan: bahasa terpilih hanya menampilkan terjemahan se-bahasa.
+
+export const LOCALES = [
+  { code: "en", label: "English" },
+  { code: "id", label: "Indonesia" },
+  { code: "ja", label: "日本語" },
+] as const;
+
+export type Locale = (typeof LOCALES)[number]["code"];
+
+export const DEFAULT_LOCALE: Locale = "en";
+export const LOCALE_COOKIE = "quran-locale";
+
+export function isLocale(value: string | undefined): value is Locale {
+  return value === "en" || value === "id" || value === "ja";
+}
+
+export interface UIStrings {
+  navHome: string;
+  navRead: string;
+  navAbout: string;
+  brandSubtitle: string;
+
+  heroBadge: string;
+  heroTitle: string;
+  heroDescription: string;
+  heroCtaRead: string;
+  heroCtaAbout: string;
+  statSurah: string;
+  statAyat: string;
+  statUthmani: string;
+  logoCreditBy: string;
+  features: { title: string; description: string }[];
+
+  listEyebrow: string;
+  listTitle: string;
+  listSubtitle: string;
+  versesLabel: (count: number) => string;
+  readSurah: string;
+
+  detailBack: string;
+  surahNumber: (n: number) => string;
+  translationChip: string;
+  uthmaniChip: string;
+  activeTranslation: string;
+  changeTranslationHint: string;
+  notesLabel: string;
+  prevSurah: string;
+  nextSurah: string;
+
+  aboutEyebrow: string;
+  aboutTitle: string;
+  aboutIntro: string;
+  aboutGoalsTitle: string;
+  aboutGoal1: string;
+  aboutGoal2: string;
+  aboutTeamTitle: string;
+  aboutTechTitle: string;
+  aboutFontLine: string;
+  aboutApiLine: string;
+
+  footerTagline: string;
+
+  settingsTitle: string;
+  siteLanguage: string;
+  fontSize: string;
+  fontSmall: string;
+  fontNormal: string;
+  fontLarge: string;
+  fontXLarge: string;
+  fontReset: string;
+  settingsSavedNote: string;
+  translationLanguage: string;
+
+  lastReadTitle: string;
+  lastReadContinue: string;
+  lastReadSurah: (n: number) => string;
+  lastReadAyat: (n: number) => string;
+
+  notFoundTitle: string;
+  notFoundDesc: string;
+  notFoundCta: string;
+  offlineTitle: string;
+  offlineDesc: string;
+  offlineCta: string;
+  errorTitle: string;
+  errorDesc: string;
+  errorRetry: string;
+  loading: string;
+  loadingSurah: string;
+
+  paginationNav: string;
+  paginationFirst: string;
+  paginationPrev: string;
+  paginationNext: string;
+  paginationLast: string;
+
+  metadataSurahDescription: (name: string, verses: number) => string;
+}
+
+const en: UIStrings = {
+  navHome: "Home",
+  navRead: "Read Qur'an",
+  navAbout: "About",
+  brandSubtitle: "by Lucid Dreamworks Dev",
+
+  heroBadge: "Indonesian & Japanese translations",
+  heroTitle: "Read the Qur'an with ease, anytime.",
+  heroDescription:
+    "Discover a calm way to read and understand the Qur'an. This app helps you explore the holy verses, wherever and whenever you are.",
+  heroCtaRead: "📖 Start Reading",
+  heroCtaAbout: "About the App",
+  statSurah: "Surahs",
+  statAyat: "Verses",
+  statUthmani: "Uthmani Text",
+  logoCreditBy: "Logo “Quran Kareem” by",
+  features: [
+    {
+      title: "Uthmani Hafs v20 Text",
+      description:
+        "Verses are displayed in the Uthmani Hafs font from the King Fahd Glorious Qur'an Printing Complex, paired with its official Quran_text.csv text.",
+    },
+    {
+      title: "English Translation, and More",
+      description:
+        "Verse meanings in English by default, plus Indonesian and Japanese editions — all served through the open QuranEnc API. The language can be changed on every surah page.",
+    },
+    {
+      title: "Lightweight & Installable",
+      description:
+        "Surah pages are generated statically at build time and the app can be installed as a PWA — comfortable to read on your phone, anytime.",
+    },
+  ],
+
+  listEyebrow: "Digital Qur'an",
+  listTitle: "List of Surahs",
+  listSubtitle:
+    "Explore all 114 surahs with Uthmani Hafs v20 text and your choice of English, Indonesian, or Japanese translation. Pick a surah to start reading.",
+  versesLabel: (n) => `${n} verses`,
+  readSurah: "Read Surah",
+
+  detailBack: "← Back to Surah List",
+  surahNumber: (n) => `Surah ${n}`,
+  translationChip: "Translation options",
+  uthmaniChip: "Uthmani Hafs v20 text",
+  activeTranslation: "Active translation",
+  changeTranslationHint:
+    "change it with the Settings button at the bottom right.",
+  notesLabel: "Note",
+  prevSurah: "Previous Surah",
+  nextSurah: "Next Surah",
+
+  aboutEyebrow: "About",
+  aboutTitle: "About the App",
+  aboutIntro: "This Qur'an web app was created for a few purposes:",
+  aboutGoalsTitle: "🎯 Goals",
+  aboutGoal1:
+    "Learning to build websites with React using the Next.js framework.",
+  aboutGoal2:
+    "Besides learning, the developer wants to create a product that benefits people, especially those who share the developer's faith (Islam).",
+  aboutTeamTitle: "☕ Lucid Dreamworks Dev",
+  aboutTechTitle: "🚀 Technologies Used",
+  aboutFontLine: "Qur'an verse font: Uthmani Hafs v20 (KFGQPC) from QuranEnc",
+  aboutApiLine: "API from QuranEnc (English, Indonesian & Japanese translations)",
+
+  footerTagline:
+    "Read the Qur'an with Uthmani Hafs v20 text & English, Indonesian, or Japanese translations.",
+
+  settingsTitle: "Settings",
+  siteLanguage: "App Language",
+  fontSize: "Font Size",
+  fontSmall: "Small",
+  fontNormal: "Normal",
+  fontLarge: "Large",
+  fontXLarge: "Extra Large",
+  fontReset: "Reset to 100%",
+  settingsSavedNote: "All settings are saved automatically on this device.",
+  translationLanguage: "Translation Language",
+
+  lastReadTitle: "Continue Reading",
+  lastReadContinue: "Continue Reading →",
+  lastReadSurah: (n) => `Surah ${n} of the Qur'an.`,
+  lastReadAyat: (n) => `Verse ${n}`,
+
+  notFoundTitle: "Page Not Found",
+  notFoundDesc: "The page or surah you are looking for is not available.",
+  notFoundCta: "Back to Surah List",
+  offlineTitle: "You Are Offline",
+  offlineDesc:
+    "This page has not been saved to your device yet. Reconnect to the internet, or open a surah you have visited before — visited pages remain readable offline.",
+  offlineCta: "Back to Home",
+  errorTitle: "Failed to Load Surah Data",
+  errorDesc:
+    "Something went wrong while fetching data from the server. Please try again later.",
+  errorRetry: "Try Again",
+  loading: "Loading surah list…",
+  loadingSurah: "Loading surah…",
+
+  paginationNav: "Pagination navigation",
+  paginationFirst: "First page",
+  paginationPrev: "Previous page",
+  paginationNext: "Next page",
+  paginationLast: "Last page",
+
+  metadataSurahDescription: (name, verses) =>
+    `${name} (${verses} verses) — Qur'an in Uthmani Hafs v20 text with your chosen translation`,
+};
+
+const id: UIStrings = {
+  navHome: "Home",
+  navRead: "Baca Qur'an",
+  navAbout: "Tentang",
+  brandSubtitle: "Oleh Lucid Dreamworks Dev",
+
+  heroBadge: "Terjemahan Indonesia & Jepang",
+  heroTitle: "Baca Al-Qur'an dengan tenang, kapan saja.",
+  heroDescription:
+    "Temukan kemudahan membaca dan memahami Al-Qur'an. Aplikasi ini hadir untuk membantumu menjelajahi ayat-ayat suci, di mana pun dan kapan pun kamu inginkan.",
+  heroCtaRead: "📖 Mulai Baca",
+  heroCtaAbout: "Tentang Aplikasi",
+  statSurah: "Surah",
+  statAyat: "Ayat",
+  statUthmani: "Teks Uthmani",
+  logoCreditBy: "Logo “Quran Kareem” oleh",
+  features: [
+    {
+      title: "Teks Uthmani Hafs v20",
+      description:
+        "Ayat ditampilkan dengan font Uthmani Hafs dari King Fahd Glorious Qur'an Printing Complex — dipasangkan dengan teks Quran_text.csv resminya.",
+    },
+    {
+      title: "Terjemahan Indonesia & Jepang",
+      description:
+        "Makna ayat dalam Bahasa Indonesia — termasuk edisi Kemenag RI — dan Bahasa Jepang, disalurkan melalui API terbuka QuranEnc. Bahasanya bisa dipilih di halaman setiap surat.",
+    },
+    {
+      title: "Ringan & Bisa Dipasang",
+      description:
+        "Halaman surah dibuat statis saat build dan aplikasi siap dipasang sebagai PWA — nyaman dibaca di ponsel kapan pun.",
+    },
+  ],
+
+  listEyebrow: "Al-Qur'an Digital",
+  listTitle: "Daftar Surat",
+  listSubtitle:
+    "Jelajahi 114 surat dengan teks Uthmani Hafs v20 dan pilihan terjemahan Bahasa Indonesia & Jepang. Pilih surat untuk mulai membaca.",
+  versesLabel: (n) => `${n} ayat`,
+  readSurah: "Baca Surat",
+
+  detailBack: "← Kembali ke Daftar Surat",
+  surahNumber: (n) => `Surat ke-${n}`,
+  translationChip: "Pilihan Bahasa Terjemahan",
+  uthmaniChip: "Teks Uthmani Hafs v20",
+  activeTranslation: "Terjemahan aktif",
+  changeTranslationHint:
+    "ganti lewat tombol Pengaturan di kanan bawah.",
+  notesLabel: "Catatan",
+  prevSurah: "Surat Sebelumnya",
+  nextSurah: "Surat Berikutnya",
+
+  aboutEyebrow: "Tentang",
+  aboutTitle: "Tentang Aplikasi",
+  aboutIntro: "Aplikasi web Qur'an ini dibuat dengan beberapa tujuan:",
+  aboutGoalsTitle: "🎯 Tujuan",
+  aboutGoal1:
+    "Pembelajaran untuk membuat website berbasis React dengan framework Next.js.",
+  aboutGoal2:
+    "Selain dijadikan pembelajaran, developer ingin membuat produk yang berguna untuk manusia, khususnya yang satu kepercayaan dengan developer (Islam).",
+  aboutTeamTitle: "☕ Lucid Dreamworks Dev",
+  aboutTechTitle: "🚀 Teknologi yang digunakan",
+  aboutFontLine: "Font ayat Qur'an: Uthmani Hafs v20 (KFGQPC) dari QuranEnc",
+  aboutApiLine: "API dari QuranEnc (terjemahan Indonesia & Jepang)",
+
+  footerTagline:
+    "Baca Al-Qur'an dengan teks Uthmani Hafs v20 & terjemahan Indonesia & Jepang.",
+
+  settingsTitle: "Pengaturan",
+  siteLanguage: "Bahasa Aplikasi",
+  fontSize: "Ukuran Font",
+  fontSmall: "Kecil",
+  fontNormal: "Normal",
+  fontLarge: "Besar",
+  fontXLarge: "Sangat Besar",
+  fontReset: "Atur ulang ke 100%",
+  settingsSavedNote: "Semua pengaturan tersimpan otomatis di perangkat ini.",
+  translationLanguage: "Bahasa Terjemahan",
+
+  lastReadTitle: "Terakhir Dibaca",
+  lastReadContinue: "Lanjutkan Membaca →",
+  lastReadSurah: (n) => `Surat ke-${n} dari daftar Al-Qur'an.`,
+  lastReadAyat: (n) => `Ayat ${n}`,
+
+  notFoundTitle: "Halaman Tidak Ditemukan",
+  notFoundDesc: "Halaman atau surat yang kamu cari tidak tersedia.",
+  notFoundCta: "Kembali ke Daftar Surat",
+  offlineTitle: "Kamu Sedang Offline",
+  offlineDesc:
+    "Halaman ini belum tersimpan di perangkat. Sambungkan internet, atau buka surat yang pernah kamu kunjungi — halaman yang sudah pernah dibuka tetap bisa dibaca offline.",
+  offlineCta: "Kembali ke Beranda",
+  errorTitle: "Gagal Memuat Data Surat",
+  errorDesc:
+    "Terjadi kesalahan saat mengambil data dari server. Coba lagi nanti.",
+  errorRetry: "Coba Lagi",
+  loading: "Memuat daftar surat…",
+  loadingSurah: "Memuat surat…",
+
+  paginationNav: "Navigasi halaman",
+  paginationFirst: "Halaman pertama",
+  paginationPrev: "Halaman sebelumnya",
+  paginationNext: "Halaman berikutnya",
+  paginationLast: "Halaman terakhir",
+
+  metadataSurahDescription: (name, verses) =>
+    `${name} (${verses} ayat) — Al-Qur'an teks Uthmani Hafs v20 dengan terjemahan pilihanmu`,
+};
+
+const ja: UIStrings = {
+  navHome: "ホーム",
+  navRead: "クルアーンを読む",
+  navAbout: "概要",
+  brandSubtitle: "Lucid Dreamworks Dev 作",
+
+  heroBadge: "インドネシア語と日本語の翻訳",
+  heroTitle: "いつでも落ち着いてクルアーンを読めます。",
+  heroDescription:
+    "クルアーンを読んで理解するための手助けをします。どこにいても、いつでも聖なる節を探求できるアプリです。",
+  heroCtaRead: "📖 読み始める",
+  heroCtaAbout: "アプリについて",
+  statSurah: "スーラ",
+  statAyat: "節",
+  statUthmani: "ウスマーニー原典",
+  logoCreditBy: "ロゴ「Quran Kareem」作:",
+  features: [
+    {
+      title: "ウスマーニー版ハフス v20 原典",
+      description:
+        "節は、King Fahd Glorious Qur'an Printing Complex のウスマーニー版ハフス・フォントで表示されます。公式の Quran_text.csv 原典と組み合わせて使います。",
+    },
+    {
+      title: "インドネシア語と日本語の翻訳",
+      description:
+        "節の意味をインドネシア語（Kemenag RI 版を含む）と日本語で提供します。オープン API の QuranEnc から配信され、各スーラのページで言語を選べます。",
+    },
+    {
+      title: "軽量でインストール可能",
+      description:
+        "スーラのページはビルド時に静的に生成され、アプリは PWA としてインストールできます。スマートフォンでいつでも快適に読めます。",
+    },
+  ],
+
+  listEyebrow: "デジタル・クルアーン",
+  listTitle: "スーラ一覧",
+  listSubtitle:
+    "ウスマーニー版ハフス v20 の原典と、英語・インドネシア語・日本語から選べる翻訳で全114スーラを探求します。読みたいスーラを選んでください。",
+  versesLabel: (n) => `${n} 節`,
+  readSurah: "スーラを読む",
+
+  detailBack: "← スーラ一覧に戻る",
+  surahNumber: (n) => `スーラ第${n}章`,
+  translationChip: "翻訳オプション",
+  uthmaniChip: "ウスマーニー版ハフス v20",
+  activeTranslation: "現在の翻訳",
+  changeTranslationHint: "右下の設定ボタンから変更できます。",
+  notesLabel: "注釈",
+  prevSurah: "前のスーラ",
+  nextSurah: "次のスーラ",
+
+  aboutEyebrow: "概要",
+  aboutTitle: "アプリについて",
+  aboutIntro: "このクルアーン・ウェブアプリは、いくつかの目的で作られました:",
+  aboutGoalsTitle: "🎯 目的",
+  aboutGoal1: "Next.js フレームワークを使った React ウェブサイト作成の学習。",
+  aboutGoal2:
+    "学習だけでなく、開発者と同じ信仰（イスラム）を持つ人々をはじめ、人々に役立つ製品を作りたいという思いから作られました。",
+  aboutTeamTitle: "☕ Lucid Dreamworks Dev",
+  aboutTechTitle: "🚀 使用技術",
+  aboutFontLine: "節のフォント: QuranEnc のウスマーニー版ハフス v20（KFGQPC）",
+  aboutApiLine: "API: QuranEnc（英語・インドネシア語・日本語の翻訳）",
+
+  footerTagline:
+    "ウスマーニー版ハフス v20 の原典と、英語・インドネシア語・日本語の翻訳でクルアーンを読めます。",
+
+  settingsTitle: "設定",
+  siteLanguage: "アプリの言語",
+  fontSize: "フォントサイズ",
+  fontSmall: "小",
+  fontNormal: "標準",
+  fontLarge: "大",
+  fontXLarge: "特大",
+  fontReset: "100% に戻す",
+  settingsSavedNote: "すべての設定はこの端末に自動的に保存されます。",
+  translationLanguage: "翻訳の言語",
+
+  lastReadTitle: "最後に読んだ箇所",
+  lastReadContinue: "続きを読む →",
+  lastReadSurah: (n) => `クルアーン第${n}章です。`,
+  lastReadAyat: (n) => `${n} 節`,
+
+  notFoundTitle: "ページが見つかりません",
+  notFoundDesc: "お探しのページやスーラは利用できません。",
+  notFoundCta: "スーラ一覧に戻る",
+  offlineTitle: "オフラインです",
+  offlineDesc:
+    "このページはまだ端末に保存されていません。インターネットに接続するか、以前に開いたスーラを開いてください。開いたことのあるページはオフラインでも読めます。",
+  offlineCta: "ホームに戻る",
+  errorTitle: "スーラの読み込みに失敗しました",
+  errorDesc:
+    "サーバーからデータを取得中にエラーが発生しました。しばらくしてからもう一度お試しください。",
+  errorRetry: "もう一度試す",
+  loading: "スーラ一覧を読み込み中…",
+  loadingSurah: "スーラを読み込み中…",
+
+  paginationNav: "ページナビゲーション",
+  paginationFirst: "最初のページ",
+  paginationPrev: "前のページ",
+  paginationNext: "次のページ",
+  paginationLast: "最後のページ",
+
+  metadataSurahDescription: (name, verses) =>
+    `${name}（${verses}節）— ウスマーニー版ハフス v20 のクルアーンと、お選びの翻訳`,
+};
+
+export const dictionaries: Record<Locale, UIStrings> = { en, id, ja };
+
+/** Terjemahan makna default per bahasa antarmuka. */
+export const DEFAULT_TRANSLATION_BY_LOCALE: Record<Locale, string> = {
+  en: "english_saheeh",
+  id: "indonesian_affairs",
+  ja: "japanese_saeedsato",
+};

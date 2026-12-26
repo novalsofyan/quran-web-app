@@ -12,8 +12,8 @@ This project was developed with the purpose of learning React.Js. Why choose the
 - React + Next.js
 - TypeScript
 - Tailwind CSS
-- Qur'an Ayah font: LPMQ Isep Misbah
-- API from [https://equran.id/apidev/v2](https://equran.id/apidev/v2)
+- Qur'an Ayah font: Uthmani Hafs v20 (KFGQPC) from [QuranEnc](https://quranenc.com/downloads/assets/Hafs_20.zip), paired with its `Quran_text.csv` Uthmani text
+- API from [QuranEnc](https://quranenc.com/en/home/api) (Indonesian translation: Ministry of Religious Affairs / Kemenag)
 
 ## ✨ Lucid Dreamworks Devs
 

@@ -1,0 +1,133 @@
+import { cacheLife } from "next/cache";
+import { getJumlahAyat, getUthmaniText } from "./uthmani";
+import { SUPPORTED_LANGUAGES, type TranslationOption } from "./translation";
+import { DEFAULT_TRANSLATION_BY_LOCALE } from "@/lib/i18n/dictionaries";
+import type {
+  AyatView,
+  SuraNames,
+  SuraTranslationResponse,
+  SuratDetailView,
+  SuratListItem,
+  TranslationAya,
+  TranslationListResponse,
+} from "./types";
+
+// API QuranEnc: https://quranenc.com/en/home/api (tanpa auth/sign-up).
+// Hanya boleh di-import dari Server Component / generate* functions.
+const API_BASE = "https://quranenc.com/api/v1";
+
+async function fetchJson<T>(url: string): Promise<T> {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`Gagal fetch ${url}: HTTP ${res.status}`);
+  return (await res.json()) as T;
+}
+
+/** Nama 114 sura yang dilokalisasi, misal `isoCode` "id" atau "ar". */
+export async function getSuraNames(isoCode: "id" | "ar"): Promise<SuraNames> {
+  "use cache";
+  cacheLife("weeks");
+
+  return fetchJson<SuraNames>(
+    `${API_BASE}/translations/sowar_names?iso_code=${isoCode}`,
+  );
+}
+
+/**
+ * Daftar terjemahan yang didukung aplikasi: hanya Indonesia dan Jepang,
+ * di-fetch dari endpoint per-bahasa QuranEnc (`/translations/list/{iso}`).
+ */
+export async function getTranslations(): Promise<TranslationOption[]> {
+  "use cache";
+  cacheLife("weeks");
+
+  const lists = await Promise.all(
+    SUPPORTED_LANGUAGES.map((language) =>
+      fetchJson<TranslationListResponse>(
+        `${API_BASE}/translations/list/${language.isoCode}`,
+      ),
+    ),
+  );
+
+  return lists.flatMap((body) =>
+    body.translations.map((item) => ({
+      key: item.key,
+      title: item.title,
+      languageIsoCode: item.language_iso_code,
+      direction: item.direction === "rtl" ? "rtl" : "ltr" as const,
+    })),
+  );
+}
+
+/** Seluruh ayat terjemahan satu sura, atau `null` bila API menjawab 404. */
+export async function getSuraTranslation(
+  translationKey: string,
+  nomorSurat: number,
+): Promise<TranslationAya[] | null> {
+  "use cache";
+  cacheLife("weeks");
+
+  const url = `${API_BASE}/translation/sura/${translationKey}/${nomorSurat}`;
+  const res = await fetch(url);
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`Gagal fetch ${url}: HTTP ${res.status}`);
+
+  const body = (await res.json()) as SuraTranslationResponse;
+  return body.result;
+}
+
+async function getSurahMetas(): Promise<
+  Pick<SuratListItem, "nomor" | "namaLatin" | "namaArab" | "jumlahAyat">[]
+> {
+  const [namaLatin, namaArab] = await Promise.all([
+    getSuraNames("id"),
+    getSuraNames("ar"),
+  ]);
+
+  return Array.from({ length: 114 }, (_, i) => {
+    const nomor = i + 1;
+    return {
+      nomor,
+      namaLatin: namaLatin[String(nomor)] ?? `Sura ${nomor}`,
+      namaArab: namaArab[String(nomor)] ?? "",
+      jumlahAyat: getJumlahAyat(nomor),
+    };
+  });
+}
+
+/** Daftar 114 sura: nama Latin (id) + nama Arab (ar) + jumlah ayat dari CSV. */
+export async function getSuratList(): Promise<SuratListItem[]> {
+  return getSurahMetas();
+}
+
+/**
+ * Detail satu sura: teks Arab Uthmani dari Quran_text.csv (pasangan
+ * font Hafs_20) digabung terjemahan & footnote Indonesia per-ayat
+ * dari QuranEnc berdasarkan nomor ayat.
+ */
+export async function getSuratDetail(
+  nomorSurat: number,
+  translationKey: string = DEFAULT_TRANSLATION_BY_LOCALE.en,
+): Promise<SuratDetailView | null> {
+  const [terjemahan, metas] = await Promise.all([
+    getSuraTranslation(translationKey, nomorSurat),
+    getSurahMetas(),
+  ]);
+  if (!terjemahan) return null;
+
+  const meta = metas[nomorSurat - 1];
+  if (!meta) return null;
+
+  const ayat: AyatView[] = terjemahan
+    .map((row) => {
+      const nomorAyat = Number.parseInt(row.aya, 10);
+      return {
+        nomorAyat,
+        teksArab: getUthmaniText(nomorSurat, nomorAyat) ?? row.arabic_text,
+        teksIndonesia: row.translation,
+        footnotes: row.footnotes,
+      };
+    })
+    .sort((a, b) => a.nomorAyat - b.nomorAyat);
+
+  return { ...meta, ayat };
+}
