@@ -20,6 +20,9 @@ export default async function Footer() {
           <Link href="/quran-apps?page=1" className="rounded-full px-3 py-1.5 transition-colors duration-300 hover:bg-white/10">
             {strings.navRead}
           </Link>
+          <Link href="/bookmarks" className="rounded-full px-3 py-1.5 transition-colors duration-300 hover:bg-white/10">
+            {strings.navBookmarks}
+          </Link>
           <Link href="/about" className="rounded-full px-3 py-1.5 transition-colors duration-300 hover:bg-white/10">
             {strings.navAbout}
           </Link>
