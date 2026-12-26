@@ -39,13 +39,25 @@ function SuratListFallback() {
 async function SuratList({
   searchParams,
 }: {
-  searchParams: Promise<{ page?: string | string[] }>;
+  searchParams: Promise<{ page?: string | string[]; q?: string | string[] }>;
 }) {
-  const { page } = await searchParams;
+  const { page, q } = await searchParams;
   const [daftarSurat, locale] = await Promise.all([getSuratList(), getLocale()]);
   const strings = dictionaries[locale];
 
-  const totalPage = Math.ceil(daftarSurat.length / PAGE_SIZE);
+  // Pencarian sura (?q=): cocokkan nama Latin/Arab atau nomor surat.
+  const query = (typeof q === "string" ? q.trim() : "").slice(0, 100);
+  const isNumericQuery = /^\d+$/.test(query);
+  const hasilPencarian = query
+    ? daftarSurat.filter(
+        (surat) =>
+          surat.namaLatin.toLocaleLowerCase().includes(query.toLocaleLowerCase()) ||
+          surat.namaArab.includes(query) ||
+          (isNumericQuery && String(surat.nomor).includes(query)),
+      )
+    : daftarSurat;
+
+  const totalPage = Math.max(1, Math.ceil(hasilPencarian.length / PAGE_SIZE));
 
   // Ambil parameter ?page= dari URL, defaultnya "1"; clamp ke rentang valid.
   const requestedPage = Number.parseInt(
@@ -57,7 +69,7 @@ async function SuratList({
     : Math.min(Math.max(requestedPage, 1), totalPage);
 
   const indexAwal = (halamanAktif - 1) * PAGE_SIZE;
-  const suratUntukHalamanIni = daftarSurat.slice(
+  const suratUntukHalamanIni = hasilPencarian.slice(
     indexAwal,
     indexAwal + PAGE_SIZE,
   );
@@ -79,6 +91,31 @@ async function SuratList({
       <div className="[&>section]:px-0">
         <LastReadCard />
       </div>
+
+      <form method="get" action="/quran-apps" className="mt-8 flex flex-wrap gap-2">
+        <input
+          type="search"
+          name="q"
+          defaultValue={query}
+          placeholder={strings.searchSurahPlaceholder}
+          aria-label={strings.searchSurahPlaceholder}
+          className="grow rounded-full border border-green-900/15 bg-white px-5 py-2.5 text-sm text-neutral-800 shadow-sm focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:outline-none dark:border-white/15 dark:bg-neutral-900 dark:text-neutral-100"
+        />
+        <button type="submit" className="btn-primary">
+          {strings.searchSurahButton}
+        </button>
+        {query && (
+          <Link href="/quran-apps" className="btn-secondary">
+            {strings.clearSearch}
+          </Link>
+        )}
+      </form>
+
+      {query && hasilPencarian.length === 0 && (
+        <p className="mt-8 text-neutral-600 dark:text-neutral-300">
+          {strings.searchNoResults(query)}
+        </p>
+      )}
 
       <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {suratUntukHalamanIni.map((surat, index) => (
@@ -119,6 +156,7 @@ async function SuratList({
         basePath="/quran-apps"
         totalPage={totalPage}
         currentPage={halamanAktif}
+        query={query || undefined}
         labels={{
           nav: strings.paginationNav,
           first: strings.paginationFirst,

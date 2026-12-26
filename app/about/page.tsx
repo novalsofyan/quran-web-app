@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { dictionaries } from "@/lib/i18n/dictionaries";
 import { getLocale } from "@/lib/i18n/server";
+import WebsiteFeedbackForm from "@/components/feedback/website-feedback-form";
 
 export function generateMetadata(): Metadata {
   return { title: dictionaries.en.aboutTitle };
@@ -81,6 +82,21 @@ async function AboutContent() {
               ({strings.aboutApiLine.replace(/^API:?\s*/, "")})
             </li>
           </ul>
+        </section>
+
+        <section className={cardClassName} aria-labelledby="saran">
+          <h2 id="saran" className={headingClassName}>
+            {strings.feedbackTitle}
+          </h2>
+          <p className="mt-3 leading-relaxed text-neutral-600 dark:text-neutral-300">
+            {strings.feedbackDesc}{" "}
+            <a href="mailto:novalsofyan.business@gmail.com" className="link-text">
+              novalsofyan.business@gmail.com
+            </a>
+          </p>
+          <div className="mt-5">
+            <WebsiteFeedbackForm />
+          </div>
         </section>
       </div>
 

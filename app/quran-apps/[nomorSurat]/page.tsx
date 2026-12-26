@@ -15,6 +15,8 @@ import {
 } from "@/lib/i18n/dictionaries";
 import { getLocale } from "@/lib/i18n/server";
 import LastReadTracker from "@/components/quran/last-read-tracker";
+import AyatActions from "@/components/quran/ayat-actions";
+import JumpToAyat from "@/components/quran/jump-to-ayat";
 
 /** Hanya string angka murni yang diterima sebagai nomor surat. */
 function parseNomorSurat(raw: string): number | null {
@@ -93,6 +95,7 @@ async function AyatSection({ nomorSurat }: { nomorSurat: number }) {
             key={ayat.nomorAyat}
             id={`ayat-${ayat.nomorAyat}`}
             data-ayat={ayat.nomorAyat}
+            tabIndex={-1}
             className="scroll-mt-28 rounded-3xl border border-green-900/10 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-green-600/40 hover:shadow-md dark:border-white/10 dark:bg-neutral-900 dark:hover:border-green-500/50"
           >
             <div className="flex items-start gap-4">
@@ -100,7 +103,7 @@ async function AyatSection({ nomorSurat }: { nomorSurat: number }) {
                 {ayat.nomorAyat}
               </span>
               <p
-                className={`${fontQuran.className} flex-grow text-right text-[1.85rem] leading-[2.15] text-green-950 antialiased sm:text-[2.3rem] sm:leading-[2.2] dark:text-green-50`}
+                className={`${fontQuran.className} ayat-text flex-grow text-right leading-[2.15] text-green-950 antialiased sm:leading-[2.2] dark:text-green-50`}
                 dir="rtl"
                 lang="ar"
               >
@@ -127,6 +130,14 @@ async function AyatSection({ nomorSurat }: { nomorSurat: number }) {
                 </p>
               )}
             </div>
+            <AyatActions
+              nomorSurat={surat.nomor}
+              namaLatin={surat.namaLatin}
+              nomorAyat={ayat.nomorAyat}
+              teksArab={ayat.teksArab}
+              teksIndonesia={ayat.teksIndonesia}
+              translationKey={selected.key}
+            />
           </li>
         ))}
       </ol>
@@ -203,6 +214,8 @@ async function SurahContent({ nomorSurat }: { nomorSurat: number }) {
           </span>
         </div>
       </header>
+
+      <JumpToAyat jumlahAyat={surat.jumlahAyat} />
 
       <AyatSection nomorSurat={surat.nomor} />
 

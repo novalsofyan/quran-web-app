@@ -79,7 +79,7 @@ export default function RootLayout({
       <body className="font-sans antialiased">
         {/* Terapkan ukuran font tersimpan sebelum paint pertama agar tidak kedip. */}
         <Script id="font-scale-init" strategy="beforeInteractive">
-          {`try{var s=JSON.parse(window.localStorage.getItem("quran-web:settings")||"{}");if(s.fontScale){document.documentElement.style.fontSize=(16*s.fontScale)+"px"}}catch(e){}`}
+          {`try{var s=JSON.parse(window.localStorage.getItem("quran-web:settings")||"{}");if(s.fontScale){document.documentElement.style.fontSize=(16*s.fontScale)+"px"}if(s.ayatFontScale){document.documentElement.style.setProperty("--ayat-font-scale",String(s.ayatFontScale))}}catch(e){}`}
         </Script>
         <ServiceWorkerRegister />
         <Suspense fallback={null}>

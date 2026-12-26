@@ -16,3 +16,24 @@ export function getUthmaniText(
 ): string | undefined {
   return TEXT_BY_SURA[String(nomorSurat)]?.[nomorAyat - 1];
 }
+
+/** Total ayat seluruh Qur'an menurut CSV (6.236). */
+export function getTotalAyat(): number {
+  return Object.values(TEXT_BY_SURA).reduce((sum, ayat) => sum + ayat.length, 0);
+}
+
+/** Petakan indeks global (0-based, urut sura lalu ayat) ke posisi sura/ayat. */
+export function getPositionByGlobalIndex(
+  index: number,
+): { nomorSurat: number; nomorAyat: number } | null {
+  let remaining = index;
+  if (remaining < 0) return null;
+  for (let nomorSurat = 1; nomorSurat <= 114; nomorSurat++) {
+    const count = getJumlahAyat(nomorSurat);
+    if (remaining < count) {
+      return { nomorSurat, nomorAyat: remaining + 1 };
+    }
+    remaining -= count;
+  }
+  return null;
+}

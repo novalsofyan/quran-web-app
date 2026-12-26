@@ -66,6 +66,8 @@ export interface UIStrings {
   settingsTitle: string;
   siteLanguage: string;
   fontSize: string;
+  uiFontSizeLabel: string;
+  ayatFontSizeLabel: string;
   fontSmall: string;
   fontNormal: string;
   fontLarge: string;
@@ -79,6 +81,41 @@ export interface UIStrings {
   lastReadContinue: string;
   lastReadSurah: (n: number) => string;
   lastReadAyat: (n: number) => string;
+
+  verseOfDayTitle: string;
+  verseOfDayRead: string;
+  searchSurahPlaceholder: string;
+  searchSurahButton: string;
+  searchNoResults: (q: string) => string;
+  clearSearch: string;
+  jumpToVerseLabel: string;
+  jumpToVerseButton: string;
+  copyVerse: string;
+  copiedVerse: string;
+  shareVerse: string;
+  bookmarkVerse: string;
+  unbookmarkVerse: string;
+  bookmarksTitle: string;
+  removeBookmark: string;
+  correctionToggle: string;
+  correctionNoteLabel: string;
+  correctionNotePlaceholder: string;
+  correctionSuggestionLabel: string;
+  correctionNameLabel: string;
+  correctionEmailLabel: string;
+  correctionSubmit: string;
+  correctionSending: string;
+  correctionSuccess: string;
+  correctionErrorMissing: string;
+  correctionErrorInvalid: string;
+  correctionErrorFailed: string;
+  feedbackTitle: string;
+  feedbackDesc: string;
+  feedbackNameLabel: string;
+  feedbackMessageLabel: string;
+  feedbackMessagePlaceholder: string;
+  feedbackSubmit: string;
+  feedbackNote: string;
 
   notFoundTitle: string;
   notFoundDesc: string;
@@ -172,6 +209,8 @@ const en: UIStrings = {
   settingsTitle: "Settings",
   siteLanguage: "App Language",
   fontSize: "Font Size",
+  uiFontSizeLabel: "Website text",
+  ayatFontSizeLabel: "Qur'an verse text (Arabic)",
   fontSmall: "Small",
   fontNormal: "Normal",
   fontLarge: "Large",
@@ -185,6 +224,41 @@ const en: UIStrings = {
   lastReadContinue: "Continue Reading →",
   lastReadSurah: (n) => `Surah ${n} of the Qur'an.`,
   lastReadAyat: (n) => `Verse ${n}`,
+
+  verseOfDayTitle: "Verse of the Day",
+  verseOfDayRead: "Read this verse",
+  searchSurahPlaceholder: "Search surah by name or number…",
+  searchSurahButton: "Search",
+  searchNoResults: (q) => `No surah matches “${q}”.`,
+  clearSearch: "Reset",
+  jumpToVerseLabel: "Go to verse",
+  jumpToVerseButton: "Go",
+  copyVerse: "Copy verse",
+  copiedVerse: "Copied",
+  shareVerse: "Share verse",
+  bookmarkVerse: "Bookmark verse",
+  unbookmarkVerse: "Remove bookmark",
+  bookmarksTitle: "Bookmarked Verses",
+  removeBookmark: "Remove bookmark",
+  correctionToggle: "Suggest a correction",
+  correctionNoteLabel: "Correction note",
+  correctionNotePlaceholder: "Describe the issue with this translation…",
+  correctionSuggestionLabel: "Suggested translation (optional)",
+  correctionNameLabel: "Name (optional)",
+  correctionEmailLabel: "Email (optional)",
+  correctionSubmit: "Send to QuranEnc",
+  correctionSending: "Sending…",
+  correctionSuccess: "Thank you — your correction was sent to QuranEnc.",
+  correctionErrorMissing: "Please fill in the correction note.",
+  correctionErrorInvalid: "Please check your input (valid email, verse 1–114).",
+  correctionErrorFailed: "Could not send right now. Please try again later.",
+  feedbackTitle: "💬 Suggestions for this website",
+  feedbackDesc: "Found a bug, or have an idea to improve this app? Send it to the developer.",
+  feedbackNameLabel: "Your name (optional)",
+  feedbackMessageLabel: "Message",
+  feedbackMessagePlaceholder: "Write your suggestion or the problem you found…",
+  feedbackSubmit: "Send via email app",
+  feedbackNote: "Opens your email app to novalsofyan.business@gmail.com — nothing is sent until you press send there.",
 
   notFoundTitle: "Page Not Found",
   notFoundDesc: "The page or surah you are looking for is not available.",
@@ -281,6 +355,8 @@ const id: UIStrings = {
   settingsTitle: "Pengaturan",
   siteLanguage: "Bahasa Aplikasi",
   fontSize: "Ukuran Font",
+  uiFontSizeLabel: "Teks website",
+  ayatFontSizeLabel: "Teks ayat Qur'an (Arab)",
   fontSmall: "Kecil",
   fontNormal: "Normal",
   fontLarge: "Besar",
@@ -294,6 +370,41 @@ const id: UIStrings = {
   lastReadContinue: "Lanjutkan Membaca →",
   lastReadSurah: (n) => `Surat ke-${n} dari daftar Al-Qur'an.`,
   lastReadAyat: (n) => `Ayat ${n}`,
+
+  verseOfDayTitle: "Ayat Hari Ini",
+  verseOfDayRead: "Baca ayat ini",
+  searchSurahPlaceholder: "Cari surat berdasarkan nama atau nomor…",
+  searchSurahButton: "Cari",
+  searchNoResults: (q) => `Tidak ada surat yang cocok dengan “${q}”.`,
+  clearSearch: "Atur Ulang",
+  jumpToVerseLabel: "Lompat ke ayat",
+  jumpToVerseButton: "Ke ayat",
+  copyVerse: "Salin ayat",
+  copiedVerse: "Tersalin",
+  shareVerse: "Bagikan ayat",
+  bookmarkVerse: "Bookmark ayat",
+  unbookmarkVerse: "Hapus bookmark",
+  bookmarksTitle: "Ayat yang Di-bookmark",
+  removeBookmark: "Hapus bookmark",
+  correctionToggle: "Usulkan koreksi",
+  correctionNoteLabel: "Catatan koreksi",
+  correctionNotePlaceholder: "Jelaskan masalah pada terjemahan ini…",
+  correctionSuggestionLabel: "Usulan terjemahan (opsional)",
+  correctionNameLabel: "Nama (opsional)",
+  correctionEmailLabel: "Email (opsional)",
+  correctionSubmit: "Kirim ke QuranEnc",
+  correctionSending: "Mengirim…",
+  correctionSuccess: "Terima kasih — koreksi kamu terkirim ke QuranEnc.",
+  correctionErrorMissing: "Isi catatan koreksi dulu ya.",
+  correctionErrorInvalid: "Periksa lagi isianmu (email valid, surat 1–114).",
+  correctionErrorFailed: "Belum bisa terkirim sekarang. Coba lagi nanti ya.",
+  feedbackTitle: "💬 Saran untuk Website Ini",
+  feedbackDesc: "Menemukan bug, atau punya ide untuk mengembangkan aplikasi ini? Kirimkan ke pengembang.",
+  feedbackNameLabel: "Nama kamu (opsional)",
+  feedbackMessageLabel: "Pesan",
+  feedbackMessagePlaceholder: "Tulis saranmu atau masalah yang kamu temukan…",
+  feedbackSubmit: "Kirim lewat aplikasi email",
+  feedbackNote: "Membuka aplikasi email kamu ke novalsofyan.business@gmail.com — tidak ada yang terkirim sebelum kamu tekan kirim di sana.",
 
   notFoundTitle: "Halaman Tidak Ditemukan",
   notFoundDesc: "Halaman atau surat yang kamu cari tidak tersedia.",
@@ -388,6 +499,8 @@ const ja: UIStrings = {
   settingsTitle: "設定",
   siteLanguage: "アプリの言語",
   fontSize: "フォントサイズ",
+  uiFontSizeLabel: "ウェブサイトの文字",
+  ayatFontSizeLabel: "クルアーン節の文字（アラビア語）",
   fontSmall: "小",
   fontNormal: "標準",
   fontLarge: "大",
@@ -401,6 +514,41 @@ const ja: UIStrings = {
   lastReadContinue: "続きを読む →",
   lastReadSurah: (n) => `クルアーン第${n}章です。`,
   lastReadAyat: (n) => `${n} 節`,
+
+  verseOfDayTitle: "今日の節",
+  verseOfDayRead: "この節を読む",
+  searchSurahPlaceholder: "名前や番号でスーラを検索…",
+  searchSurahButton: "検索",
+  searchNoResults: (q) => `「${q}」に一致するスーラはありません。`,
+  clearSearch: "リセット",
+  jumpToVerseLabel: "節へ移動",
+  jumpToVerseButton: "移動",
+  copyVerse: "節をコピー",
+  copiedVerse: "コピーしました",
+  shareVerse: "節を共有",
+  bookmarkVerse: "節をブックマーク",
+  unbookmarkVerse: "ブックマークを削除",
+  bookmarksTitle: "ブックマークした節",
+  removeBookmark: "ブックマークを削除",
+  correctionToggle: "修正を提案",
+  correctionNoteLabel: "修正メモ",
+  correctionNotePlaceholder: "この翻訳の問題を説明してください…",
+  correctionSuggestionLabel: "提案する翻訳（任意）",
+  correctionNameLabel: "名前（任意）",
+  correctionEmailLabel: "メール（任意）",
+  correctionSubmit: "QuranEnc へ送信",
+  correctionSending: "送信中…",
+  correctionSuccess: "ありがとうございます — 修正内容は QuranEnc へ送信されました。",
+  correctionErrorMissing: "修正メモを入力してください。",
+  correctionErrorInvalid: "入力を確認してください（有効なメール、1〜114章）。",
+  correctionErrorFailed: "今は送信できません。後でもう一度お試しください。",
+  feedbackTitle: "💬 ウェブサイトへのご提案",
+  feedbackDesc: "バグを見つけた場合や、アプリ改善のアイデアがある場合は開発者へお送りください。",
+  feedbackNameLabel: "お名前（任意）",
+  feedbackMessageLabel: "メッセージ",
+  feedbackMessagePlaceholder: "ご提案や見つけた問題をお書きください…",
+  feedbackSubmit: "メールアプリで送信",
+  feedbackNote: "メールアプリで novalsofyan.business@gmail.com を開きます — 送信されるまで何も送られません。",
 
   notFoundTitle: "ページが見つかりません",
   notFoundDesc: "お探しのページやスーラは利用できません。",

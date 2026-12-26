@@ -16,6 +16,8 @@ interface PaginationProps {
   totalPage: number;
   currentPage: number;
   labels?: PaginationLabels;
+  /** Query tambahan yang dipertahankan di semua tautan halaman (mis. hasil pencarian `q`). */
+  query?: string;
 }
 
 const baseLinkClassName =
@@ -28,6 +30,7 @@ export default function Pagination({
   basePath,
   totalPage,
   currentPage,
+  query,
   labels = {
     nav: "Pagination navigation",
     first: "First page",
@@ -36,7 +39,11 @@ export default function Pagination({
     last: "Last page",
   },
 }: PaginationProps) {
-  const pageUrl = (page: number) => `${basePath}?page=${page}`;
+  const pageUrl = (page: number) => {
+    const params = new URLSearchParams({ page: String(page) });
+    if (query) params.set("q", query);
+    return `${basePath}?${params.toString()}`;
+  };
 
   const start = Math.max(
     1,

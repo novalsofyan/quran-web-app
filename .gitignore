@@ -40,7 +40,8 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# cloudflare / opennext
+# cloudflare / opennext (artefak build dari branch cloudflare; ikut
+# dikecualikan di main agar pohon kerja bersih saat berpindah branch)
 .open-next
 .wrangler
 .dev.vars
