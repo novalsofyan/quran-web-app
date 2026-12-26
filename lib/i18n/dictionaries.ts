@@ -370,11 +370,11 @@ const id: UIStrings = {
   navAbout: "Tentang",
   navSettings: "Pengaturan",
   navBookmarks: "Bookmark",
-  navChangelog: "Update",
+  navChangelog: "Pembaruan",
   navHomeShort: "Home",
   navReadShort: "Baca",
   navBookmarksShort: "Bookmark",
-  navChangelogShort: "Update",
+  navChangelogShort: "Pembaruan",
   navAboutShort: "Tentang",
   navSettingsShort: "Setelan",
 
