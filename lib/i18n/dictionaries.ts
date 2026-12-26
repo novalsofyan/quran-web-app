@@ -106,7 +106,7 @@ const en: UIStrings = {
   navAbout: "About",
   brandSubtitle: "by Lucid Dreamworks Dev",
 
-  heroBadge: "Indonesian & Japanese translations",
+  heroBadge: "English, Indonesian & Japanese translations",
   heroTitle: "Read the Qur'an with ease, anytime.",
   heroDescription:
     "Discover a calm way to read and understand the Qur'an. This app helps you explore the holy verses, wherever and whenever you are.",
@@ -123,7 +123,7 @@ const en: UIStrings = {
         "Verses are displayed in the Uthmani Hafs font from the King Fahd Glorious Qur'an Printing Complex, paired with its official Quran_text.csv text.",
     },
     {
-      title: "English Translation, and More",
+      title: "English, Indonesian & Japanese Translations",
       description:
         "Verse meanings in English by default, plus Indonesian and Japanese editions — all served through the open QuranEnc API. The language can be changed on every surah page.",
     },
@@ -214,7 +214,7 @@ const id: UIStrings = {
   navAbout: "Tentang",
   brandSubtitle: "Oleh Lucid Dreamworks Dev",
 
-  heroBadge: "Terjemahan Indonesia & Jepang",
+  heroBadge: "Terjemahan Inggris, Indonesia & Jepang",
   heroTitle: "Baca Al-Qur'an dengan tenang, kapan saja.",
   heroDescription:
     "Temukan kemudahan membaca dan memahami Al-Qur'an. Aplikasi ini hadir untuk membantumu menjelajahi ayat-ayat suci, di mana pun dan kapan pun kamu inginkan.",
@@ -231,9 +231,9 @@ const id: UIStrings = {
         "Ayat ditampilkan dengan font Uthmani Hafs dari King Fahd Glorious Qur'an Printing Complex — dipasangkan dengan teks Quran_text.csv resminya.",
     },
     {
-      title: "Terjemahan Indonesia & Jepang",
+      title: "Terjemahan Inggris, Indonesia & Jepang",
       description:
-        "Makna ayat dalam Bahasa Indonesia — termasuk edisi Kemenag RI — dan Bahasa Jepang, disalurkan melalui API terbuka QuranEnc. Bahasanya bisa dipilih di halaman setiap surat.",
+        "Makna ayat dalam Bahasa Inggris (default), Bahasa Indonesia — termasuk edisi Kemenag RI — dan Bahasa Jepang, disalurkan melalui API terbuka QuranEnc. Bahasanya bisa dipilih di halaman setiap surat.",
     },
     {
       title: "Ringan & Bisa Dipasang",
@@ -245,7 +245,7 @@ const id: UIStrings = {
   listEyebrow: "Al-Qur'an Digital",
   listTitle: "Daftar Surat",
   listSubtitle:
-    "Jelajahi 114 surat dengan teks Uthmani Hafs v20 dan pilihan terjemahan Bahasa Indonesia & Jepang. Pilih surat untuk mulai membaca.",
+    "Jelajahi 114 surat dengan teks Uthmani Hafs v20 dan pilihan terjemahan Bahasa Inggris, Indonesia & Jepang. Pilih surat untuk mulai membaca.",
   versesLabel: (n) => `${n} ayat`,
   readSurah: "Baca Surat",
 
@@ -271,10 +271,10 @@ const id: UIStrings = {
   aboutTeamTitle: "☕ Lucid Dreamworks Dev",
   aboutTechTitle: "🚀 Teknologi yang digunakan",
   aboutFontLine: "Font ayat Qur'an: Uthmani Hafs v20 (KFGQPC) dari QuranEnc",
-  aboutApiLine: "API dari QuranEnc (terjemahan Indonesia & Jepang)",
+  aboutApiLine: "API dari QuranEnc (terjemahan Inggris, Indonesia & Jepang)",
 
   footerTagline:
-    "Baca Al-Qur'an dengan teks Uthmani Hafs v20 & terjemahan Indonesia & Jepang.",
+    "Baca Al-Qur'an dengan teks Uthmani Hafs v20 & terjemahan Inggris, Indonesia & Jepang.",
 
   settingsTitle: "Pengaturan",
   siteLanguage: "Bahasa Aplikasi",
@@ -322,7 +322,7 @@ const ja: UIStrings = {
   navAbout: "概要",
   brandSubtitle: "Lucid Dreamworks Dev 作",
 
-  heroBadge: "インドネシア語と日本語の翻訳",
+  heroBadge: "英語・インドネシア語・日本語の翻訳",
   heroTitle: "いつでも落ち着いてクルアーンを読めます。",
   heroDescription:
     "クルアーンを読んで理解するための手助けをします。どこにいても、いつでも聖なる節を探求できるアプリです。",
@@ -339,9 +339,9 @@ const ja: UIStrings = {
         "節は、King Fahd Glorious Qur'an Printing Complex のウスマーニー版ハフス・フォントで表示されます。公式の Quran_text.csv 原典と組み合わせて使います。",
     },
     {
-      title: "インドネシア語と日本語の翻訳",
+      title: "英語・インドネシア語・日本語の翻訳",
       description:
-        "節の意味をインドネシア語（Kemenag RI 版を含む）と日本語で提供します。オープン API の QuranEnc から配信され、各スーラのページで言語を選べます。",
+        "節の意味を英語（デフォルト）、インドネシア語（Kemenag RI 版を含む）と日本語で提供します。オープン API の QuranEnc から配信され、各スーラのページで言語を選べます。",
     },
     {
       title: "軽量でインストール可能",
