@@ -1,4 +1,7 @@
-// Bentuk data dari API QuranEnc (https://quranenc.com/en/home/api).
+// Bentuk data dari API QuranEnc — layanan QuranEnc yang terdaftar di portal
+// pengembang Islamic Content https://dev.islamiccontent.org/
+// (docs asli: https://quranenc.com/en/home/api, machine-readable:
+// https://quranenc.com/openapi.json).
 // Semua angka dari API dikembalikan sebagai string.
 
 export interface TranslationAya {
@@ -14,7 +17,7 @@ export interface SuraTranslationResponse {
   result: TranslationAya[];
 }
 
-/** Item mentah dari `GET /translations/list` QuranEnc. */
+/** Item mentah dari `GET /translations/list` QuranEnc (via dev.islamiccontent.org). */
 export interface TranslationListItem {
   key: string;
   title: string;
@@ -40,7 +43,7 @@ export interface AyatView {
   nomorAyat: number;
   /** Teks Uthmani dari Quran_text.csv, pasangan font Hafs_20. */
   teksArab: string;
-  /** Terjemahan Indonesia per-ayat dari QuranEnc. */
+  /** Terjemahan per-ayat dari QuranEnc (bahasa mengikuti terjemahan terpilih). */
   teksIndonesia: string;
   footnotes: string;
 }

@@ -13,7 +13,8 @@ This project was developed with the purpose of learning React.Js. Why choose the
 - TypeScript
 - Tailwind CSS
 - Qur'an Ayah font: Uthmani Hafs v20 (KFGQPC) from [QuranEnc](https://quranenc.com/downloads/assets/Hafs_20.zip), paired with its `Quran_text.csv` Uthmani text
-- API from [QuranEnc](https://quranenc.com/en/home/api) (Indonesian translation: Ministry of Religious Affairs / Kemenag)
+- API source: [Islamic Content Developer Portal](https://dev.islamiccontent.org/) ([docs](https://dev.islamiccontent.org/docs)) — the service used is the **QuranEnc** (Encyclopedia of the Noble Qur'an) REST API at `https://quranenc.com/api/v1`, as listed in that portal. QuranEnc's own docs: [quranenc.com/en/home/api](https://quranenc.com/en/home/api), [openapi.json](https://quranenc.com/openapi.json), [llms.txt](https://quranenc.com/llms.txt) (no auth/sign-up; Indonesian translation: Ministry of Religious Affairs / Kemenag)
+  - Note: `dev.islamiccontent.org` is the documentation/developer portal only — it is **not** the API host. Fetching `https://dev.islamiccontent.org/api/v1/...` returns 404 (verified 2026-12-27); the API base stays `https://quranenc.com/api/v1`. See `AGENTS.md` for the full endpoint map and roadmap.
 
 ## ✨ Lucid Dreamworks Devs
 

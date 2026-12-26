@@ -68,6 +68,8 @@ self.addEventListener("fetch", (event) => {
 
   if (request.method !== "GET") return;
 
+  // Host fetch browser (bila ada) tetap quranenc.com: dev.islamiccontent.org
+  // hanya portal dokumentasi layanan QuranEnc itu, bukan host API (lihat AGENTS.md).
   const isExternalApi =
     url.hostname === "quranenc.com" &&
     url.pathname.startsWith("/api/v1/translation/");

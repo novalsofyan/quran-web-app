@@ -12,7 +12,14 @@ import type {
   TranslationListResponse,
 } from "./types";
 
-// API QuranEnc: https://quranenc.com/en/home/api (tanpa auth/sign-up).
+// Sumber dokumentasi: portal pengembang Islamic Content
+// https://dev.islamiccontent.org/ (docs: https://dev.islamiccontent.org/docs).
+// Layanan yang dipakai dari portal itu adalah QuranEnc (Encyclopedia of the
+// Noble Qur'an): https://quranenc.com/en/home/api + openapi.json/llms.txt
+// (tanpa auth/sign-up, CORS terbuka).
+// PENTING: dev.islamiccontent.org hanya portal dokumentasi, BUKAN host API —
+// `https://dev.islamiccontent.org/api/v1/...` = 404 (terverifikasi 2026-12-27).
+// Base API yang benar tetap quranenc.com sesuai listing di portal tersebut.
 // Hanya boleh di-import dari Server Component / generate* functions.
 const API_BASE = "https://quranenc.com/api/v1";
 
@@ -34,7 +41,8 @@ export async function getSuraNames(isoCode: "id" | "ar"): Promise<SuraNames> {
 
 /**
  * Daftar terjemahan yang didukung aplikasi: hanya Indonesia dan Jepang,
- * di-fetch dari endpoint per-bahasa QuranEnc (`/translations/list/{iso}`).
+ * di-fetch dari endpoint per-bahasa QuranEnc (`/translations/list/{iso}`,
+ * layanan QuranEnc di portal https://dev.islamiccontent.org/).
  */
 export async function getTranslations(): Promise<TranslationOption[]> {
   "use cache";
@@ -102,7 +110,7 @@ export async function getSuratList(): Promise<SuratListItem[]> {
 /**
  * Detail satu sura: teks Arab Uthmani dari Quran_text.csv (pasangan
  * font Hafs_20) digabung terjemahan & footnote Indonesia per-ayat
- * dari QuranEnc berdasarkan nomor ayat.
+ * dari QuranEnc berdasarkan nomor ayat (layanan di dev.islamiccontent.org).
  */
 export async function getSuratDetail(
   nomorSurat: number,
