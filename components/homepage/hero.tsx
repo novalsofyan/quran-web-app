@@ -3,7 +3,9 @@ import ButtonLink from "../ui/button-link";
 import LastReadCard from "../quran/last-read-card";
 import Image from "next/image";
 import type { ReactNode } from "react";
-import type { UIStrings } from "@/lib/i18n/dictionaries";
+import BookmarksCard from "../quran/bookmarks-card";
+import VerseOfTheDay from "./verse-of-the-day";
+import type { Locale, UIStrings } from "@/lib/i18n/dictionaries";
 
 const FEATURE_ICONS: ReactNode[] = [
   <svg key="book" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6" aria-hidden="true">
@@ -23,7 +25,13 @@ const FEATURE_ICONS: ReactNode[] = [
   </svg>,
 ];
 
-export default function Hero({ strings }: { strings: UIStrings }) {
+export default function Hero({
+  strings,
+  locale,
+}: {
+  strings: UIStrings;
+  locale: Locale;
+}) {
   const stats = [
     { value: "114", label: strings.statSurah },
     { value: "6.236", label: strings.statAyat },
@@ -89,6 +97,10 @@ export default function Hero({ strings }: { strings: UIStrings }) {
       </section>
 
       <LastReadCard />
+
+      <BookmarksCard />
+
+      <VerseOfTheDay locale={locale} strings={strings} />
 
       <section
         aria-label={strings.heroBadge}

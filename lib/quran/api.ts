@@ -3,6 +3,7 @@ import { getJumlahAyat, getUthmaniText } from "./uthmani";
 import { SUPPORTED_LANGUAGES, type TranslationOption } from "./translation";
 import { DEFAULT_TRANSLATION_BY_LOCALE } from "@/lib/i18n/dictionaries";
 import type {
+  AyaTranslationResponse,
   AyatView,
   SuraNames,
   SuraTranslationResponse,
@@ -80,6 +81,24 @@ export async function getSuraTranslation(
   if (!res.ok) throw new Error(`Gagal fetch ${url}: HTTP ${res.status}`);
 
   const body = (await res.json()) as SuraTranslationResponse;
+  return body.result;
+}
+
+/** Satu ayat terjemahan (untuk "Ayat Hari Ini"), atau `null` bila 404. */
+export async function getAyaTranslation(
+  translationKey: string,
+  nomorSurat: number,
+  nomorAyat: number,
+): Promise<TranslationAya | null> {
+  "use cache";
+  cacheLife("weeks");
+
+  const url = `${API_BASE}/translation/aya/${translationKey}/${nomorSurat}/${nomorAyat}`;
+  const res = await fetch(url);
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`Gagal fetch ${url}: HTTP ${res.status}`);
+
+  const body = (await res.json()) as AyaTranslationResponse;
   return body.result;
 }
 

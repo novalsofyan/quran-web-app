@@ -1,0 +1,231 @@
+"use client";
+
+import { useActionState, useEffect, useState } from "react";
+import {
+  BOOKMARKS_EVENT,
+  isBookmarked,
+  toggleBookmark,
+} from "@/lib/quran/bookmarks";
+import { submitAyaNote, type NoteActionState } from "@/lib/quran/note-action";
+import { dictionaries } from "@/lib/i18n/dictionaries";
+import { useLocale } from "@/lib/i18n/client";
+
+interface AyatActionsProps {
+  nomorSurat: number;
+  namaLatin: string;
+  nomorAyat: number;
+  teksArab: string;
+  teksIndonesia: string;
+  translationKey: string;
+}
+
+const buttonClassName =
+  "inline-flex items-center gap-1.5 rounded-full border border-green-900/15 px-3 py-1.5 text-xs font-medium text-green-800 transition-all duration-300 hover:-translate-y-0.5 hover:border-green-600/40 hover:bg-green-50 focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:outline-none dark:border-white/15 dark:text-green-200 dark:hover:border-green-500/50 dark:hover:bg-neutral-800";
+
+const inputClassName =
+  "mt-1 w-full rounded-xl border border-green-900/15 bg-white px-3 py-2 text-sm text-neutral-800 focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:outline-none dark:border-white/15 dark:bg-neutral-800 dark:text-neutral-100";
+
+const labelClassName =
+  "mt-3 block text-xs font-semibold tracking-wide text-green-900 uppercase dark:text-green-300";
+
+/**
+ * Aksi per ayat: salin, bagikan (tautan #ayat-N), bookmark (localStorage),
+ * dan form koreksi yang dikirim langsung ke QuranEnc (Server Action).
+ */
+export default function AyatActions({
+  nomorSurat,
+  namaLatin,
+  nomorAyat,
+  teksArab,
+  teksIndonesia,
+  translationKey,
+}: AyatActionsProps) {
+  const locale = useLocale();
+  const strings = dictionaries[locale];
+  const [bookmarked, setBookmarked] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [showCorrection, setShowCorrection] = useState(false);
+  const [noteState, noteAction, notePending] = useActionState<
+    NoteActionState,
+    FormData
+  >(submitAyaNote, { status: "idle" });
+
+  useEffect(() => {
+    const sync = () => setBookmarked(isBookmarked(nomorSurat, nomorAyat));
+    sync();
+    window.addEventListener(BOOKMARKS_EVENT, sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener(BOOKMARKS_EVENT, sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, [nomorSurat, nomorAyat]);
+
+  useEffect(() => {
+    if (!copied) return;
+    const timer = setTimeout(() => setCopied(false), 2000);
+    return () => clearTimeout(timer);
+  }, [copied]);
+
+  const ayatUrl = () =>
+    `${window.location.origin}/quran-apps/${nomorSurat}#ayat-${nomorAyat}`;
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(
+        `${teksArab}\n\n${teksIndonesia}\n\n— QS. ${namaLatin} (${nomorSurat}): ${nomorAyat}`,
+      );
+      setCopied(true);
+    } catch {
+      // Clipboard tidak tersedia (mis. konteks non-HTTPS): abaikan diam-diam.
+    }
+  };
+
+  const handleShare = async () => {
+    const url = ayatUrl();
+    if (typeof navigator.share === "function") {
+      try {
+        await navigator.share({
+          title: `${namaLatin} (${nomorSurat}): ${nomorAyat}`,
+          text: teksIndonesia,
+          url,
+        });
+        return;
+      } catch {
+        return; // pengguna membatalkan dialog bagikan
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+    } catch {
+      // abaikan
+    }
+  };
+
+  const handleBookmark = () => {
+    setBookmarked(
+      toggleBookmark({
+        nomorSurat,
+        namaLatin,
+        nomorAyat,
+        teksIndonesia: teksIndonesia.slice(0, 180),
+      }),
+    );
+  };
+
+  return (
+    <div className="mt-4">
+      <div className="flex flex-wrap gap-2">
+        <button type="button" onClick={handleCopy} className={buttonClassName}>
+          {copied ? strings.copiedVerse : strings.copyVerse}
+        </button>
+        <button type="button" onClick={handleShare} className={buttonClassName}>
+          {strings.shareVerse}
+        </button>
+        <button
+          type="button"
+          onClick={handleBookmark}
+          aria-pressed={bookmarked}
+          className={
+            bookmarked
+              ? "inline-flex items-center gap-1.5 rounded-full bg-green-700 px-3 py-1.5 text-xs font-medium text-white transition-all duration-300 hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:outline-none"
+              : buttonClassName
+          }
+        >
+          {bookmarked ? strings.unbookmarkVerse : strings.bookmarkVerse}
+        </button>
+        <button
+          type="button"
+          onClick={() => setShowCorrection((v) => !v)}
+          aria-expanded={showCorrection}
+          className={buttonClassName}
+        >
+          {strings.correctionToggle}
+        </button>
+      </div>
+
+      {showCorrection && (
+        <form action={noteAction} className="mt-4 rounded-2xl bg-green-50 p-4 dark:bg-neutral-800/60">
+          <input type="hidden" name="translation_key" value={translationKey} />
+          <input type="hidden" name="sura" value={nomorSurat} />
+          <input type="hidden" name="aya" value={nomorAyat} />
+
+          <label htmlFor={`note-${nomorAyat}`} className={`${labelClassName} mt-0`}>
+            {strings.correctionNoteLabel}
+          </label>
+          <textarea
+            id={`note-${nomorAyat}`}
+            name="note"
+            required
+            rows={3}
+            maxLength={2000}
+            placeholder={strings.correctionNotePlaceholder}
+            className={inputClassName}
+          />
+
+          <label htmlFor={`suggested-${nomorAyat}`} className={labelClassName}>
+            {strings.correctionSuggestionLabel}
+          </label>
+          <input
+            id={`suggested-${nomorAyat}`}
+            name="suggested_translation"
+            type="text"
+            maxLength={2000}
+            className={inputClassName}
+          />
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label htmlFor={`name-${nomorAyat}`} className={labelClassName}>
+                {strings.correctionNameLabel}
+              </label>
+              <input
+                id={`name-${nomorAyat}`}
+                name="name"
+                type="text"
+                maxLength={100}
+                className={inputClassName}
+              />
+            </div>
+            <div>
+              <label htmlFor={`email-${nomorAyat}`} className={labelClassName}>
+                {strings.correctionEmailLabel}
+              </label>
+              <input
+                id={`email-${nomorAyat}`}
+                name="email"
+                type="email"
+                maxLength={200}
+                className={inputClassName}
+              />
+            </div>
+          </div>
+
+          {noteState.status === "success" && (
+            <p role="status" className="mt-3 text-sm font-medium text-green-800 dark:text-green-300">
+              {strings.correctionSuccess}
+            </p>
+          )}
+          {noteState.status === "error" && (
+            <p role="alert" className="mt-3 text-sm font-medium text-red-700 dark:text-red-300">
+              {noteState.code === "missing"
+                ? strings.correctionErrorMissing
+                : noteState.code === "invalid"
+                  ? strings.correctionErrorInvalid
+                  : strings.correctionErrorFailed}
+            </p>
+          )}
+
+          <button
+            type="submit"
+            disabled={notePending}
+            className="btn-primary mt-4 disabled:opacity-60"
+          >
+            {notePending ? strings.correctionSending : strings.correctionSubmit}
+          </button>
+        </form>
+      )}
+    </div>
+  );
+}

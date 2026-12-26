@@ -4,8 +4,18 @@
 import type { Locale } from "./i18n/dictionaries";
 
 export interface Settings {
-  /** Skala ukuran font aplikasi, mis. 1 = 100%, 1.25 = 125%. */
+  /**
+   * Skala ukuran font teks website keseluruhan (diterapkan ke root/rem),
+   * mis. 1 = 100%, 1.25 = 125%. Kunci lama dipertahankan sebagai skala UI
+   * agar pengaturan pengguna existing tidak berubah maknanya.
+   */
   fontScale?: number;
+  /**
+   * Skala ukuran font ayat Qur'an saja (variabel CSS --ayat-font-scale,
+   * default 1). Sengaja TIDAK fallback ke fontScale lama: skala lama sudah
+   * menjadi skala UI, fallback akan menggandakan ukuran ayat pengguna lama.
+   */
+  ayatFontScale?: number;
   translationKey?: string;
   /** Bahasa antarmuka aplikasi. */
   locale?: Locale;

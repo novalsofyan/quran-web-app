@@ -29,6 +29,72 @@ function getFontScaleSnapshot(): number {
   return readSettings().fontScale ?? 1;
 }
 
+function getAyatFontScaleSnapshot(): number {
+  return readSettings().ayatFontScale ?? 1;
+}
+
+/** Steper ukuran font: dipakai terpisah untuk teks website & teks ayat. */
+function FontScaleControl({
+  label,
+  scale,
+  strings,
+  onDelta,
+  onReset,
+}: {
+  label: string;
+  scale: number;
+  strings: UIStrings;
+  onDelta: (delta: number) => void;
+  onReset: () => void;
+}) {
+  const stepperButtonClassName =
+    "flex h-11 w-11 items-center justify-center rounded-full bg-green-50 text-lg font-bold text-green-800 transition-all duration-300 hover:bg-green-100 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-green-950 dark:text-green-300 dark:hover:bg-green-900";
+  return (
+    <>
+      <p className="text-xs font-semibold tracking-wide text-neutral-500 uppercase dark:text-neutral-400">
+        {label}
+      </p>
+      <div className="mt-2 flex items-center justify-between gap-2">
+        <button
+          type="button"
+          onClick={() => onDelta(-0.125)}
+          disabled={scale <= MIN_FONT_SCALE}
+          aria-label={label}
+          className={stepperButtonClassName}
+        >
+          A-
+        </button>
+        <div className="text-center">
+          <p className="text-lg leading-none font-bold text-green-950 dark:text-white">
+            {Math.round(scale * 100)}%
+          </p>
+          <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
+            {fontScaleLabel(scale, strings)}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => onDelta(0.125)}
+          disabled={scale >= MAX_FONT_SCALE}
+          aria-label={label}
+          className={stepperButtonClassName}
+        >
+          A+
+        </button>
+      </div>
+      {scale !== 1 && (
+        <button
+          type="button"
+          onClick={onReset}
+          className="mt-2 w-full text-center text-xs font-medium text-green-700 underline-offset-4 transition-colors duration-300 hover:text-green-900 hover:underline dark:text-green-300"
+        >
+          {strings.fontReset}
+        </button>
+      )}
+    </>
+  );
+}
+
 function fontScaleLabel(scale: number, strings: UIStrings): string {
   if (scale <= 0.875) return strings.fontSmall;
   if (scale <= 1) return strings.fontNormal;
@@ -99,6 +165,11 @@ export default function SettingsFab({
     getFontScaleSnapshot,
     () => 1,
   );
+  const ayatFontScale = useSyncExternalStore(
+    subscribeSettings,
+    getAyatFontScaleSnapshot,
+    () => 1,
+  );
 
   // Label mengikuti locale lokal (beralih instan), nilai server (prop)
   // dipakai sebagai patokan awal sebelum hidrasi.
@@ -113,12 +184,25 @@ export default function SettingsFab({
       ? initialTranslationKey
       : DEFAULT_TRANSLATION_BY_LOCALE[locale];
 
-  // Skala font diterapkan ke root (rem) sehingga seluruh aplikasi ikut
-  // membesar/mengecil. Nilai awal dipasang script beforeInteractive di
-  // layout agar tidak ada kedipan ukuran.
+  // Skala font website diterapkan ke root (rem) sehingga seluruh teks
+  // aplikasi ikut membesar/mengecil. Nilai awal dipasang script
+  // beforeInteractive di layout agar tidak ada kedipan ukuran.
   useEffect(() => {
     document.documentElement.style.fontSize = `${fontScale * 16}px`;
   }, [fontScale]);
+
+  // Skala font ayat terpisah: hanya variabel CSS --ayat-font-scale yang
+  // dipakai kelas .ayat-text/.ayat-text-sm, tidak menyentuh root.
+  useEffect(() => {
+    if (ayatFontScale === 1) {
+      document.documentElement.style.removeProperty("--ayat-font-scale");
+    } else {
+      document.documentElement.style.setProperty(
+        "--ayat-font-scale",
+        String(ayatFontScale),
+      );
+    }
+  }, [ayatFontScale]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -129,16 +213,28 @@ export default function SettingsFab({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen]);
 
-  const ubahFontScale = (delta: number) => {
+  const ubahSkala = (
+    current: number,
+    delta: number,
+    tulis: (next: number) => void,
+  ) => {
     const next =
       Math.round(
         Math.min(
           MAX_FONT_SCALE,
-          Math.max(MIN_FONT_SCALE, fontScale + delta),
+          Math.max(MIN_FONT_SCALE, current + delta),
         ) * 1000,
       ) / 1000;
-    writeSettings({ fontScale: next });
+    tulis(next);
   };
+
+  const ubahFontScale = (delta: number) =>
+    ubahSkala(fontScale, delta, (next) => writeSettings({ fontScale: next }));
+
+  const ubahAyatFontScale = (delta: number) =>
+    ubahSkala(ayatFontScale, delta, (next) =>
+      writeSettings({ ayatFontScale: next }),
+    );
 
   const gantiBahasa = (code: Locale) => {
     const defaultTranslation = DEFAULT_TRANSLATION_BY_LOCALE[code];
@@ -216,43 +312,26 @@ export default function SettingsFab({
           <p className="text-sm font-semibold text-green-950 dark:text-white">
             {strings.fontSize}
           </p>
-          <div className="mt-2 flex items-center justify-between gap-2">
-            <button
-              type="button"
-              onClick={() => ubahFontScale(-0.125)}
-              disabled={fontScale <= MIN_FONT_SCALE}
-              aria-label={strings.fontSize}
-              className="flex h-11 w-11 items-center justify-center rounded-full bg-green-50 text-lg font-bold text-green-800 transition-all duration-300 hover:bg-green-100 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-green-950 dark:text-green-300 dark:hover:bg-green-900"
-            >
-              A-
-            </button>
-            <div className="text-center">
-              <p className="text-lg leading-none font-bold text-green-950 dark:text-white">
-                {Math.round(fontScale * 100)}%
-              </p>
-              <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
-                {fontScaleLabel(fontScale, strings)}
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => ubahFontScale(0.125)}
-              disabled={fontScale >= MAX_FONT_SCALE}
-              aria-label={strings.fontSize}
-              className="flex h-11 w-11 items-center justify-center rounded-full bg-green-50 text-lg font-bold text-green-800 transition-all duration-300 hover:bg-green-100 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-green-950 dark:text-green-300 dark:hover:bg-green-900"
-            >
-              A+
-            </button>
+
+          <div className="mt-4">
+            <FontScaleControl
+              label={strings.uiFontSizeLabel}
+              scale={fontScale}
+              strings={strings}
+              onDelta={ubahFontScale}
+              onReset={() => writeSettings({ fontScale: 1 })}
+            />
           </div>
-          {fontScale !== 1 && (
-            <button
-              type="button"
-              onClick={() => writeSettings({ fontScale: 1 })}
-              className="mt-3 w-full text-center text-xs font-medium text-green-700 underline-offset-4 transition-colors duration-300 hover:text-green-900 hover:underline dark:text-green-300"
-            >
-              {strings.fontReset}
-            </button>
-          )}
+
+          <div className="mt-5">
+            <FontScaleControl
+              label={strings.ayatFontSizeLabel}
+              scale={ayatFontScale}
+              strings={strings}
+              onDelta={ubahAyatFontScale}
+              onReset={() => writeSettings({ ayatFontScale: 1 })}
+            />
+          </div>
         </section>
 
         <hr className="my-5 border-green-900/10 dark:border-white/10" />

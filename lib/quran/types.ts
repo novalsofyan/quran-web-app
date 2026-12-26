@@ -17,6 +17,11 @@ export interface SuraTranslationResponse {
   result: TranslationAya[];
 }
 
+/** Response `GET /translation/aya/{key}/{sura}/{aya}` (satu ayat). */
+export interface AyaTranslationResponse {
+  result: TranslationAya;
+}
+
 /** Item mentah dari `GET /translations/list` QuranEnc (via dev.islamiccontent.org). */
 export interface TranslationListItem {
   key: string;

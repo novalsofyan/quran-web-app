@@ -4,8 +4,9 @@ import { dictionaries } from "@/lib/i18n/dictionaries";
 import { getLocale } from "@/lib/i18n/server";
 
 async function HeroSection() {
-  const strings = dictionaries[await getLocale()];
-  return <Hero strings={strings} />;
+  const locale = await getLocale();
+  const strings = dictionaries[locale];
+  return <Hero strings={strings} locale={locale} />;
 }
 
 export default function Home() {
