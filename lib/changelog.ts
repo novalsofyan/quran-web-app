@@ -34,6 +34,20 @@ export interface ChangelogEntry {
 
 export const CHANGELOG_PAGE_SIZE = 10;
 
+/** Tag yang tampil di filter (hanya tag yang benar-benar dipakai). */
+export const CHANGELOG_TAGS: ChangelogTag[] = [
+  "feature",
+  "ui",
+  "fix",
+  "api",
+  "pwa",
+  "performance",
+];
+
+export function isChangelogTag(value: string | undefined): value is ChangelogTag {
+  return value !== undefined && (CHANGELOG_TAGS as string[]).includes(value);
+}
+
 export const CHANGELOG: ChangelogEntry[] = [
   {
     id: "home-focus-pinned-navbar",
@@ -280,16 +294,25 @@ export interface ChangelogPage {
   total: number;
 }
 
-/** Ambil satu halaman log pembaruan (maks CHANGELOG_PAGE_SIZE = 10 entri). */
-export function getChangelogPage(requestedPage: number): ChangelogPage {
-  const total = CHANGELOG.length;
+/**
+ * Ambil satu halaman log pembaruan (maks CHANGELOG_PAGE_SIZE = 10 entri),
+ * opsional difilter berdasarkan tag.
+ */
+export function getChangelogPage(
+  requestedPage: number,
+  tag?: ChangelogTag,
+): ChangelogPage {
+  const filtered = tag
+    ? CHANGELOG.filter((entry) => entry.tag === tag)
+    : CHANGELOG;
+  const total = filtered.length;
   const totalPage = Math.max(1, Math.ceil(total / CHANGELOG_PAGE_SIZE));
   const currentPage = Number.isFinite(requestedPage)
     ? Math.min(Math.max(Math.trunc(requestedPage), 1), totalPage)
     : 1;
   const start = (currentPage - 1) * CHANGELOG_PAGE_SIZE;
   return {
-    entries: CHANGELOG.slice(start, start + CHANGELOG_PAGE_SIZE),
+    entries: filtered.slice(start, start + CHANGELOG_PAGE_SIZE),
     totalPage,
     currentPage,
     total,

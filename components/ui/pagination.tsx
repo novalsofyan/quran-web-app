@@ -16,8 +16,11 @@ interface PaginationProps {
   totalPage: number;
   currentPage: number;
   labels?: PaginationLabels;
-  /** Query tambahan yang dipertahankan di semua tautan halaman (mis. hasil pencarian `q`). */
-  query?: string;
+  /**
+   * Query tambahan yang dipertahankan di semua tautan halaman,
+   * mis. `{ q: "baqarah" }` atau `{ tag: "feature" }`.
+   */
+  query?: Record<string, string | undefined>;
 }
 
 const baseLinkClassName =
@@ -41,7 +44,11 @@ export default function Pagination({
 }: PaginationProps) {
   const pageUrl = (page: number) => {
     const params = new URLSearchParams({ page: String(page) });
-    if (query) params.set("q", query);
+    if (query) {
+      for (const [key, value] of Object.entries(query)) {
+        if (value) params.set(key, value);
+      }
+    }
     return `${basePath}?${params.toString()}`;
   };
 
