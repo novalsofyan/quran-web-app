@@ -125,6 +125,17 @@ export interface UIStrings {
   feedbackSubmit: string;
   feedbackNote: string;
 
+  backupTitle: string;
+  backupDesc: string;
+  backupItems: string;
+  backupExport: string;
+  backupImport: string;
+  backupImportHint: string;
+  backupExportSuccess: string;
+  backupImportSuccess: string;
+  backupImportError: string;
+  backupImportVersionError: string;
+
   notFoundTitle: string;
   notFoundDesc: string;
   notFoundCta: string;
@@ -275,6 +286,19 @@ const en: UIStrings = {
   feedbackMessagePlaceholder: "Write your suggestion or the problem you found…",
   feedbackSubmit: "Send via email app",
   feedbackNote: "Opens your email app to novalsofyan.business@gmail.com — nothing is sent until you press send there.",
+
+  backupTitle: "Backup & Move Data",
+  backupDesc:
+    "Export all app data into one .ldquran file, then import it on another device or browser — no account needed.",
+  backupItems: "Contents: settings (language, font sizes, translation), bookmarks, and last read.",
+  backupExport: "Export .ldquran",
+  backupImport: "Import .ldquran",
+  backupImportHint: "Importing replaces the data on this device.",
+  backupExportSuccess: "Backup file downloaded.",
+  backupImportSuccess: "Data imported successfully.",
+  backupImportError: "Invalid .ldquran file. Please choose a valid backup file.",
+  backupImportVersionError:
+    "This .ldquran file was made by a newer version of the app and cannot be imported yet.",
 
   notFoundTitle: "Page Not Found",
   notFoundDesc: "The page or surah you are looking for is not available.",
@@ -430,6 +454,19 @@ const id: UIStrings = {
   feedbackSubmit: "Kirim lewat aplikasi email",
   feedbackNote: "Membuka aplikasi email kamu ke novalsofyan.business@gmail.com — tidak ada yang terkirim sebelum kamu tekan kirim di sana.",
 
+  backupTitle: "Cadangkan & Pindahkan Data",
+  backupDesc:
+    "Ekspor semua data aplikasi ke satu file .ldquran, lalu impor di perangkat atau browser lain — tanpa perlu akun.",
+  backupItems: "Isi: pengaturan (bahasa, ukuran font, terjemahan), bookmark, dan terakhir dibaca.",
+  backupExport: "Ekspor .ldquran",
+  backupImport: "Impor .ldquran",
+  backupImportHint: "Impor akan mengganti data di perangkat ini.",
+  backupExportSuccess: "File cadangan berhasil diunduh.",
+  backupImportSuccess: "Data berhasil diimpor.",
+  backupImportError: "File .ldquran tidak valid. Pilih file cadangan yang benar.",
+  backupImportVersionError:
+    "File .ldquran ini dibuat oleh versi aplikasi yang lebih baru sehingga belum bisa diimpor.",
+
   notFoundTitle: "Halaman Tidak Ditemukan",
   notFoundDesc: "Halaman atau surat yang kamu cari tidak tersedia.",
   notFoundCta: "Kembali ke Daftar Surat",
@@ -582,6 +619,19 @@ const ja: UIStrings = {
   feedbackMessagePlaceholder: "ご提案や見つけた問題をお書きください…",
   feedbackSubmit: "メールアプリで送信",
   feedbackNote: "メールアプリで novalsofyan.business@gmail.com を開きます — 送信されるまで何も送られません。",
+
+  backupTitle: "データのバックアップと移行",
+  backupDesc:
+    "すべてのアプリデータを .ldquran ファイル1つにエクスポートし、別の端末やブラウザでインポートできます — アカウント不要。",
+  backupItems: "内容: 設定（言語・フォントサイズ・翻訳）、ブックマーク、最後に読んだ箇所。",
+  backupExport: ".ldquran をエクスポート",
+  backupImport: ".ldquran をインポート",
+  backupImportHint: "インポートするとこの端末のデータは置き換えられます。",
+  backupExportSuccess: "バックアップファイルをダウンロードしました。",
+  backupImportSuccess: "データをインポートしました。",
+  backupImportError: "無効な .ldquran ファイルです。正しいバックアップファイルを選んでください。",
+  backupImportVersionError:
+    "この .ldquran ファイルは新しいバージョンのアプリで作成されたため、まだインポートできません。",
 
   notFoundTitle: "ページが見つかりません",
   notFoundDesc: "お探しのページやスーラは利用できません。",

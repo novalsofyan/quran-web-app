@@ -21,6 +21,7 @@ import {
   type TranslationOption,
 } from "@/lib/quran/translation";
 import TranslationPicker from "@/components/quran/translation-picker";
+import DataBackup from "@/components/settings/data-backup";
 
 const MIN_FONT_SCALE = 0.75;
 const MAX_FONT_SCALE = 1.75;
@@ -289,6 +290,13 @@ export default function SettingsPanel({
           locale={locale}
           heading={strings.translationLanguage}
         />
+      </section>
+
+      <section aria-label={strings.backupTitle} className={cardClassName}>
+        <h2 className={headingClassName}>{strings.backupTitle}</h2>
+        <div className="mt-4">
+          <DataBackup />
+        </div>
       </section>
 
       {installPrompt && (
