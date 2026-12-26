@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { dictionaries } from "@/lib/i18n/dictionaries";
@@ -11,136 +10,143 @@ function isActive(pathname: string, href: string): boolean {
   return path === "/" ? pathname === "/" : pathname.startsWith(path);
 }
 
+type NavIconName = "home" | "book" | "info" | "settings";
+
+function NavIcon({ name }: { name: NavIconName }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="h-5 w-5"
+      aria-hidden="true"
+    >
+      {name === "home" && (
+        <>
+          <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+          <path d="M9 22V12h6v10" />
+        </>
+      )}
+      {name === "book" && (
+        <>
+          <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+          <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+        </>
+      )}
+      {name === "info" && (
+        <>
+          <circle cx="12" cy="12" r="10" />
+          <path d="M12 16v-4" />
+          <path d="M12 8h.01" />
+        </>
+      )}
+      {name === "settings" && (
+        <>
+          <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+          <circle cx="12" cy="12" r="3" />
+        </>
+      )}
+    </svg>
+  );
+}
+
 export default function Navbar() {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const pathname = usePathname();
   const strings = dictionaries[useLocale()];
-  const navLinks = [
-    { label: strings.navHome, href: "/" },
-    { label: strings.navRead, href: "/quran-apps?page=1" },
-    { label: strings.navAbout, href: "/about" },
+  const navLinks: { label: string; href: string; icon: NavIconName }[] = [
+    { label: strings.navHome, href: "/", icon: "home" },
+    { label: strings.navRead, href: "/quran-apps?page=1", icon: "book" },
+    { label: strings.navAbout, href: "/about", icon: "info" },
+    { label: strings.navSettings, href: "/settings", icon: "settings" },
   ];
 
-  // Tutup menu mobile saat viewport melebar ke ukuran desktop.
-  useEffect(() => {
-    const handleResize = () => {
-      if (window.innerWidth >= 768) setIsMenuOpen(false);
-    };
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
-
   const linkClassName = (href: string) =>
-    `rounded-full px-4 py-2 text-sm font-medium transition-all duration-300 ${
+    `inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium transition-all duration-300 ${
       isActive(pathname, href)
         ? "bg-white text-green-900 shadow-sm"
         : "text-green-50 hover:bg-white/10 hover:text-white"
     }`;
 
   return (
-    <header className="sticky top-0 z-50 bg-green-900 shadow-md">
-      <nav
-        aria-label="Navigasi utama"
-        className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-4 sm:px-6"
-      >
-        <Link href="/" className="group flex items-center gap-3" aria-label="Qur'an Web — Home">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-green-50 text-green-900 transition-transform duration-300 group-hover:scale-105">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="h-5 w-5"
-              aria-hidden="true"
-            >
-              <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
-              <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
-            </svg>
-          </span>
-          <span className="leading-tight">
-            <span className="block text-base font-bold text-white">
-              Qur&apos;an Web
-            </span>
-            <span className="block text-[11px] font-medium tracking-wide text-green-200">
-              {strings.brandSubtitle}
-            </span>
-          </span>
-        </Link>
-
-        <button
-          type="button"
-          onClick={() => setIsMenuOpen((open) => !open)}
-          aria-expanded={isMenuOpen}
-          aria-controls="primary-menu"
-          aria-label={isMenuOpen ? "Tutup menu" : "Buka menu"}
-          className="relative flex h-10 w-10 items-center justify-center rounded-xl transition-colors duration-300 hover:bg-white/10 md:hidden"
+    <>
+      <header className="sticky top-0 z-40 bg-green-900 shadow-md">
+        <nav
+          aria-label="Navigasi utama"
+          className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-4 sm:px-6"
         >
-          <span className="sr-only">Menu</span>
-          <span
-            aria-hidden="true"
-            className={`absolute h-0.5 w-6 rounded-full bg-white transition-all duration-300 ${
-              isMenuOpen ? "rotate-45" : "-translate-y-[7px]"
-            }`}
-          />
-          <span
-            aria-hidden="true"
-            className={`absolute h-0.5 w-6 rounded-full bg-white transition-all duration-300 ${
-              isMenuOpen ? "scale-x-0 opacity-0" : "scale-x-100 opacity-100"
-            }`}
-          />
-          <span
-            aria-hidden="true"
-            className={`absolute h-0.5 w-6 rounded-full bg-white transition-all duration-300 ${
-              isMenuOpen ? "-rotate-45" : "translate-y-[7px]"
-            }`}
-          />
-        </button>
-
-        <ul className="hidden items-center gap-1 md:flex">
-          {navLinks.map((link) => (
-            <li key={link.href}>
-              <Link
-                href={link.href}
-                aria-current={isActive(pathname, link.href) ? "page" : undefined}
-                className={linkClassName(link.href)}
+          <Link
+            href="/"
+            className="group flex items-center gap-3"
+            aria-label="Qur'an Web — Home"
+          >
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-green-50 text-green-900 transition-transform duration-300 group-hover:scale-105">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="h-5 w-5"
+                aria-hidden="true"
               >
-                {link.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
+                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+              </svg>
+            </span>
+            <span className="leading-tight">
+              <span className="block text-base font-bold text-white">
+                Qur&apos;an Web
+              </span>
+              <span className="block text-[11px] font-medium tracking-wide text-green-200">
+                {strings.brandSubtitle}
+              </span>
+            </span>
+          </Link>
 
-      {/* Panel menu mobile: animasi grid-rows agar halus tanpa library. */}
-      <div
-        id="primary-menu"
-        className={`grid transition-all duration-300 ease-out md:hidden ${
-          isMenuOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
-        }`}
-      >
-        <ul className="overflow-hidden">
-          <div className="space-y-1 px-4 pb-4">
+          <ul className="hidden items-center gap-1 md:flex">
             {navLinks.map((link) => (
               <li key={link.href}>
                 <Link
                   href={link.href}
                   aria-current={isActive(pathname, link.href) ? "page" : undefined}
-                  onClick={() => setIsMenuOpen(false)}
-                  className={`block rounded-xl px-4 py-3 text-sm font-medium transition-colors duration-300 ${
-                    isActive(pathname, link.href)
-                      ? "bg-white text-green-900"
-                      : "text-green-50 hover:bg-white/10"
-                  }`}
+                  className={linkClassName(link.href)}
                 >
                   {link.label}
                 </Link>
               </li>
             ))}
-          </div>
-        </ul>
-      </div>
-    </header>
+          </ul>
+        </nav>
+      </header>
+
+      {/* Navigasi mobile: pill mengambang di bawah layar (modern, ikon + label). */}
+      <nav
+        aria-label="Navigasi utama"
+        className="fixed inset-x-0 bottom-4 z-50 mx-auto flex w-[calc(100%-2rem)] max-w-md items-center justify-between gap-1 rounded-full border border-white/10 bg-green-900/95 px-2 py-2 text-green-100 shadow-2xl shadow-green-950/30 backdrop-blur-md md:hidden"
+      >
+        {navLinks.map((link) => {
+          const active = isActive(pathname, link.href);
+          return (
+            <Link
+              key={link.href}
+              href={link.href}
+              aria-current={active ? "page" : undefined}
+              className={`flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-2 py-1.5 text-[10px] font-semibold transition-all duration-300 focus-visible:ring-2 focus-visible:ring-green-300 focus-visible:outline-none ${
+                active
+                  ? "bg-white text-green-900 shadow-sm"
+                  : "text-green-100 hover:bg-white/10"
+              }`}
+            >
+              <NavIcon name={link.icon} />
+              <span className="max-w-full truncate">{link.label}</span>
+            </Link>
+          );
+        })}
+      </nav>
+    </>
   );
 }

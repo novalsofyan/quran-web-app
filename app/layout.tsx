@@ -1,16 +1,11 @@
 import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
 import { Poppins } from "next/font/google";
-import { cookies } from "next/headers";
 import Script from "next/script";
 import "./globals.css";
 import Navbar from "@/components/layout/navbar";
 import Footer from "@/components/layout/footer";
 import ServiceWorkerRegister from "@/components/service-worker-register";
-import SettingsFab from "@/components/layout/settings-fab";
-import { getTranslations } from "@/lib/quran/api";
-import { TRANSLATION_COOKIE } from "@/lib/quran/translation";
-import { getLocale } from "@/lib/i18n/server";
 
 const poppins = Poppins({
   variable: "--font-poppins",
@@ -47,28 +42,6 @@ export const viewport: Viewport = {
   themeColor: "#14532D",
 };
 
-/**
- * Popup pengaturan di-render server (SSR) di dalam <Suspense>: daftar
- * terjemahan berasal dari cache, kunci aktif dibaca dari cookie request.
- * Membungkusnya di Suspense membuat hanya bagian ini yang dinamis —
- * shell halaman lain tetap statis/ter-prerender.
- */
-async function SettingsSection() {
-  const translations = await getTranslations();
-  const cookieStore = await cookies();
-  const initialLocale = await getLocale();
-  const initialTranslationKey =
-    cookieStore.get(TRANSLATION_COOKIE)?.value ?? "";
-
-  return (
-    <SettingsFab
-      translations={translations}
-      initialTranslationKey={initialTranslationKey}
-      initialLocale={initialLocale}
-    />
-  );
-}
-
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -82,15 +55,14 @@ export default function RootLayout({
           {`try{var s=JSON.parse(window.localStorage.getItem("quran-web:settings")||"{}");if(s.fontScale){document.documentElement.style.fontSize=(16*s.fontScale)+"px"}if(s.ayatFontScale){document.documentElement.style.setProperty("--ayat-font-scale",String(s.ayatFontScale))}}catch(e){}`}
         </Script>
         <ServiceWorkerRegister />
-        <Suspense fallback={null}>
-          <SettingsSection />
-        </Suspense>
         <div className="flex min-h-dvh flex-col">
           <Navbar />
           {children}
           <Suspense fallback={null}>
             <Footer />
           </Suspense>
+          {/* Ruang untuk navigasi mobile mengambang di bagian bawah. */}
+          <div aria-hidden="true" className="h-24 md:hidden" />
         </div>
       </body>
     </html>
