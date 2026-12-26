@@ -1,7 +1,10 @@
 // Log pembaruan kurasi dari riwayat Git proyek (main).
-// Bukan daftar semua commit: hanya perubahan penting yang dikelompokkan
-// menjadi milestone, urut terbaru dulu. Hash pendek commit disertakan
-// sebagai tautan ke GitHub.
+// Isinya hanya informasi yang berguna untuk PENGGUNA: fitur aplikasi,
+// perubahan UI, perbaikan yang terasa, termasuk perubahan sumber API
+// (mis. QuranEnc / Islamic Content). Perubahan developer/tooling internal
+// (mis. upgrade Tailwind, refactor, dokumentasi internal) TIDAK dimasukkan.
+// Bukan daftar semua commit: hanya milestone penting yang dikelompokkan,
+// urut terbaru dulu. Hash pendek commit disertakan sebagai tautan ke GitHub.
 //
 // Untuk menambah entri baru: tambahkan di AWAL array CHANGELOG.
 // Maksimal 10 entri ditampilkan per halaman (lihat CHANGELOG_PAGE_SIZE).
@@ -32,22 +35,6 @@ export interface ChangelogEntry {
 export const CHANGELOG_PAGE_SIZE = 10;
 
 export const CHANGELOG: ChangelogEntry[] = [
-  {
-    id: "tailwind-4-3-5",
-    date: "2026-12-27",
-    commits: ["ac7779d"],
-    tag: "fix",
-    title: {
-      en: "Tailwind CSS 4.3.5",
-      id: "Tailwind CSS 4.3.5",
-      ja: "Tailwind CSS 4.3.5",
-    },
-    description: {
-      en: "Upgraded Tailwind CSS and @tailwindcss/postcss to 4.3.5 to remove the Node.js DEP0205 deprecation warning caused by module.register().",
-      id: "Upgrade Tailwind CSS dan @tailwindcss/postcss ke 4.3.5 untuk menghilangkan peringatan deprecation Node.js DEP0205 dari module.register().",
-      ja: "module.register() による Node.js の DEP0205 非推奨警告を解消するため、Tailwind CSS と @tailwindcss/postcss を 4.3.5 に更新しました。",
-    },
-  },
   {
     id: "home-focus-pinned-navbar",
     date: "2026-12-27",
@@ -129,19 +116,19 @@ export const CHANGELOG: ChangelogEntry[] = [
     },
   },
   {
-    id: "quranenc-docs-islamiccontent",
+    id: "quranenc-islamiccontent-source",
     date: "2026-12-27",
     commits: ["2aadb5d"],
-    tag: "docs",
+    tag: "api",
     title: {
-      en: "QuranEnc source documented at dev.islamiccontent.org",
-      id: "Sumber QuranEnc didokumentasikan di dev.islamiccontent.org",
-      ja: "QuranEnc の情報源を dev.islamiccontent.org に記載",
+      en: "QuranEnc API via Islamic Content portal",
+      id: "API QuranEnc via portal Islamic Content",
+      ja: "Islamic Content ポータル経由の QuranEnc API",
     },
     description: {
-      en: "Documentation and attribution now point to the Islamic Content developer portal (dev.islamiccontent.org/docs). The service used is QuranEnc, whose API remains at https://quranenc.com/api/v1 — the portal itself is documentation only.",
-      id: "Dokumentasi dan atribusi kini mengarah ke portal pengembang Islamic Content (dev.islamiccontent.org/docs). Layanan yang dipakai adalah QuranEnc, dengan API tetap di https://quranenc.com/api/v1 — portal tersebut hanya dokumentasi.",
-      ja: "ドキュメントとクレジットを Islamic Content 開発者ポータル（dev.islamiccontent.org/docs）に更新しました。使用しているのは QuranEnc サービスで、API は引き続き https://quranenc.com/api/v1 です（ポータルはドキュメントのみ）。",
+      en: "Translation data is served by the QuranEnc service, listed on the Islamic Content developer portal (dev.islamiccontent.org). The API endpoint stays at https://quranenc.com/api/v1.",
+      id: "Data terjemahan bersumber dari layanan QuranEnc yang terdaftar di portal pengembang Islamic Content (dev.islamiccontent.org). Alamat API tetap https://quranenc.com/api/v1.",
+      ja: "翻訳データは Islamic Content 開発者ポータル（dev.islamiccontent.org）に掲載されている QuranEnc サービスから取得します。API のアドレスは https://quranenc.com/api/v1 のままです。",
     },
   },
   {
@@ -225,19 +212,19 @@ export const CHANGELOG: ChangelogEntry[] = [
     },
   },
   {
-    id: "navigation-typescript-fetch",
+    id: "navigation-update",
     date: "2025-07-09",
     commits: ["c861d7c"],
     tag: "ui",
     title: {
-      en: "Navigation update & TypeScript fetch module",
-      id: "Update navigasi & modul fetch TypeScript",
-      ja: "ナビゲーション更新と TypeScript fetch モジュール",
+      en: "Navigation update",
+      id: "Update navigasi",
+      ja: "ナビゲーション更新",
     },
     description: {
-      en: "Finalized navigation and moved the surah fetch module to TypeScript (.ts).",
-      id: "Navigasi akhirnya dibereskan dan modul fetch surat dipindah ke TypeScript (.ts).",
-      ja: "ついにナビゲーションを整理し、スーラ取得モジュールを TypeScript（.ts）に移動しました。",
+      en: "Navigation between pages was finalized and surah data fetching was cleaned up.",
+      id: "Navigasi antar halaman akhirnya dibereskan dan pengambilan data surat dirapikan.",
+      ja: "ついにページ間のナビゲーションを整理し、スーラのデータ取得も見直しました。",
     },
   },
   {
@@ -257,7 +244,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     },
   },
   {
-    id: "first-version-nextjs-migration",
+    id: "first-version",
     date: "2025-07-05",
     commits: [
       "20a8456",
@@ -274,14 +261,14 @@ export const CHANGELOG: ChangelogEntry[] = [
     ],
     tag: "feature",
     title: {
-      en: "First version & Next.js migration",
-      id: "Versi pertama & migrasi ke Next.js",
-      ja: "最初のバージョンと Next.js への移行",
+      en: "First version of the web app",
+      id: "Versi pertama aplikasi web",
+      ja: "ウェブアプリの最初のバージョン",
     },
     description: {
-      en: "Started from the homepage, migrated from Vite to Next.js, and polished the navbar, animations, metadata, sticky footer, and mobile navbar style.",
-      id: "Dimulai dari homepage, migrasi dari Vite ke Next.js, lalu merapikan navbar, animasi, metadata, sticky footer, dan gaya navbar mobile.",
-      ja: "ホームページから始め、Vite から Next.js へ移行。ナビゲーションバー、アニメーション、メタデータ、フッター、モバイルナビのスタイルを整えました。",
+      en: "Started from the homepage, then built the first version with a navbar, animations, page metadata, sticky footer, and a mobile navbar style.",
+      id: "Dimulai dari homepage, lalu membangun versi pertama dengan navbar, animasi, metadata halaman, sticky footer, dan gaya navbar mobile.",
+      ja: "ホームページから始め、ナビゲーションバー、アニメーション、メタデータ、フッター、モバイルナビのスタイルを備えた最初のバージョンを作りました。",
     },
   },
 ];
