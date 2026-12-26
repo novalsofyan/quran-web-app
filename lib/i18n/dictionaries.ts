@@ -73,6 +73,7 @@ export interface UIStrings {
   fontReset: string;
   settingsSavedNote: string;
   translationLanguage: string;
+  installApp: string;
 
   lastReadTitle: string;
   lastReadContinue: string;
@@ -130,7 +131,7 @@ const en: UIStrings = {
     {
       title: "Lightweight & Installable",
       description:
-        "Surah pages are generated statically at build time and the app can be installed as a PWA — comfortable to read on your phone, anytime.",
+        "Surah pages are rendered quickly on the server and cached at the edge — and the app can be installed on your device for comfortable offline reading, anytime.",
     },
   ],
 
@@ -178,6 +179,7 @@ const en: UIStrings = {
   fontReset: "Reset to 100%",
   settingsSavedNote: "All settings are saved automatically on this device.",
   translationLanguage: "Translation Language",
+  installApp: "Install App",
 
   lastReadTitle: "Continue Reading",
   lastReadContinue: "Continue Reading →",
@@ -238,7 +240,7 @@ const id: UIStrings = {
     {
       title: "Ringan & Bisa Dipasang",
       description:
-        "Halaman surah dibuat statis saat build dan aplikasi siap dipasang sebagai PWA — nyaman dibaca di ponsel kapan pun.",
+        "Halaman surah dirender cepat di server dan di-cache di edge — dan aplikasi bisa dipasang di perangkat untuk dibaca offline kapan pun dengan nyaman.",
     },
   ],
 
@@ -286,6 +288,7 @@ const id: UIStrings = {
   fontReset: "Atur ulang ke 100%",
   settingsSavedNote: "Semua pengaturan tersimpan otomatis di perangkat ini.",
   translationLanguage: "Bahasa Terjemahan",
+  installApp: "Instal Aplikasi",
 
   lastReadTitle: "Terakhir Dibaca",
   lastReadContinue: "Lanjutkan Membaca →",
@@ -346,7 +349,7 @@ const ja: UIStrings = {
     {
       title: "軽量でインストール可能",
       description:
-        "スーラのページはビルド時に静的に生成され、アプリは PWA としてインストールできます。スマートフォンでいつでも快適に読めます。",
+        "スーラのページはサーバーで素早く描画され、エッジにキャッシュされます。アプリは端末にインストールでき、いつでも快適にオフラインで読めます。",
     },
   ],
 
@@ -392,6 +395,7 @@ const ja: UIStrings = {
   fontReset: "100% に戻す",
   settingsSavedNote: "すべての設定はこの端末に自動的に保存されます。",
   translationLanguage: "翻訳の言語",
+  installApp: "アプリをインストール",
 
   lastReadTitle: "最後に読んだ箇所",
   lastReadContinue: "続きを読む →",
