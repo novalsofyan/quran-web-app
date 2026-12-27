@@ -1,7 +1,7 @@
 // Isi halaman /privacy dan /terms dalam tiga bahasa (id/en/ja).
 // Ditulis sesuai implementasi kode: cookie, localStorage, service worker,
 // backup .ldquran, form koreksi QuranEnc, GPS, header IP hosting, Open-Meteo
-// Geocoding, dan hosting Cloudflare.
+// Geocoding, dan hosting Vercel + Cloudflare Workers.
 
 import type { Locale } from "@/lib/i18n/dictionaries";
 
@@ -72,13 +72,14 @@ export const LEGAL: Record<Locale, { privacy: LegalDocument; terms: LegalDocumen
         {
           heading: "5. Hosting and technical data",
           paragraphs: [
-            "This site runs on Cloudflare Workers. The hosting provider may process your IP address, request metadata, and operational logs as part of delivering and securing the site, under its own privacy policy. Server-side key-value cache storage may keep cached public QuranEnc API responses (Qur'an text and translations); it does not store personal data.",
+            "This site is deployed on two platforms: Vercel and Cloudflare Workers. Each hosting provider may process your IP address, request metadata, and operational logs as part of delivering and securing the site, under its own privacy policy (Vercel: vercel.com/legal/privacy-policy; Cloudflare: cloudflare.com/policies/privacy).",
+            "The IP-based location estimate on /shalat reads hosting geolocation request headers from these providers (for example x-vercel-ip-* or cf-ip*); the app does not store those headers. Server-side cache storage (such as Cloudflare KV) may keep cached public QuranEnc API responses (Qur'an text and translations); it does not store personal data.",
           ],
         },
         {
           heading: "6. Your choices and deletion",
           paragraphs: [
-            "You can clear localStorage and cookies from your browser settings or site data settings. You can revoke location permission in your browser or device settings. You can remove your saved manual location in “Change location”. You can remove bookmarks and last read in the app or by clearing site data. Service worker caches are removed with site data or by unregistering the service worker.",
+            "You can clear localStorage and cookies from your browser settings or site data settings. You can revoke location permission in your browser or device settings. You can remove your saved location (city or GPS result) in “Change location”. You can remove bookmarks and last read in the app or by clearing site data. Service worker caches are removed with site data or by unregistering the service worker.",
             "The app does not sell data and does not use analytics or advertising trackers.",
           ],
         },
@@ -111,7 +112,7 @@ export const LEGAL: Record<Locale, { privacy: LegalDocument; terms: LegalDocumen
         {
           heading: "2. Location and third-party services",
           paragraphs: [
-            "Location features use the hosting provider's IP geolocation headers, browser GPS, the Open-Meteo Geocoding API (open-meteo.com) for city search, and the BigDataCloud reverse geocode service (bigdatacloud.net) for GPS place names. Open-Meteo and BigDataCloud process requests under their own terms and privacy policies. Qur'an text and translations come from the QuranEnc API. The site is hosted on Cloudflare Workers. See the Privacy Policy for details on what is processed.",
+            "Location features use the hosting provider's IP geolocation headers, browser GPS, the Open-Meteo Geocoding API (open-meteo.com) for city search, and the BigDataCloud reverse geocode service (bigdatacloud.net) for GPS place names. Open-Meteo and BigDataCloud process requests under their own terms and privacy policies. Qur'an text and translations come from the QuranEnc API. The site is hosted on Vercel and Cloudflare Workers. See the Privacy Policy for details on what is processed.",
           ],
         },
         {
@@ -194,13 +195,14 @@ export const LEGAL: Record<Locale, { privacy: LegalDocument; terms: LegalDocumen
         {
           heading: "5. Hosting dan data teknis",
           paragraphs: [
-            "Situs ini berjalan di Cloudflare Workers. Penyedia hosting dapat memproses alamat IP, metadata permintaan, dan log operasional untuk menyajikan dan mengamankan situs sesuai kebijakan privasinya sendiri. Cache server (key-value) dapat menyimpan respons API publik QuranEnc (teks dan terjemahan Al-Qur'an); cache ini tidak menyimpan data pribadi.",
+            "Situs ini di-deploy di dua platform: Vercel dan Cloudflare Workers. Masing-masing penyedia hosting dapat memproses alamat IP, metadata permintaan, dan log operasional untuk menyajikan dan mengamankan situs sesuai kebijakan privasinya sendiri (Vercel: vercel.com/legal/privacy-policy; Cloudflare: cloudflare.com/policies/privacy).",
+            "Perkiraan lokasi dari IP di /shalat membaca header geolokasi permintaan dari penyedia tersebut (misalnya x-vercel-ip-* atau cf-ip*); aplikasi tidak menyimpan header itu. Cache server (key-value, misalnya Cloudflare KV) dapat menyimpan respons API publik QuranEnc (teks dan terjemahan Al-Qur'an); cache ini tidak menyimpan data pribadi.",
           ],
         },
         {
           heading: "6. Pilihan dan penghapusan",
           paragraphs: [
-            "Kamu bisa menghapus localStorage dan cookie lewat pengaturan browser atau pengaturan data situs. Kamu bisa mencabut izin lokasi di pengaturan browser atau perangkat. Kamu bisa menghapus lokasi manual tersimpan lewat “Ganti lokasi”. Kamu bisa menghapus bookmark dan terakhir dibaca di aplikasi atau dengan menghapus data situs. Cache service worker terhapus bersama data situs atau dengan melepas service worker.",
+            "Kamu bisa menghapus localStorage dan cookie lewat pengaturan browser atau pengaturan data situs. Kamu bisa mencabut izin lokasi di pengaturan browser atau perangkat. Kamu bisa menghapus lokasi tersimpan (kota atau hasil GPS) lewat “Ganti lokasi”. Kamu bisa menghapus bookmark dan terakhir dibaca di aplikasi atau dengan menghapus data situs. Cache service worker terhapus bersama data situs atau dengan melepas service worker.",
             "Aplikasi tidak menjual data dan tidak memakai analitik atau pelacak iklan.",
           ],
         },
@@ -233,7 +235,7 @@ export const LEGAL: Record<Locale, { privacy: LegalDocument; terms: LegalDocumen
         {
           heading: "2. Lokasi dan layanan pihak ketiga",
           paragraphs: [
-            "Fitur lokasi memakai header geolokasi IP dari hosting, GPS browser, Open-Meteo Geocoding API (open-meteo.com) untuk pencarian kota, dan layanan reverse geocode BigDataCloud (bigdatacloud.net) untuk nama tempat GPS. Open-Meteo dan BigDataCloud memproses permintaan sesuai ketentuan dan kebijakan privasinya masing-masing. Teks dan terjemahan Al-Qur'an berasal dari API QuranEnc. Situs di-hosting di Cloudflare Workers. Lihat Kebijakan Privasi untuk rincian data yang diproses.",
+            "Fitur lokasi memakai header geolokasi IP dari hosting, GPS browser, Open-Meteo Geocoding API (open-meteo.com) untuk pencarian kota, dan layanan reverse geocode BigDataCloud (bigdatacloud.net) untuk nama tempat GPS. Open-Meteo dan BigDataCloud memproses permintaan sesuai ketentuan dan kebijakan privasinya masing-masing. Teks dan terjemahan Al-Qur'an berasal dari API QuranEnc. Situs di-hosting di Vercel dan Cloudflare Workers. Lihat Kebijakan Privasi untuk rincian data yang diproses.",
           ],
         },
         {
@@ -316,13 +318,14 @@ export const LEGAL: Record<Locale, { privacy: LegalDocument; terms: LegalDocumen
         {
           heading: "5. ホスティングと技術データ",
           paragraphs: [
-            "このサイトは Cloudflare Workers で動作します。ホスティング事業者は、サイトの配信と保護のため、IP アドレス、リクエストのメタデータ、運用ログを独自のプライバシーポリシーに従って処理する場合があります。サーバー側のキーバリューキャッシュは公開の QuranEnc API レスポンス（クルアーン本文と翻訳）を保存する場合がありますが、個人データは保存しません。",
+            "このサイトは Vercel と Cloudflare Workers の2つのプラットフォームにデプロイされています。各ホスティング事業者は、サイトの配信と保護のため、IP アドレス、リクエストのメタデータ、運用ログを独自のプライバシーポリシーに従って処理する場合があります（Vercel: vercel.com/legal/privacy-policy、Cloudflare: cloudflare.com/policies/privacy）。",
+            "/shalat の IP からの位置情報推定は、これらの事業者のジオロケーション用リクエストヘッダー（例: x-vercel-ip-*、cf-ip*）を読み取りますが、アプリはそのヘッダーを保存しません。サーバー側のキャッシュ（Cloudflare KV など）は公開の QuranEnc API レスポンス（クルアーン本文と翻訳）を保存する場合がありますが、個人データは保存しません。",
           ],
         },
         {
           heading: "6. 選択と削除",
           paragraphs: [
-            "localStorage と Cookie はブラウザ設定またはサイトデータ設定から消去できます。位置情報の許可はブラウザまたは端末の設定で取り消せます。保存した手動の場所は「場所を変更」から削除できます。ブックマークと最後に読んだ箇所はアプリ内またはサイトデータの消去で削除できます。サービスワーカーのキャッシュはサイトデータの消去またはサービスワーカーの解除で削除されます。",
+            "localStorage と Cookie はブラウザ設定またはサイトデータ設定から消去できます。位置情報の許可はブラウザまたは端末の設定で取り消せます。保存した場所（都市または GPS の結果）は「場所を変更」から削除できます。ブックマークと最後に読んだ箇所はアプリ内またはサイトデータの消去で削除できます。サービスワーカーのキャッシュはサイトデータの消去またはサービスワーカーの解除で削除されます。",
             "アプリはデータを販売せず、解析ツールや広告トラッカーも使いません。",
           ],
         },
@@ -355,7 +358,7 @@ export const LEGAL: Record<Locale, { privacy: LegalDocument; terms: LegalDocumen
         {
           heading: "2. 位置情報と第三者サービス",
           paragraphs: [
-            "位置情報機能は、ホスティング事業者の IP 位置情報ヘッダー、ブラウザの GPS、都市検索の Open-Meteo Geocoding API（open-meteo.com）、GPS の地名用の BigDataCloud 逆ジオコーディングサービス（bigdatacloud.net）を使います。Open-Meteo と BigDataCloud は独自の利用規約とプライバシーポリシーに従ってリクエストを処理します。クルアーン本文と翻訳は QuranEnc API から取得します。サイトは Cloudflare Workers でホストされます。処理されるデータの詳細はプライバシーポリシーを参照してください。",
+            "位置情報機能は、ホスティング事業者の IP 位置情報ヘッダー、ブラウザの GPS、都市検索の Open-Meteo Geocoding API（open-meteo.com）、GPS の地名用の BigDataCloud 逆ジオコーディングサービス（bigdatacloud.net）を使います。Open-Meteo と BigDataCloud は独自の利用規約とプライバシーポリシーに従ってリクエストを処理します。クルアーン本文と翻訳は QuranEnc API から取得します。サイトは Vercel と Cloudflare Workers でホストされます。処理されるデータの詳細はプライバシーポリシーを参照してください。",
           ],
         },
         {
