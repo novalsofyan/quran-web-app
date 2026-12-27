@@ -50,6 +50,22 @@ export function isChangelogTag(value: string | undefined): value is ChangelogTag
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: "optimized-ssr-fresh-data",
+    date: "2026-12-27",
+    commits: ["f777434"],
+    tag: "performance",
+    title: {
+      en: "Optimized SSR for fresher data & speed",
+      id: "SSR teroptimasi untuk data lebih baru & lebih cepat",
+      ja: "最適化された SSR でデータを新しく、高速に",
+    },
+    description: {
+      en: "Surah pages are no longer fully static (SSG). The app now uses Next.js 16.5 Partial Prerendering with Cache Components: the page shell is prerendered for speed, dynamic parts (language, translation choice, font size, bookmarks) are streamed from the server, and API data is cached with 'use cache' (weekly revalidation) so it can refresh without rebuilding. The goal is fresher translation data while keeping pages fast.",
+      id: "Halaman surat tidak lagi sepenuhnya statis (SSG). Aplikasi kini memakai Partial Prerendering + Cache Components Next.js 16.5: kerangka halaman tetap diprerender agar cepat, bagian dinamis (bahasa, pilihan terjemahan, ukuran font, bookmark) di-stream dari server, dan data API di-cache dengan 'use cache' (revalidasi mingguan) sehingga bisa diperbarui tanpa rebuild. Harapannya data terjemahan lebih baru dan halaman tetap cepat.",
+      ja: "スーラページは完全な静的生成（SSG）ではなくなりました。Next.js 16.5 の Partial Prerendering と Cache Components を採用し、ページの枠組みは高速化のため事前レンダリングしつつ、動的な部分（言語・翻訳の選択・フォントサイズ・ブックマーク）はサーバーからストリーミングし、API データは 'use cache'（毎週の再検証）でキャッシュするため、再ビルドなしで更新できます。翻訳データをより新しく保ちながら、ページの速さを維持することを目指しています。",
+    },
+  },
+  {
     id: "home-focus-pinned-navbar",
     date: "2026-12-27",
     commits: ["5f0659c"],
