@@ -43,6 +43,7 @@ export interface UIStrings {
   shalatSourceGps: string;
   shalatSourceIp: string;
   shalatSourceDefault: string;
+  shalatGpsPlace: string;
   shalatUseGps: string;
   shalatGpsLoading: string;
   shalatGpsDenied: string;
@@ -75,15 +76,15 @@ export interface UIStrings {
   shalatCompassActive: string;
   shalatLocationDialogTitle: string;
   shalatClose: string;
-  shalatMapPinHint: string;
-  shalatMapLoadError: string;
-  shalatMapSearchLabel: string;
-  shalatMapSearchPlaceholder: string;
-  shalatMapAttribution: string;
-  shalatMapSearching: string;
-  shalatMapSelected: string;
+  shalatSearchLabel: string;
+  shalatSearchPlaceholder: string;
+  shalatSearchButton: string;
+  shalatSearchHint: string;
+  shalatSearching: string;
+  shalatNotFound: string;
+  shalatSearchError: string;
+  shalatSearchResultsLabel: string;
   shalatClearManual: string;
-  shalatMapSave: string;
 
   changelogEyebrow: string;
   changelogTitle: string;
@@ -259,10 +260,11 @@ const en: UIStrings = {
     "Prayer times and the qibla direction are calculated on your device from your chosen location.",
   shalatLocationFor: (place) => `Prayer times for ${place}`,
   shalatSourcePrefix: "Source",
-  shalatSourceManual: "Chosen manually",
+  shalatSourceManual: "Chosen city",
   shalatSourceGps: "GPS",
   shalatSourceIp: "Estimated from IP",
   shalatSourceDefault: "Default",
+  shalatGpsPlace: "My location",
   shalatUseGps: "Use GPS",
   shalatGpsLoading: "Finding your location…",
   shalatGpsDenied: "Location permission was denied. Using the previous source instead.",
@@ -313,17 +315,16 @@ const en: UIStrings = {
   shalatCompassActive: "Compass active — follow the pointer.",
   shalatLocationDialogTitle: "Change location",
   shalatClose: "Close",
-  shalatMapPinHint:
-    "Search for a city with Google Places, then drag the pin or click the map to set the exact location.",
-  shalatMapLoadError:
-    "The map cannot be loaded right now (Google Maps key missing or network issue). You can still use GPS or refresh later.",
-  shalatMapSearchLabel: "Search location",
-  shalatMapSearchPlaceholder: "Type a city or place…",
-  shalatMapAttribution: "Map and location search by Google.",
-  shalatMapSearching: "Looking up place name…",
-  shalatMapSelected: "Selected",
-  shalatClearManual: "Remove manual choice",
-  shalatMapSave: "Save this location",
+  shalatSearchLabel: "Search city",
+  shalatSearchPlaceholder: "Type a city name…",
+  shalatSearchButton: "Search",
+  shalatSearchHint:
+    "Search a city to set prayer times and the qibla direction. Results come from Open-Meteo Geocoding.",
+  shalatSearching: "Searching…",
+  shalatNotFound: "No city found. Try another name.",
+  shalatSearchError: "Search failed. Please try again.",
+  shalatSearchResultsLabel: "Search results",
+  shalatClearManual: "Remove city choice",
 
   changelogEyebrow: "Changelog",
   changelogTitle: "Update Log",
@@ -532,10 +533,11 @@ const id: UIStrings = {
     "Jadwal shalat dan arah kiblat dihitung di perangkatmu berdasarkan lokasi yang dipilih.",
   shalatLocationFor: (place) => `Jadwal shalat untuk ${place}`,
   shalatSourcePrefix: "Sumber",
-  shalatSourceManual: "Dipilih manual",
+  shalatSourceManual: "Kota pilihan",
   shalatSourceGps: "GPS",
   shalatSourceIp: "Perkiraan dari IP",
   shalatSourceDefault: "Default",
+  shalatGpsPlace: "Lokasiku",
   shalatUseGps: "Pakai GPS",
   shalatGpsLoading: "Mencari lokasimu…",
   shalatGpsDenied: "Izin lokasi ditolak. Memakai sumber lokasi sebelumnya.",
@@ -586,17 +588,16 @@ const id: UIStrings = {
   shalatCompassActive: "Kompas aktif — ikuti penunjuk arah.",
   shalatLocationDialogTitle: "Ganti lokasi",
   shalatClose: "Tutup",
-  shalatMapPinHint:
-    "Cari kota dengan Google Places, lalu seret pin atau klik peta untuk menentukan lokasi tepatnya.",
-  shalatMapLoadError:
-    "Peta belum bisa dimuat (API key Google Maps belum diatur atau gangguan jaringan). Kamu tetap bisa memakai GPS atau coba lagi nanti.",
-  shalatMapSearchLabel: "Cari lokasi",
-  shalatMapSearchPlaceholder: "Ketik nama kota atau tempat…",
-  shalatMapAttribution: "Peta dan pencarian lokasi oleh Google.",
-  shalatMapSearching: "Mencari nama tempat…",
-  shalatMapSelected: "Terpilih",
-  shalatClearManual: "Hapus pilihan manual",
-  shalatMapSave: "Simpan lokasi ini",
+  shalatSearchLabel: "Cari kota",
+  shalatSearchPlaceholder: "Ketik nama kota…",
+  shalatSearchButton: "Cari",
+  shalatSearchHint:
+    "Cari kota untuk mengatur jadwal shalat dan arah kiblat. Hasil berasal dari Open-Meteo Geocoding.",
+  shalatSearching: "Mencari…",
+  shalatNotFound: "Kota tidak ditemukan. Coba nama lain.",
+  shalatSearchError: "Pencarian gagal. Coba lagi nanti.",
+  shalatSearchResultsLabel: "Hasil pencarian",
+  shalatClearManual: "Hapus pilihan kota",
 
   changelogEyebrow: "Riwayat Versi",
   changelogTitle: "Log Pembaruan",
@@ -805,10 +806,11 @@ const ja: UIStrings = {
     "礼拝時刻とキブラの方向は、選んだ場所をもとに端末上で計算されます。",
   shalatLocationFor: (place) => `${place}の礼拝時刻`,
   shalatSourcePrefix: "取得元",
-  shalatSourceManual: "手動選択",
+  shalatSourceManual: "選択した都市",
   shalatSourceGps: "GPS",
   shalatSourceIp: "IP からの推定",
   shalatSourceDefault: "デフォルト",
+  shalatGpsPlace: "現在地",
   shalatUseGps: "GPS を使う",
   shalatGpsLoading: "現在地を取得中…",
   shalatGpsDenied: "位置情報の許可が拒否されました。前の取得元を使います。",
@@ -859,17 +861,16 @@ const ja: UIStrings = {
   shalatCompassActive: "コンパス有効 — 矢印に従ってください。",
   shalatLocationDialogTitle: "場所を変更",
   shalatClose: "閉じる",
-  shalatMapPinHint:
-    "Google Places で都市を検索し、ピンをドラッグするか地図をクリックして正確な場所を指定します。",
-  shalatMapLoadError:
-    "地図を読み込めません（Google Maps のキー未設定かネットワークの問題）。GPS を使うか、後で再試行してください。",
-  shalatMapSearchLabel: "場所を検索",
-  shalatMapSearchPlaceholder: "都市名や地名を入力…",
-  shalatMapAttribution: "地図と場所検索は Google が提供します。",
-  shalatMapSearching: "地名を検索中…",
-  shalatMapSelected: "選択中",
-  shalatClearManual: "手動選択を削除",
-  shalatMapSave: "この場所を保存",
+  shalatSearchLabel: "都市を検索",
+  shalatSearchPlaceholder: "都市名を入力…",
+  shalatSearchButton: "検索",
+  shalatSearchHint:
+    "都市を検索して礼拝時刻とキブラの方向を設定します。結果は Open-Meteo Geocoding から取得します。",
+  shalatSearching: "検索中…",
+  shalatNotFound: "都市が見つかりません。別の名前で試してください。",
+  shalatSearchError: "検索に失敗しました。もう一度お試しください。",
+  shalatSearchResultsLabel: "検索結果",
+  shalatClearManual: "都市の選択を削除",
 
   changelogEyebrow: "更新履歴",
   changelogTitle: "アップデートログ",

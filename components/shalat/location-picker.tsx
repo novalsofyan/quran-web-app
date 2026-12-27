@@ -1,15 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { UIStrings } from "@/lib/i18n/dictionaries";
 import {
-  extractPlaceName,
-  hasGoogleMapsKey,
-  loadGoogleMaps,
-  reverseGeocode,
-} from "@/lib/shalat/google-maps";
-import { localeToIntl } from "@/lib/shalat/time";
-import { DEFAULT_LOCATION } from "@/lib/shalat/types";
+  searchCities,
+  type CitySearchResult,
+} from "@/lib/shalat/geocoding";
 import type { SavedManualLocation } from "@/lib/shalat/location-storage";
 
 interface LocationPickerProps {
@@ -22,9 +18,12 @@ interface LocationPickerProps {
   strings: UIStrings;
 }
 
+type SearchStatus = "idle" | "searching" | "done" | "notFound" | "error";
+
 /**
- * Dialog "Ganti lokasi": Google Maps Places Autocomplete + pin (klik peta
- * atau seret marker). Peta & script Google baru dimuat saat dialog dibuka.
+ * Dialog "Ganti lokasi": cari kota lewat Open-Meteo Geocoding API
+ * (tombol Cari atau Enter). Pilih hasil → jadwal, kiblat, dan zona waktu
+ * langsung diperbarui dan kota disimpan sebagai pilihan user.
  */
 export default function LocationPicker({
   open,
@@ -36,12 +35,11 @@ export default function LocationPicker({
   strings,
 }: LocationPickerProps) {
   const inputRef = useRef<HTMLInputElement>(null);
-  const mapRef = useRef<HTMLDivElement>(null);
-  const [mapError, setMapError] = useState<string | null>(() =>
-    hasGoogleMapsKey() ? null : "unavailable",
-  );
-  const [selected, setSelected] = useState<SavedManualLocation | null>(null);
-  const [geocoding, setGeocoding] = useState(false);
+  const requestIdRef = useRef(0);
+  const [query, setQuery] = useState("");
+  const [results, setResults] = useState<CitySearchResult[]>([]);
+  const [status, setStatus] = useState<SearchStatus>("idle");
+  const [selected, setSelected] = useState<CitySearchResult | null>(null);
 
   // Tutup dengan Escape & kunci scroll body saat dialog terbuka.
   useEffect(() => {
@@ -58,104 +56,44 @@ export default function LocationPicker({
     };
   }, [open, onClose]);
 
-  // Muat Google Maps hanya saat dialog dibuka.
+  // Fokus ke kolom pencarian saat dialog dibuka.
   useEffect(() => {
-    if (!open) return;
-    let cancelled = false;
-    let autocomplete: google.maps.places.Autocomplete | null = null;
-    let map: google.maps.Map | null = null;
-    let marker: google.maps.Marker | null = null;
-    const listeners: google.maps.MapsEventListener[] = [];
+    if (open) inputRef.current?.focus();
+  }, [open]);
 
-    if (!hasGoogleMapsKey()) return;
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const trimmed = query.trim();
+    if (!trimmed) return;
+    const requestId = ++requestIdRef.current;
+    setStatus("searching");
+    setResults([]);
+    setSelected(null);
+    try {
+      const found = await searchCities(trimmed, locale);
+      if (requestId !== requestIdRef.current) return;
+      if (found.length === 0) {
+        setStatus("notFound");
+        return;
+      }
+      setResults(found);
+      setStatus("done");
+    } catch {
+      if (requestId !== requestIdRef.current) return;
+      setStatus("error");
+    }
+  };
 
-    const language = localeToIntl(locale);
-    loadGoogleMaps(language)
-      .then((googleMaps) => {
-        if (cancelled || !inputRef.current || !mapRef.current) return;
-        const { maps } = googleMaps;
-        map = new maps.Map(mapRef.current, {
-          center: { lat: DEFAULT_LOCATION.lat, lng: DEFAULT_LOCATION.lng },
-          zoom: 5,
-          streetViewControl: false,
-          mapTypeControl: false,
-          fullscreenControl: false,
-        });
-        marker = new maps.Marker({
-          map,
-          position: map.getCenter(),
-          draggable: true,
-          visible: false,
-        });
-
-        const choosePoint = async (lat: number, lng: number) => {
-          if (!map || !marker) return;
-          marker.setPosition({ lat, lng });
-          marker.setVisible(true);
-          map.panTo({ lat, lng });
-          setGeocoding(true);
-          const name = await reverseGeocode(lat, lng, language);
-          if (cancelled) return;
-          setSelected({
-            lat,
-            lng,
-            city: name?.city ?? "",
-            country: name?.country ?? "",
-          });
-          setGeocoding(false);
-        };
-
-        autocomplete = new maps.places.Autocomplete(inputRef.current, {
-          fields: ["geometry", "address_components", "formatted_address", "name"],
-        });
-        listeners.push(
-          autocomplete.addListener("place_changed", () => {
-            const place = autocomplete?.getPlace();
-            const point = place?.geometry?.location;
-            if (!point || !map || !marker) return;
-            const lat = point.lat();
-            const lng = point.lng();
-            marker.setPosition({ lat, lng });
-            marker.setVisible(true);
-            map.setCenter({ lat, lng });
-            map.setZoom(13);
-            const name = extractPlaceName(place?.address_components);
-            setSelected({
-              lat,
-              lng,
-              city: name.city,
-              country: name.country,
-            });
-          }),
-        );
-
-        listeners.push(
-          marker.addListener("dragend", () => {
-            const position = marker?.getPosition();
-            if (!position) return;
-            void choosePoint(position.lat(), position.lng());
-          }),
-        );
-
-        listeners.push(
-          map.addListener("click", (event: google.maps.MapMouseEvent) => {
-            if (!event.latLng) return;
-            void choosePoint(event.latLng.lat(), event.latLng.lng());
-          }),
-        );
-      })
-      .catch(() => {
-        if (!cancelled) setMapError("unavailable");
-      });
-
-    return () => {
-      cancelled = true;
-      listeners.forEach((listener) => listener.remove());
-      autocomplete = null;
-      map = null;
-      marker = null;
-    };
-  }, [open, locale]);
+  const handleSelect = (result: CitySearchResult) => {
+    setSelected(result);
+    onSelect({
+      lat: result.lat,
+      lng: result.lng,
+      city: result.name,
+      country: result.country,
+    });
+    onClose();
+  };
 
   if (!open) return null;
 
@@ -183,79 +121,93 @@ export default function LocationPicker({
           <button
             type="button"
             onClick={onClose}
-            autoFocus
             className="rounded-full px-3 py-1.5 text-sm font-medium text-neutral-600 ring-1 ring-neutral-300 transition hover:bg-neutral-100 focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:outline-none dark:text-neutral-300 dark:ring-white/15 dark:hover:bg-neutral-800"
           >
             {strings.shalatClose}
           </button>
         </div>
         <p className="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">
-          {strings.shalatMapPinHint}
+          {strings.shalatSearchHint}
         </p>
 
-        {mapError ? (
-          <p
-            role="alert"
-            className="mt-4 rounded-2xl bg-amber-50 p-4 text-sm leading-relaxed text-amber-900 dark:bg-amber-950/40 dark:text-amber-200"
+        <form onSubmit={handleSubmit} className="mt-4">
+          <label
+            htmlFor="location-search"
+            className="block text-xs font-semibold tracking-wide text-neutral-500 uppercase dark:text-neutral-400"
           >
-            {mapError === "unavailable"
-              ? strings.shalatMapLoadError
-              : mapError}
-          </p>
-        ) : (
-          <>
-            <label
-              htmlFor="location-search"
-              className="mt-4 block text-xs font-semibold tracking-wide text-neutral-500 uppercase dark:text-neutral-400"
-            >
-              {strings.shalatMapSearchLabel}
-            </label>
+            {strings.shalatSearchLabel}
+          </label>
+          <div className="mt-1.5 flex flex-col gap-2 sm:flex-row">
             <input
               ref={inputRef}
               id="location-search"
-              type="text"
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
               autoComplete="off"
-              placeholder={strings.shalatMapSearchPlaceholder}
-              className="mt-1.5 w-full rounded-2xl border border-green-900/15 bg-white px-4 py-2.5 text-sm text-neutral-800 focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:outline-none dark:border-white/15 dark:bg-neutral-800 dark:text-neutral-100"
+              placeholder={strings.shalatSearchPlaceholder}
+              className="w-full flex-1 rounded-2xl border border-green-900/15 bg-white px-4 py-2.5 text-sm text-neutral-800 focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:outline-none dark:border-white/15 dark:bg-neutral-800 dark:text-neutral-100"
             />
-            <div
-              ref={mapRef}
-              className="mt-3 h-64 w-full rounded-2xl bg-green-50 dark:bg-neutral-800"
-              aria-label={strings.shalatMapSearchLabel}
-            />
-            <p className="mt-2 text-xs text-neutral-500 dark:text-neutral-400">
-              {strings.shalatMapAttribution}{" "}
-              <a
-                href="https://policies.google.com/privacy"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="link-text"
-              >
-                Google Privacy Policy
-              </a>{" "}
-              ·{" "}
-              <a
-                href="https://policies.google.com/terms"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="link-text"
-              >
-                Google Terms of Service
-              </a>
-            </p>
+            <button
+              type="submit"
+              disabled={status === "searching" || !query.trim()}
+              className="btn-primary shrink-0 px-5 py-2.5 text-sm disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {status === "searching"
+                ? strings.shalatSearching
+                : strings.shalatSearchButton}
+            </button>
+          </div>
+        </form>
 
-            {selected && (
-              <p
-                className="mt-3 text-sm font-medium text-green-900 dark:text-green-200"
-                role="status"
-              >
-                {geocoding
-                  ? strings.shalatMapSearching
-                  : `${strings.shalatMapSelected}: ${selected.city || `${selected.lat.toFixed(4)}, ${selected.lng.toFixed(4)}`}${selected.country ? `, ${selected.country}` : ""}`}
+        <div className="mt-4" role="status" aria-live="polite">
+          {status === "searching" && (
+            <p className="text-sm text-neutral-600 dark:text-neutral-300">
+              {strings.shalatSearching}
+            </p>
+          )}
+          {status === "notFound" && (
+            <p className="rounded-2xl bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
+              {strings.shalatNotFound}
+            </p>
+          )}
+          {status === "error" && (
+            <p
+              role="alert"
+              className="rounded-2xl bg-red-50 p-3 text-sm text-red-800 dark:bg-red-950/40 dark:text-red-200"
+            >
+              {strings.shalatSearchError}
+            </p>
+          )}
+          {status === "done" && results.length > 0 && (
+            <>
+              <p className="text-xs font-semibold tracking-wide text-neutral-500 uppercase dark:text-neutral-400">
+                {strings.shalatSearchResultsLabel}
               </p>
-            )}
-          </>
-        )}
+              <ul className="mt-2 space-y-2" aria-label={strings.shalatSearchResultsLabel}>
+                {results.map((result) => (
+                  <li key={`${result.id}-${result.lat}-${result.lng}`}>
+                    <button
+                      type="button"
+                      onClick={() => handleSelect(result)}
+                      aria-pressed={selected?.id === result.id}
+                      className="w-full rounded-2xl border border-green-900/15 bg-white px-4 py-3 text-left transition-all duration-300 hover:-translate-y-0.5 hover:border-green-600/40 hover:bg-green-50 focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:outline-none motion-reduce:transition-none motion-reduce:hover:translate-y-0 dark:border-white/15 dark:bg-neutral-800 dark:hover:border-green-500/50 dark:hover:bg-neutral-700"
+                    >
+                      <span className="block text-sm font-semibold text-green-950 dark:text-white">
+                        {result.name}
+                      </span>
+                      <span className="mt-0.5 block text-xs text-neutral-500 dark:text-neutral-400">
+                        {[result.admin1, result.country]
+                          .filter(Boolean)
+                          .join(", ")}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </div>
 
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
           {canClear ? (
@@ -274,15 +226,10 @@ export default function LocationPicker({
           )}
           <button
             type="button"
-            disabled={!selected || geocoding || Boolean(mapError)}
-            onClick={() => {
-              if (!selected) return;
-              onSelect(selected);
-              onClose();
-            }}
-            className="btn-primary px-5 py-2.5 text-sm disabled:cursor-not-allowed disabled:opacity-50"
+            onClick={onClose}
+            className="btn-secondary px-5 py-2 text-sm"
           >
-            {strings.shalatMapSave}
+            {strings.shalatClose}
           </button>
         </div>
       </div>

@@ -1,7 +1,7 @@
 // Isi halaman /privacy dan /terms dalam tiga bahasa (id/en/ja).
 // Ditulis sesuai implementasi kode: cookie, localStorage, service worker,
-// backup .ldquran, form koreksi QuranEnc, GPS, header IP hosting, Google
-// Maps/Geocoding, dan hosting Cloudflare.
+// backup .ldquran, form koreksi QuranEnc, GPS, header IP hosting, Open-Meteo
+// Geocoding, dan hosting Cloudflare.
 
 import type { Locale } from "@/lib/i18n/dictionaries";
 
@@ -47,12 +47,12 @@ export const LEGAL: Record<Locale, { privacy: LegalDocument; terms: LegalDocumen
           ],
         },
         {
-          heading: "2. Location, GPS, IP, and Google Maps",
+          heading: "2. Location, GPS, IP, and city search",
           paragraphs: [
-            "The /shalat page can use four location sources, in this order: your saved manual choice, GPS, an estimate from IP, then Jakarta as default.",
-            "GPS: requested only after you press “Use GPS”. The browser asks for permission, with a 10-second timeout. Coordinates are processed in your browser. To show a city name, coordinates are sent to the Google Geocoding API. GPS location is not saved to localStorage. If permission is denied, it times out, or it fails, the page falls back to the previous source (manual or IP or Jakarta default).",
+            "The /shalat page can use four location sources, in this order: your saved city choice, GPS, an estimate from IP, then Jakarta as default.",
+            "GPS: requested only after you press “Use GPS”. The browser asks for permission, with a 10-second timeout. Coordinates are processed in your browser and shown as “My location” with coordinates. GPS location is not saved to localStorage. If permission is denied, it times out, or it fails, the page falls back to the previous source (city choice, IP, or Jakarta default).",
             "IP estimate: the hosting provider may add geolocation request headers (city, country, approximate coordinates). The app reads these headers on the server when /shalat is opened to estimate your location. The app does not store these headers or write coordinates or IP addresses to logs. No third-party IP lookup service is used. On localhost or when headers are missing, Jakarta default is used.",
-            "Manual choice: the “Change location” dialog loads Google Maps Places Autocomplete, a map, and Google Geocoding only when you open it. Your search text, map clicks, pin position, and coordinates are sent to Google Maps Platform. A manual location is saved on your device only after you press “Save this location”. Google processes data under the Google Privacy Policy and Terms of Service.",
+            "City choice: the “Change location” dialog searches city names with the Open-Meteo Geocoding API (open-meteo.com) only when you press Search or Enter. Your search text is sent to Open-Meteo. Clicking a result updates the schedule, qibla, and time zone and saves that city on your device. Open-Meteo processes requests under its own terms and privacy policy.",
             "If GPS and IP are unavailable, prayer times for Jakarta are shown with the “Default” label.",
           ],
         },
@@ -111,7 +111,7 @@ export const LEGAL: Record<Locale, { privacy: LegalDocument; terms: LegalDocumen
         {
           heading: "2. Location and third-party services",
           paragraphs: [
-            "Location features use the hosting provider's IP geolocation headers, browser GPS, and Google Maps Platform (Places Autocomplete, maps, and Geocoding). By using these features, you agree to Google's Terms of Service and Privacy Policy. Qur'an text and translations come from the QuranEnc API. The site is hosted on Cloudflare Workers. See the Privacy Policy for details on what is processed.",
+            "Location features use the hosting provider's IP geolocation headers, browser GPS, and the Open-Meteo Geocoding API (open-meteo.com) for city search. Open-Meteo processes search requests under its own terms and privacy policy. Qur'an text and translations come from the QuranEnc API. The site is hosted on Cloudflare Workers. See the Privacy Policy for details on what is processed.",
           ],
         },
         {
@@ -169,12 +169,12 @@ export const LEGAL: Record<Locale, { privacy: LegalDocument; terms: LegalDocumen
           ],
         },
         {
-          heading: "2. Lokasi, GPS, IP, dan Google Maps",
+          heading: "2. Lokasi, GPS, IP, dan pencarian kota",
           paragraphs: [
-            "Halaman /shalat bisa memakai empat sumber lokasi dengan urutan: pilihan manual tersimpan, GPS, perkiraan dari IP, lalu Jakarta sebagai default.",
-            "GPS: diminta hanya setelah kamu menekan “Pakai GPS”. Browser meminta izin, dengan batas waktu 10 detik. Koordinat diproses di browser kamu. Untuk menampilkan nama kota, koordinat dikirim ke Google Geocoding API. Lokasi GPS tidak disimpan ke localStorage. Jika izin ditolak, melebihi batas waktu, atau gagal, halaman kembali ke sumber sebelumnya (manual, IP, atau default Jakarta).",
+            "Halaman /shalat bisa memakai empat sumber lokasi dengan urutan: kota pilihan tersimpan, GPS, perkiraan dari IP, lalu Jakarta sebagai default.",
+            "GPS: diminta hanya setelah kamu menekan “Pakai GPS”. Browser meminta izin, dengan batas waktu 10 detik. Koordinat diproses di browser kamu dan ditampilkan sebagai “Lokasiku” beserta koordinat. Lokasi GPS tidak disimpan ke localStorage. Jika izin ditolak, melebihi batas waktu, atau gagal, halaman kembali ke sumber sebelumnya (kota pilihan, IP, atau default Jakarta).",
             "Perkiraan dari IP: hosting bisa menambahkan header geolokasi pada permintaan (kota, negara, perkiraan koordinat). Aplikasi membaca header tersebut di server saat /shalat dibuka untuk memperkirakan lokasimu. Aplikasi tidak menyimpan header itu dan tidak menulis koordinat atau alamat IP ke log. Tidak ada layanan pencarian IP pihak ketiga. Di localhost atau saat header tidak tersedia, dipakai default Jakarta.",
-            "Pilihan manual: dialog “Ganti lokasi” memuat Google Maps Places Autocomplete, peta, dan Google Geocoding hanya saat kamu membukanya. Teks pencarian, klik peta, posisi pin, dan koordinat dikirim ke Google Maps Platform. Lokasi manual disimpan di perangkatmu hanya setelah kamu menekan “Simpan lokasi ini”. Google memproses data sesuai Kebijakan Privasi dan Ketentuan Layanan Google.",
+            "Kota pilihan: dialog “Ganti lokasi” mencari nama kota memakai Open-Meteo Geocoding API (open-meteo.com) hanya saat kamu menekan Cari atau Enter. Teks pencarianmu dikirim ke Open-Meteo. Mengklik hasil akan memperbarui jadwal, kiblat, dan zona waktu serta menyimpan kota itu di perangkatmu. Open-Meteo memproses permintaan sesuai ketentuan dan kebijakan privasinya sendiri.",
             "Jika GPS dan IP tidak tersedia, jadwal shalat Jakarta ditampilkan dengan label “Default”.",
           ],
         },
@@ -233,7 +233,7 @@ export const LEGAL: Record<Locale, { privacy: LegalDocument; terms: LegalDocumen
         {
           heading: "2. Lokasi dan layanan pihak ketiga",
           paragraphs: [
-            "Fitur lokasi memakai header geolokasi IP dari hosting, GPS browser, dan Google Maps Platform (Places Autocomplete, peta, dan Geocoding). Dengan memakai fitur tersebut, kamu setuju dengan Ketentuan Layanan dan Kebijakan Privasi Google. Teks dan terjemahan Al-Qur'an berasal dari API QuranEnc. Situs di-hosting di Cloudflare Workers. Lihat Kebijakan Privasi untuk rincian data yang diproses.",
+            "Fitur lokasi memakai header geolokasi IP dari hosting, GPS browser, dan Open-Meteo Geocoding API (open-meteo.com) untuk pencarian kota. Open-Meteo memproses permintaan pencarian sesuai ketentuan dan kebijakan privasinya sendiri. Teks dan terjemahan Al-Qur'an berasal dari API QuranEnc. Situs di-hosting di Cloudflare Workers. Lihat Kebijakan Privasi untuk rincian data yang diproses.",
           ],
         },
         {
@@ -291,12 +291,12 @@ export const LEGAL: Record<Locale, { privacy: LegalDocument; terms: LegalDocumen
           ],
         },
         {
-          heading: "2. 位置情報、GPS、IP、Google Maps",
+          heading: "2. 位置情報、GPS、IP、都市検索",
           paragraphs: [
-            "/shalat ページは次の順で4つの位置情報ソースを使えます: 保存された手動選択、GPS、IP からの推定、デフォルトのジャカルタ。",
-            "GPS: 「GPS を使う」を押したときだけ要求します。ブラウザが許可を確認し、タイムアウトは10秒です。座標はブラウザ内で処理されます。都市名を表示するため、座標を Google Geocoding API に送信します。GPS の位置は localStorage に保存されません。許可が拒否された場合、タイムアウト、または失敗した場合は、前のソース（手動、IP、またはデフォルトのジャカルタ）に戻ります。",
+            "/shalat ページは次の順で4つの位置情報ソースを使えます: 保存された都市の選択、GPS、IP からの推定、デフォルトのジャカルタ。",
+            "GPS: 「GPS を使う」を押したときだけ要求します。ブラウザが許可を確認し、タイムアウトは10秒です。座標はブラウザ内で処理され、「現在地」と座標で表示されます。GPS の位置は localStorage に保存されません。許可が拒否された場合、タイムアウト、または失敗した場合は、前のソース（都市の選択、IP、またはデフォルトのジャカルタ）に戻ります。",
             "IP 推定: ホスティング事業者がリクエストヘッダーに位置情報（都市、国、おおよその座標）を付与する場合があります。アプリは /shalat を開いたときにサーバー側でそのヘッダーを読み、位置を推定します。アプリはヘッダーを保存せず、座標や IP アドレスをログに書き込みません。第三者の IP 検索サービスは使いません。localhost やヘッダーがない場合はデフォルトのジャカルタを使います。",
-            "手動選択: 「場所を変更」ダイアログは開いたときだけ Google Maps Places Autocomplete、地図、Google Geocoding を読み込みます。検索文字列、地図のクリック、ピンの位置、座標は Google Maps Platform に送信されます。手動の場所は「この場所を保存」を押したときだけ端末に保存されます。Google は Google のプライバシーポリシーと利用規約に従ってデータを処理します。",
+            "都市の選択: 「場所を変更」ダイアログは、検索ボタンを押したときまたは Enter を押したときだけ Open-Meteo Geocoding API（open-meteo.com）で都市名を検索します。検索文字列は Open-Meteo に送信されます。結果をクリックすると礼拝時刻、キブラ、タイムゾーンが更新され、その都市が端末に保存されます。Open-Meteo は独自の利用規約とプライバシーポリシーに従ってリクエストを処理します。",
             "GPS と IP が使えない場合は、ジャカルタの礼拝時刻を「デフォルト」の表示で表示します。",
           ],
         },
@@ -355,7 +355,7 @@ export const LEGAL: Record<Locale, { privacy: LegalDocument; terms: LegalDocumen
         {
           heading: "2. 位置情報と第三者サービス",
           paragraphs: [
-            "位置情報機能は、ホスティング事業者の IP 位置情報ヘッダー、ブラウザの GPS、Google Maps Platform（Places Autocomplete、地図、Geocoding）を使います。これらの機能を利用すると、Google の利用規約とプライバシーポリシーに同意したものとみなされます。クルアーン本文と翻訳は QuranEnc API から取得します。サイトは Cloudflare Workers でホストされます。処理されるデータの詳細はプライバシーポリシーを参照してください。",
+            "位置情報機能は、ホスティング事業者の IP 位置情報ヘッダー、ブラウザの GPS、都市検索の Open-Meteo Geocoding API（open-meteo.com）を使います。Open-Meteo は独自の利用規約とプライバシーポリシーに従って検索リクエストを処理します。クルアーン本文と翻訳は QuranEnc API から取得します。サイトは Cloudflare Workers でホストされます。処理されるデータの詳細はプライバシーポリシーを参照してください。",
           ],
         },
         {
