@@ -68,6 +68,17 @@ export default function Hero({
               </div>
             ))}
           </dl>
+          <p className="mx-auto mt-6 max-w-xl text-xs leading-relaxed text-neutral-500 lg:mx-0 dark:text-neutral-400">
+            {strings.homeDataSource}{" "}
+            <Link
+              href="https://dev.islamiccontent.org/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="link-text"
+            >
+              dev.islamiccontent.org
+            </Link>
+          </p>
         </div>
 
         <div
