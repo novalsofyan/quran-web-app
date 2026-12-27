@@ -81,6 +81,15 @@ async function AboutContent() {
               </Link>{" "}
               ({strings.aboutApiLine.replace(/^API:?\s*/, "")})
             </li>
+            <li>
+              {strings.aboutLocationLine}{" — "}
+              <Link href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer" className="link-text">
+                open-meteo.com
+              </Link>{" · "}
+              <Link href="https://www.bigdatacloud.com/" target="_blank" rel="noopener noreferrer" className="link-text">
+                bigdatacloud.com
+              </Link>
+            </li>
           </ul>
         </section>
 

@@ -37,6 +37,7 @@ import {
 } from "@/lib/shalat/location-storage";
 import { formatPlace } from "@/lib/shalat/display";
 import { reverseGeocodeGps } from "@/lib/shalat/reverse-geocode";
+import SelectMenu from "@/components/ui/select-menu";
 import QiblaCompass from "./qibla-compass";
 import LocationPicker from "./location-picker";
 
@@ -355,26 +356,22 @@ export default function ShalatClient({
             {strings.shalatToday}
           </h2>
           <div className="flex items-center gap-2">
-            <label
-              htmlFor="shalat-method"
+            <span
+              id="shalat-method-label"
               className="text-xs font-semibold tracking-wide text-neutral-500 uppercase dark:text-neutral-400"
             >
               {strings.shalatMethodLabel}
-            </label>
-            <select
+            </span>
+            <SelectMenu
               id="shalat-method"
+              labeledBy="shalat-method-label"
               value={method}
-              onChange={(event) =>
-                setMethodChoice(event.target.value as PrayerMethod)
-              }
-              className="rounded-xl border border-green-900/15 bg-white px-3 py-2 text-sm text-neutral-800 focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:outline-none dark:border-white/15 dark:bg-neutral-800 dark:text-neutral-100"
-            >
-              {PRAYER_METHODS.map((item) => (
-                <option key={item} value={item}>
-                  {strings.shalatMethods[item]}
-                </option>
-              ))}
-            </select>
+              onChange={(value) => setMethodChoice(value)}
+              options={PRAYER_METHODS.map((item) => ({
+                value: item,
+                label: strings.shalatMethods[item],
+              }))}
+            />
           </div>
         </div>
 
