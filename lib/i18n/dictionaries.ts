@@ -157,6 +157,7 @@ export interface UIStrings {
   homeBackupTitle: string;
   homeBackupDesc: string;
   homeBackupCta: string;
+  homeDataSource: string;
 
   notFoundTitle: string;
   notFoundDesc: string;
@@ -348,6 +349,8 @@ const en: UIStrings = {
   homeBackupDesc:
     "You can export and import all your data — settings, bookmarks, and last read — as one .ldquran file on the Settings page.",
   homeBackupCta: "Open Settings →",
+  homeDataSource:
+    "Data source: Qur'an text & translations from the open QuranEnc API via the Islamic Content portal",
 
   notFoundTitle: "Page Not Found",
   notFoundDesc: "The page or surah you are looking for is not available.",
@@ -542,6 +545,8 @@ const id: UIStrings = {
   homeBackupDesc:
     "Kamu bisa mengekspor dan mengimpor semua data — pengaturan, bookmark, dan terakhir dibaca — dalam satu file .ldquran di halaman Pengaturan.",
   homeBackupCta: "Buka Pengaturan →",
+  homeDataSource:
+    "Sumber data: teks & terjemahan Al-Qur'an dari API terbuka QuranEnc via portal Islamic Content",
 
   notFoundTitle: "Halaman Tidak Ditemukan",
   notFoundDesc: "Halaman atau surat yang kamu cari tidak tersedia.",
@@ -735,6 +740,8 @@ const ja: UIStrings = {
   homeBackupDesc:
     "設定・ブックマーク・最後に読んだ箇所のすべてのデータを、設定ページで .ldquran ファイル1つにエクスポート／インポートできます。",
   homeBackupCta: "設定を開く →",
+  homeDataSource:
+    "データ提供: クルアーン本文と翻訳は Islamic Content ポータル経由のオープン API「QuranEnc」",
 
   notFoundTitle: "ページが見つかりません",
   notFoundDesc: "お探しのページやスーラは利用できません。",
