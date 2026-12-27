@@ -75,6 +75,14 @@ function isValidSettings(value: unknown): value is Settings {
   ) {
     return false;
   }
+  if (
+    value.theme !== undefined &&
+    value.theme !== "system" &&
+    value.theme !== "light" &&
+    value.theme !== "dark"
+  ) {
+    return false;
+  }
   return true;
 }
 
