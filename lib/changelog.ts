@@ -25,6 +25,8 @@ export type ChangelogTag =
 export interface ChangelogEntry {
   /** Identitas unik entri (dipakai sebagai key React). */
   id: string;
+  /** Versi aplikasi yang dirilis pada entri ini, mis. "1.1". */
+  version: string;
   /** Tanggal rilis/perubahan, format YYYY-MM-DD. */
   date: string;
   tag: ChangelogTag;
@@ -47,7 +49,24 @@ export function isChangelogTag(value: string | undefined): value is ChangelogTag
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: "shalat-qibla-2026-12-28",
+    version: "1.1",
+    date: "2026-12-28",
+    tag: "feature",
+    title: {
+      en: "Prayer times, qibla & more",
+      id: "Jadwal shalat, kiblat & lainnya",
+      ja: "礼拝時刻・キブラなど",
+    },
+    description: {
+      en: "New Prayer Times & Qibla page: prayer times for your location (saved city, GPS, IP estimate, or Jakarta default), a qibla compass, and the Kemenag RI method as the default for Indonesia. You can search for a city by name, and GPS place names are filled in automatically. Also: a new desktop navbar with a More menu, a Menu/Close button on mobile, Privacy Policy and Terms pages, a “Save last read” button under each verse (no longer automatic), a custom green method dropdown, clearer pointer on clickable items, and the 404 page now returns to Home.",
+      id: "Halaman baru Jadwal Shalat & Kiblat: jadwal shalat sesuai lokasi (kota pilihan, GPS, perkiraan IP, atau default Jakarta), kompas kiblat, dan metode Kemenag RI sebagai default untuk Indonesia. Lokasi bisa dicari lewat nama kota, dan nama tempat GPS terisi otomatis. Juga: navbar desktop baru dengan menu Lainnya, tombol Menu/Tutup di mobile, halaman Kebijakan Privasi dan Ketentuan Layanan, tombol “Simpan terakhir baca” di bawah tiap ayat (tidak lagi otomatis), dropdown metode hijau custom, kursor yang lebih jelas pada item yang bisa diklik, dan halaman 404 kini kembali ke Beranda.",
+      ja: "新しい「礼拝時刻とキブラ」ページ：選んだ都市・GPS・IP 推定・デフォルトのジャカルタに応じた礼拝時刻、キブラのコンパス、インドネシア向け既定の Kemenag RI 計算方法。都市名検索と GPS 地名の自動表示にも対応しました。さらに、デスクトップの新しいナビゲーションバーと「その他」メニュー、モバイルの「メニュー／閉じる」ボタン、プライバシーポリシーと利用規約ページ、各節の「最後に読んだ箇所に保存」ボタン（自動保存は廃止）、緑テーマのカスタム計算方法ドロップダウン、クリック可能な要素のポインター表示、404 ページのホームへの戻り先を追加しました。",
+    },
+  },
+  {
     id: "major-update-2026-12-27",
+    version: "1.0",
     date: "2026-12-27",
     tag: "feature",
     title: {
@@ -63,6 +82,7 @@ export const CHANGELOG: ChangelogEntry[] = [
   },
   {
     id: "installable-offline",
+    version: "0.7",
     date: "2026-01-20",
     tag: "feature",
     title: {
@@ -78,6 +98,7 @@ export const CHANGELOG: ChangelogEntry[] = [
   },
   {
     id: "ssg-surah-pages",
+    version: "0.6",
     date: "2025-07-11",
     tag: "performance",
     title: {
@@ -93,6 +114,7 @@ export const CHANGELOG: ChangelogEntry[] = [
   },
   {
     id: "public-beta",
+    version: "0.5",
     date: "2025-07-10",
     tag: "feature",
     title: {
@@ -108,6 +130,7 @@ export const CHANGELOG: ChangelogEntry[] = [
   },
   {
     id: "navigation-update",
+    version: "0.3",
     date: "2025-07-09",
     tag: "ui",
     title: {
@@ -123,6 +146,7 @@ export const CHANGELOG: ChangelogEntry[] = [
   },
   {
     id: "pagination-font-size",
+    version: "0.2",
     date: "2025-07-07",
     tag: "feature",
     title: {
@@ -138,6 +162,7 @@ export const CHANGELOG: ChangelogEntry[] = [
   },
   {
     id: "first-version",
+    version: "0.1",
     date: "2025-07-05",
     tag: "feature",
     title: {

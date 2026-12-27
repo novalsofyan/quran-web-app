@@ -359,7 +359,7 @@ const en: UIStrings = {
     {
       title: "Uthmani Hafs v20 Text",
       description:
-        "Verses are displayed in the Uthmani Hafs font from the King Fahd Glorious Qur'an Printing Complex, paired with its official Quran_text.csv text.",
+        "Verses are displayed in the Uthmani Hafs font from the King Fahd Glorious Qur'an Printing Complex.",
     },
     {
       title: "English, Indonesian & Japanese Translations",
@@ -635,7 +635,7 @@ const id: UIStrings = {
     {
       title: "Teks Uthmani Hafs v20",
       description:
-        "Ayat ditampilkan dengan font Uthmani Hafs dari King Fahd Glorious Qur'an Printing Complex — dipasangkan dengan teks Quran_text.csv resminya.",
+        "Ayat ditampilkan dengan font Uthmani Hafs dari King Fahd Glorious Qur'an Printing Complex.",
     },
     {
       title: "Terjemahan Inggris, Indonesia & Jepang",
@@ -911,7 +911,7 @@ const ja: UIStrings = {
     {
       title: "ウスマーニー版ハフス v20 原典",
       description:
-        "節は、King Fahd Glorious Qur'an Printing Complex のウスマーニー版ハフス・フォントで表示されます。公式の Quran_text.csv 原典と組み合わせて使います。",
+        "節は、King Fahd Glorious Qur'an Printing Complex のウスマーニー版ハフス・フォントで表示されます。",
     },
     {
       title: "英語・インドネシア語・日本語の翻訳",
