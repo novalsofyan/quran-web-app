@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { dictionaries } from "@/lib/i18n/dictionaries";
@@ -10,13 +11,7 @@ function isActive(pathname: string, href: string): boolean {
   return path === "/" ? pathname === "/" : pathname.startsWith(path);
 }
 
-type NavIconName =
-  | "home"
-  | "book"
-  | "bookmark"
-  | "changelog"
-  | "info"
-  | "settings";
+type NavIconName = "home" | "book" | "bookmark" | "changelog" | "info" | "settings";
 
 function NavIcon({ name }: { name: NavIconName }) {
   return (
@@ -70,52 +65,41 @@ function NavIcon({ name }: { name: NavIconName }) {
 }
 
 export default function Navbar() {
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const pathname = usePathname();
   const strings = dictionaries[useLocale()];
-  const navLinks: {
-    label: string;
-    /** Label pendek untuk pill navigasi mobile (6 item). */
-    shortLabel: string;
-    href: string;
-    icon: NavIconName;
-  }[] = [
-    {
-      label: strings.navHome,
-      shortLabel: strings.navHomeShort,
-      href: "/",
-      icon: "home",
-    },
-    {
-      label: strings.navRead,
-      shortLabel: strings.navReadShort,
-      href: "/quran-apps?page=1",
-      icon: "book",
-    },
-    {
-      label: strings.navBookmarks,
-      shortLabel: strings.navBookmarksShort,
-      href: "/bookmarks",
-      icon: "bookmark",
-    },
-    {
-      label: strings.navChangelog,
-      shortLabel: strings.navChangelogShort,
-      href: "/changelog",
-      icon: "changelog",
-    },
-    {
-      label: strings.navAbout,
-      shortLabel: strings.navAboutShort,
-      href: "/about",
-      icon: "info",
-    },
-    {
-      label: strings.navSettings,
-      shortLabel: strings.navSettingsShort,
-      href: "/settings",
-      icon: "settings",
-    },
+  const navLinks: { label: string; href: string; icon: NavIconName }[] = [
+    { label: strings.navHome, href: "/", icon: "home" },
+    { label: strings.navRead, href: "/quran-apps?page=1", icon: "book" },
+    { label: strings.navBookmarks, href: "/bookmarks", icon: "bookmark" },
+    { label: strings.navChangelog, href: "/changelog", icon: "changelog" },
+    { label: strings.navAbout, href: "/about", icon: "info" },
+    { label: strings.navSettings, href: "/settings", icon: "settings" },
   ];
+
+  // Menu mobile fullscreen: tutup dengan Escape, kunci scroll body saat terbuka.
+  useEffect(() => {
+    if (!isMenuOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setIsMenuOpen(false);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [isMenuOpen]);
+
+  // Tutup menu mobile saat viewport melebar ke ukuran desktop.
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth >= 768) setIsMenuOpen(false);
+    };
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
 
   const linkClassName = (href: string) =>
     `inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium transition-all duration-300 ${
@@ -179,30 +163,107 @@ export default function Navbar() {
         </nav>
       </header>
 
-      {/* Navigasi mobile: pill mengambang di bawah layar (modern, ikon + label). */}
-      <nav
-        aria-label="Navigasi utama"
-        className="fixed inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 mx-auto flex w-[calc(100%-1.5rem)] max-w-md items-center justify-between gap-0.5 rounded-full border border-white/10 bg-green-900/95 px-1.5 py-2 text-green-100 shadow-2xl shadow-green-950/30 backdrop-blur-md md:hidden"
+      {/* Menu mobile fullscreen (di atas header, di bawah tombol hamburger). */}
+      <div
+        id="mobile-menu"
+        role="dialog"
+        aria-modal="true"
+        aria-label={strings.menuTitle}
+        aria-hidden={!isMenuOpen}
+        inert={!isMenuOpen}
+        className={`fixed inset-0 z-50 flex flex-col bg-green-950/95 text-white backdrop-blur-md transition-all duration-300 md:hidden ${
+          isMenuOpen
+            ? "visible opacity-100"
+            : "pointer-events-none invisible opacity-0"
+        }`}
       >
-        {navLinks.map((link) => {
-          const active = isActive(pathname, link.href);
-          return (
-            <Link
-              key={link.href}
-              href={link.href}
-              aria-current={active ? "page" : undefined}
-              className={`flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-1 py-1.5 text-[9px] font-semibold tracking-tight transition-all duration-300 focus-visible:ring-2 focus-visible:ring-green-300 focus-visible:outline-none sm:text-[10px] ${
-                active
-                  ? "bg-white text-green-900 shadow-sm"
-                  : "text-green-100 hover:bg-white/10"
-              }`}
+        <div className="flex h-16 shrink-0 items-center gap-3 px-5">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-green-50 text-green-900">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="h-5 w-5"
+              aria-hidden="true"
             >
-              <NavIcon name={link.icon} />
-              <span className="max-w-full truncate">{link.shortLabel}</span>
-            </Link>
-          );
-        })}
-      </nav>
+              <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+              <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+            </svg>
+          </span>
+          <span className="text-base font-bold text-white">
+            Qur&apos;an Web
+          </span>
+        </div>
+
+        <nav
+          aria-label={strings.menuTitle}
+          className="flex flex-1 flex-col justify-center gap-3 overflow-y-auto px-5 pt-2 pb-28"
+        >
+          {navLinks.map((link) => {
+            const active = isActive(pathname, link.href);
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                onClick={() => setIsMenuOpen(false)}
+                aria-current={active ? "page" : undefined}
+                className={`flex items-center gap-4 rounded-3xl px-5 py-4 text-base font-semibold transition-all duration-300 focus-visible:ring-2 focus-visible:ring-green-300 focus-visible:outline-none ${
+                  active
+                    ? "bg-white text-green-900 shadow-lg"
+                    : "bg-white/5 text-green-50 hover:bg-white/10 active:scale-[0.98]"
+                }`}
+              >
+                <span
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl ${
+                    active ? "bg-green-700 text-white" : "bg-white/10 text-green-100"
+                  }`}
+                >
+                  <NavIcon name={link.icon} />
+                </span>
+                <span>{link.label}</span>
+              </Link>
+            );
+          })}
+        </nav>
+      </div>
+
+      {/* Tombol hamburger melayang di kanan bawah; berubah jadi X saat menu
+          terbuka dan selalu di atas menu fullscreen (z-60). Tidak menutupi
+          item menu (menu punya pb-28) maupun teks footer (footer punya
+          pb-24 di mobile). */}
+      <button
+        type="button"
+        onClick={() => setIsMenuOpen((open) => !open)}
+        aria-expanded={isMenuOpen}
+        aria-controls="mobile-menu"
+        aria-label={isMenuOpen ? strings.closeMenu : strings.openMenu}
+        className={`fixed right-4 bottom-4 z-[60] flex h-14 w-14 items-center justify-center rounded-full text-white shadow-xl shadow-green-950/40 transition-all duration-300 hover:scale-105 active:scale-95 focus-visible:ring-2 focus-visible:ring-green-300 focus-visible:ring-offset-2 focus-visible:outline-none md:hidden ${
+          isMenuOpen
+            ? "bg-green-950 hover:bg-green-900"
+            : "bg-green-700 hover:bg-green-800"
+        }`}
+      >
+        <span aria-hidden="true" className="relative block h-5 w-6">
+          <span
+            className={`absolute left-0 h-0.5 w-6 rounded-full bg-white transition-all duration-300 ${
+              isMenuOpen ? "top-1/2 -translate-y-1/2 rotate-45" : "top-0"
+            }`}
+          />
+          <span
+            className={`absolute top-1/2 left-0 h-0.5 w-6 -translate-y-1/2 rounded-full bg-white transition-all duration-300 ${
+              isMenuOpen ? "scale-x-0 opacity-0" : "scale-x-100 opacity-100"
+            }`}
+          />
+          <span
+            className={`absolute left-0 h-0.5 w-6 rounded-full bg-white transition-all duration-300 ${
+              isMenuOpen ? "top-1/2 -translate-y-1/2 -rotate-45" : "bottom-0"
+            }`}
+          />
+        </span>
+      </button>
     </>
   );
 }
