@@ -6,12 +6,12 @@ import {
   searchCities,
   type CitySearchResult,
 } from "@/lib/shalat/geocoding";
-import type { SavedManualLocation } from "@/lib/shalat/location-storage";
+import type { SavedLocation } from "@/lib/shalat/location-storage";
 
 interface LocationPickerProps {
   open: boolean;
   onClose: () => void;
-  onSelect: (location: SavedManualLocation) => void;
+  onSelect: (location: SavedLocation) => void;
   onClearManual: () => void;
   canClear: boolean;
   locale: string;
@@ -91,6 +91,8 @@ export default function LocationPicker({
       lng: result.lng,
       city: result.name,
       country: result.country,
+      countryCode: result.countryCode,
+      source: "manual",
     });
     onClose();
   };

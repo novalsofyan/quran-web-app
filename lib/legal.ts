@@ -41,16 +41,16 @@ export const LEGAL: Record<Locale, { privacy: LegalDocument; terms: LegalDocumen
             "Cookies `quran-locale` and `quran-translation` — language and translation selected for server rendering. They expire after 1 year and can be deleted in your browser settings.",
             "localStorage key `quran-web:bookmarks` — bookmarked verses, a short translation snippet, and the save time. Kept until you remove the bookmark or clear site data.",
             "localStorage key `quran-web:last-read` — the surah and verse you save with the “Save last read” button, plus the time. Saved only when you press that button, never automatically. Kept until you clear it or clear site data.",
-            "localStorage key `quran-web:location` — only a location you chose manually (coordinates, city, country). GPS, IP, and default locations are never stored. Delete it with “Change location” → “Remove manual choice” or by clearing site data.",
+            "localStorage key `quran-web:location` — the city you chose manually (coordinates, city, country, country code) or the GPS location you saved with “Use GPS” (coordinates and, when available, place name and country code). IP and default locations are never stored. Delete it with “Change location” → “Remove city choice” or by clearing site data.",
             "Service worker cache (Cache Storage) — pages and assets you have visited, plus cached QuranEnc translation responses. Deleted when you clear site data or unregister the service worker.",
             "Backup file `.ldquran` — created only when you export it. It contains settings, bookmarks, and last read (not location). It is saved wherever you download it; importing it replaces local data on this device.",
           ],
         },
         {
-          heading: "2. Location, GPS, IP, and city search",
+          heading: "2. Location, GPS, IP, city search, and BigDataCloud",
           paragraphs: [
             "The /shalat page can use four location sources, in this order: your saved city choice, GPS, an estimate from IP, then Jakarta as default.",
-            "GPS: requested only after you press “Use GPS”. The browser asks for permission, with a 10-second timeout. Coordinates are processed in your browser and shown as “My location” with coordinates. GPS location is not saved to localStorage. If permission is denied, it times out, or it fails, the page falls back to the previous source (city choice, IP, or Jakarta default).",
+            "GPS: requested only after you press “Use GPS”. The browser asks for permission, with a 10-second timeout. Coordinates are processed in your browser and saved on your device as the GPS location; prayer times and the qibla direction use them immediately. To show a place name, the coordinates are sent directly from your browser to the BigDataCloud reverse geocode service (api.bigdatacloud.net); BigDataCloud also receives your IP address as part of the request. The resolved name and country code are then saved on your device. The name lookup runs only for newly obtained GPS coordinates, never on the server and never for saved coordinates. If the name lookup fails or times out, the page shows “My location” with coordinates and prayer times and qibla keep working. If permission is denied, it times out, or GPS fails, the page falls back to the previous source.",
             "IP estimate: the hosting provider may add geolocation request headers (city, country, approximate coordinates). The app reads these headers on the server when /shalat is opened to estimate your location. The app does not store these headers or write coordinates or IP addresses to logs. No third-party IP lookup service is used. On localhost or when headers are missing, Jakarta default is used.",
             "City choice: the “Change location” dialog searches city names with the Open-Meteo Geocoding API (open-meteo.com) only when you press Search or Enter. Your search text is sent to Open-Meteo. Clicking a result updates the schedule, qibla, and time zone and saves that city on your device. Open-Meteo processes requests under its own terms and privacy policy.",
             "If GPS and IP are unavailable, prayer times for Jakarta are shown with the “Default” label.",
@@ -111,7 +111,7 @@ export const LEGAL: Record<Locale, { privacy: LegalDocument; terms: LegalDocumen
         {
           heading: "2. Location and third-party services",
           paragraphs: [
-            "Location features use the hosting provider's IP geolocation headers, browser GPS, and the Open-Meteo Geocoding API (open-meteo.com) for city search. Open-Meteo processes search requests under its own terms and privacy policy. Qur'an text and translations come from the QuranEnc API. The site is hosted on Cloudflare Workers. See the Privacy Policy for details on what is processed.",
+            "Location features use the hosting provider's IP geolocation headers, browser GPS, the Open-Meteo Geocoding API (open-meteo.com) for city search, and the BigDataCloud reverse geocode service (bigdatacloud.net) for GPS place names. Open-Meteo and BigDataCloud process requests under their own terms and privacy policies. Qur'an text and translations come from the QuranEnc API. The site is hosted on Cloudflare Workers. See the Privacy Policy for details on what is processed.",
           ],
         },
         {
@@ -163,16 +163,16 @@ export const LEGAL: Record<Locale, { privacy: LegalDocument; terms: LegalDocumen
             "Cookie `quran-locale` dan `quran-translation` — bahasa dan terjemahan yang dipilih untuk render di server. Masa berlaku 1 tahun dan bisa dihapus lewat pengaturan browser.",
             "localStorage `quran-web:bookmarks` — ayat yang di-bookmark, cuplikan terjemahan singkat, dan waktu simpan. Tersimpan sampai kamu menghapus bookmark atau data situs.",
             "localStorage `quran-web:last-read` — surat dan ayat yang kamu simpan lewat tombol “Simpan terakhir baca” beserta waktunya. Hanya disimpan saat tombol itu ditekan, tidak pernah otomatis. Tersimpan sampai kamu menghapusnya atau menghapus data situs.",
-            "localStorage `quran-web:location` — hanya lokasi yang kamu pilih manual (koordinat, kota, negara). Lokasi GPS, IP, dan default tidak pernah disimpan. Hapus lewat “Ganti lokasi” → “Hapus pilihan manual” atau dengan menghapus data situs.",
+            "localStorage `quran-web:location` — kota yang kamu pilih manual (koordinat, kota, negara, kode negara) atau lokasi GPS yang kamu simpan lewat “Pakai GPS” (koordinat dan, bila tersedia, nama tempat serta kode negara). Lokasi IP dan default tidak pernah disimpan. Hapus lewat “Ganti lokasi” → “Hapus pilihan kota” atau dengan menghapus data situs.",
             "Cache service worker (Cache Storage) — halaman dan aset yang pernah dibuka, serta respons terjemahan QuranEnc yang di-cache. Terhapus saat kamu menghapus data situs atau melepas service worker.",
             "File cadangan `.ldquran` — dibuat hanya saat kamu mengekspornya. Isinya pengaturan, bookmark, dan terakhir dibaca (bukan lokasi). File tersimpan di tempat kamu mengunduhnya; impor akan mengganti data lokal di perangkat ini.",
           ],
         },
         {
-          heading: "2. Lokasi, GPS, IP, dan pencarian kota",
+          heading: "2. Lokasi, GPS, IP, pencarian kota, dan BigDataCloud",
           paragraphs: [
             "Halaman /shalat bisa memakai empat sumber lokasi dengan urutan: kota pilihan tersimpan, GPS, perkiraan dari IP, lalu Jakarta sebagai default.",
-            "GPS: diminta hanya setelah kamu menekan “Pakai GPS”. Browser meminta izin, dengan batas waktu 10 detik. Koordinat diproses di browser kamu dan ditampilkan sebagai “Lokasiku” beserta koordinat. Lokasi GPS tidak disimpan ke localStorage. Jika izin ditolak, melebihi batas waktu, atau gagal, halaman kembali ke sumber sebelumnya (kota pilihan, IP, atau default Jakarta).",
+            "GPS: diminta hanya setelah kamu menekan “Pakai GPS”. Browser meminta izin, dengan batas waktu 10 detik. Koordinat diproses di browser kamu dan disimpan di perangkatmu sebagai lokasi GPS; jadwal shalat dan arah kiblat langsung memakainya. Untuk menampilkan nama tempat, koordinat dikirim langsung dari browser ke layanan reverse geocode BigDataCloud (api.bigdatacloud.net); BigDataCloud juga menerima alamat IP kamu sebagai bagian dari permintaan. Nama hasil dan kode negara kemudian disimpan di perangkatmu. Pencarian nama hanya berjalan untuk koordinat GPS yang baru didapat, tidak pernah di server dan tidak pernah untuk koordinat tersimpan. Jika pencarian nama gagal atau melebihi batas waktu, halaman menampilkan “Lokasiku” beserta koordinat dan jadwal serta kiblat tetap jalan. Jika izin ditolak, melebihi batas waktu, atau GPS gagal, halaman kembali ke sumber sebelumnya.",
             "Perkiraan dari IP: hosting bisa menambahkan header geolokasi pada permintaan (kota, negara, perkiraan koordinat). Aplikasi membaca header tersebut di server saat /shalat dibuka untuk memperkirakan lokasimu. Aplikasi tidak menyimpan header itu dan tidak menulis koordinat atau alamat IP ke log. Tidak ada layanan pencarian IP pihak ketiga. Di localhost atau saat header tidak tersedia, dipakai default Jakarta.",
             "Kota pilihan: dialog “Ganti lokasi” mencari nama kota memakai Open-Meteo Geocoding API (open-meteo.com) hanya saat kamu menekan Cari atau Enter. Teks pencarianmu dikirim ke Open-Meteo. Mengklik hasil akan memperbarui jadwal, kiblat, dan zona waktu serta menyimpan kota itu di perangkatmu. Open-Meteo memproses permintaan sesuai ketentuan dan kebijakan privasinya sendiri.",
             "Jika GPS dan IP tidak tersedia, jadwal shalat Jakarta ditampilkan dengan label “Default”.",
@@ -233,7 +233,7 @@ export const LEGAL: Record<Locale, { privacy: LegalDocument; terms: LegalDocumen
         {
           heading: "2. Lokasi dan layanan pihak ketiga",
           paragraphs: [
-            "Fitur lokasi memakai header geolokasi IP dari hosting, GPS browser, dan Open-Meteo Geocoding API (open-meteo.com) untuk pencarian kota. Open-Meteo memproses permintaan pencarian sesuai ketentuan dan kebijakan privasinya sendiri. Teks dan terjemahan Al-Qur'an berasal dari API QuranEnc. Situs di-hosting di Cloudflare Workers. Lihat Kebijakan Privasi untuk rincian data yang diproses.",
+            "Fitur lokasi memakai header geolokasi IP dari hosting, GPS browser, Open-Meteo Geocoding API (open-meteo.com) untuk pencarian kota, dan layanan reverse geocode BigDataCloud (bigdatacloud.net) untuk nama tempat GPS. Open-Meteo dan BigDataCloud memproses permintaan sesuai ketentuan dan kebijakan privasinya masing-masing. Teks dan terjemahan Al-Qur'an berasal dari API QuranEnc. Situs di-hosting di Cloudflare Workers. Lihat Kebijakan Privasi untuk rincian data yang diproses.",
           ],
         },
         {
@@ -285,16 +285,16 @@ export const LEGAL: Record<Locale, { privacy: LegalDocument; terms: LegalDocumen
             "Cookie `quran-locale` と `quran-translation` — サーバー描画用に選んだ言語と翻訳。有効期限は1年で、ブラウザ設定から削除できます。",
             "localStorage `quran-web:bookmarks` — ブックマークした節、翻訳の短い抜粋、保存時刻。ブックマークを外すかサイトデータを消去するまで保持されます。",
             "localStorage `quran-web:last-read` — 「最後に読んだ箇所に保存」ボタンで保存したスーラと節、時刻。ボタンを押したときだけ保存され、自動保存はしません。削除するかサイトデータを消去するまで保持されます。",
-            "localStorage `quran-web:location` — 手動で選んだ場所だけ（座標、都市、国）。GPS、IP、デフォルトの場所は保存されません。「場所を変更」→「手動選択を削除」またはサイトデータの消去で削除できます。",
+            "localStorage `quran-web:location` — 手動で選んだ都市（座標、都市、国、国コード）または「GPS を使う」で保存した GPS の場所（座標と、取得できた場合は地名・国コード）。IP とデフォルトの場所は保存されません。「場所を変更」→「都市の選択を削除」またはサイトデータの消去で削除できます。",
             "サービスワーカーのキャッシュ（Cache Storage）— 閲覧したページと資産、およびキャッシュされた QuranEnc の翻訳レスポンス。サイトデータの消去またはサービスワーカーの解除で削除されます。",
             "バックアップファイル `.ldquran` — エクスポートしたときだけ作成されます。内容は設定、ブックマーク、最後に読んだ箇所で、場所は含みません。ダウンロード先に保存され、インポートするとこの端末のローカルデータが置き換わります。",
           ],
         },
         {
-          heading: "2. 位置情報、GPS、IP、都市検索",
+          heading: "2. 位置情報、GPS、IP、都市検索、BigDataCloud",
           paragraphs: [
             "/shalat ページは次の順で4つの位置情報ソースを使えます: 保存された都市の選択、GPS、IP からの推定、デフォルトのジャカルタ。",
-            "GPS: 「GPS を使う」を押したときだけ要求します。ブラウザが許可を確認し、タイムアウトは10秒です。座標はブラウザ内で処理され、「現在地」と座標で表示されます。GPS の位置は localStorage に保存されません。許可が拒否された場合、タイムアウト、または失敗した場合は、前のソース（都市の選択、IP、またはデフォルトのジャカルタ）に戻ります。",
+            "GPS: 「GPS を使う」を押したときだけ要求します。ブラウザが許可を確認し、タイムアウトは10秒です。座標はブラウザ内で処理され、GPS の場所として端末に保存されます。礼拝時刻とキブラの方向はすぐにその座標を使います。地名を表示するため、座標はブラウザから BigDataCloud の逆ジオコーディングサービス（api.bigdatacloud.net）に直接送信されます。BigDataCloud はリクエストの一部として IP アドレスも受け取ります。取得した地名と国コードは端末に保存されます。地名の検索は新たに取得した GPS 座標に対してのみ行われ、サーバーや保存済みの座標では呼び出されません。地名の検索が失敗またはタイムアウトした場合は「現在地」と座標を表示し、礼拝時刻とキブラはそのまま動作します。許可が拒否された場合、タイムアウト、または GPS が失敗した場合は、前のソースに戻ります。",
             "IP 推定: ホスティング事業者がリクエストヘッダーに位置情報（都市、国、おおよその座標）を付与する場合があります。アプリは /shalat を開いたときにサーバー側でそのヘッダーを読み、位置を推定します。アプリはヘッダーを保存せず、座標や IP アドレスをログに書き込みません。第三者の IP 検索サービスは使いません。localhost やヘッダーがない場合はデフォルトのジャカルタを使います。",
             "都市の選択: 「場所を変更」ダイアログは、検索ボタンを押したときまたは Enter を押したときだけ Open-Meteo Geocoding API（open-meteo.com）で都市名を検索します。検索文字列は Open-Meteo に送信されます。結果をクリックすると礼拝時刻、キブラ、タイムゾーンが更新され、その都市が端末に保存されます。Open-Meteo は独自の利用規約とプライバシーポリシーに従ってリクエストを処理します。",
             "GPS と IP が使えない場合は、ジャカルタの礼拝時刻を「デフォルト」の表示で表示します。",
@@ -355,7 +355,7 @@ export const LEGAL: Record<Locale, { privacy: LegalDocument; terms: LegalDocumen
         {
           heading: "2. 位置情報と第三者サービス",
           paragraphs: [
-            "位置情報機能は、ホスティング事業者の IP 位置情報ヘッダー、ブラウザの GPS、都市検索の Open-Meteo Geocoding API（open-meteo.com）を使います。Open-Meteo は独自の利用規約とプライバシーポリシーに従って検索リクエストを処理します。クルアーン本文と翻訳は QuranEnc API から取得します。サイトは Cloudflare Workers でホストされます。処理されるデータの詳細はプライバシーポリシーを参照してください。",
+            "位置情報機能は、ホスティング事業者の IP 位置情報ヘッダー、ブラウザの GPS、都市検索の Open-Meteo Geocoding API（open-meteo.com）、GPS の地名用の BigDataCloud 逆ジオコーディングサービス（bigdatacloud.net）を使います。Open-Meteo と BigDataCloud は独自の利用規約とプライバシーポリシーに従ってリクエストを処理します。クルアーン本文と翻訳は QuranEnc API から取得します。サイトは Cloudflare Workers でホストされます。処理されるデータの詳細はプライバシーポリシーを参照してください。",
           ],
         },
         {

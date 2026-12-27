@@ -9,6 +9,11 @@ export interface ShalatLocation {
   city: string;
   /** Nama negara (boleh kosong). */
   country: string;
+  /** Kode negara ISO 3166-1 alpha-2 (mis. "ID"), bila tersedia. */
+  countryCode?: string;
+  /** Komponen nama hasil reverse geocode GPS. */
+  locality?: string;
+  subdivision?: string;
   source: LocationSource;
 }
 
@@ -25,5 +30,6 @@ export const DEFAULT_LOCATION: ShalatLocation = {
   lng: 106.8456,
   city: "Jakarta",
   country: "Indonesia",
+  countryCode: "ID",
   source: "default",
 };
