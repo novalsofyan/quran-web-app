@@ -81,7 +81,7 @@ async function AyatSection({ nomorSurat }: { nomorSurat: number }) {
 
   return (
     <>
-      <p className="mt-4 text-sm text-neutral-500 dark:text-neutral-400">
+      <p className="animate-fade-up mt-4 text-sm text-neutral-500 dark:text-neutral-400">
         {strings.activeTranslation}:{" "}
         <span className="font-semibold text-green-800 dark:text-green-300">
           {TRANSLATION_LABELS_BY_LOCALE[locale][selected.key] ??
@@ -90,7 +90,10 @@ async function AyatSection({ nomorSurat }: { nomorSurat: number }) {
         — {strings.changeTranslationHint}
       </p>
 
-      <ol className="mt-8 space-y-4">
+      <ol
+        className="animate-fade-up mt-8 space-y-4"
+        style={{ animationDelay: "80ms" }}
+      >
         {surat.ayat.map((ayat) => (
           <AyatCard
             key={ayat.nomorAyat}
@@ -182,7 +185,7 @@ async function SurahContent({ nomorSurat }: { nomorSurat: number }) {
       <LastReadTracker nomorSurat={surat.nomor} namaLatin={surat.namaLatin} />
       <Link
         href="/quran-apps?page=1"
-        className="inline-flex items-center gap-2 text-sm font-medium text-green-700 transition-all duration-300 hover:-translate-x-0.5 hover:text-green-900 dark:text-green-300 dark:hover:text-green-100"
+        className="animate-fade-up inline-flex items-center gap-2 text-sm font-medium text-green-700 transition-all duration-300 hover:-translate-x-0.5 hover:text-green-900 dark:text-green-300 dark:hover:text-green-100"
       >
         {strings.detailBack}
       </Link>
@@ -220,7 +223,8 @@ async function SurahContent({ nomorSurat }: { nomorSurat: number }) {
 
       <nav
         aria-label="Navigasi antar surat"
-        className="mt-10 grid gap-3 sm:grid-cols-2"
+        className="animate-fade-up mt-10 grid gap-3 sm:grid-cols-2"
+        style={{ animationDelay: "140ms" }}
       >
         {suratSebelumnya ? (
           <Link

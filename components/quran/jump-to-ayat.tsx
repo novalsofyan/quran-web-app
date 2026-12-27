@@ -28,7 +28,11 @@ export default function JumpToAyat({ jumlahAyat }: { jumlahAyat: number }) {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="mt-6 flex flex-wrap items-center gap-2">
+    <form
+      onSubmit={handleSubmit}
+      className="animate-fade-up mt-6 flex flex-wrap items-center gap-2"
+      style={{ animationDelay: "80ms" }}
+    >
       <label
         htmlFor="jump-ayat"
         className="text-sm font-semibold text-green-950 dark:text-white"

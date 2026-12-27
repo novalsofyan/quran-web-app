@@ -234,7 +234,10 @@ export default function SettingsPanel({
 
   return (
     <div className="space-y-5">
-      <section aria-label={strings.siteLanguage} className={cardClassName}>
+      <section
+        aria-label={strings.siteLanguage}
+        className={`animate-fade-up ${cardClassName}`}
+      >
         <h2 className={headingClassName}>{strings.siteLanguage}</h2>
         <div
           role="radiogroup"
@@ -263,7 +266,11 @@ export default function SettingsPanel({
         </div>
       </section>
 
-      <section aria-label={strings.fontSize} className={cardClassName}>
+      <section
+        aria-label={strings.fontSize}
+        className={`animate-fade-up ${cardClassName}`}
+        style={{ animationDelay: "70ms" }}
+      >
         <h2 className={headingClassName}>{strings.fontSize}</h2>
         <div className="mt-4 grid gap-6 sm:grid-cols-2">
           <FontScaleControl
@@ -283,7 +290,11 @@ export default function SettingsPanel({
         </div>
       </section>
 
-      <section aria-label={strings.translationLanguage} className={cardClassName}>
+      <section
+        aria-label={strings.translationLanguage}
+        className={`animate-fade-up ${cardClassName}`}
+        style={{ animationDelay: "140ms" }}
+      >
         <TranslationPicker
           translations={translations}
           initialKey={activeTranslation}
@@ -295,7 +306,8 @@ export default function SettingsPanel({
       <section
         id="backup"
         aria-label={strings.backupTitle}
-        className={`${cardClassName} scroll-mt-28`}
+        className={`animate-fade-up ${cardClassName} scroll-mt-28`}
+        style={{ animationDelay: "210ms" }}
       >
         <h2 className={headingClassName}>{strings.backupTitle}</h2>
         <div className="mt-4">
@@ -304,7 +316,10 @@ export default function SettingsPanel({
       </section>
 
       {installPrompt && (
-        <section className={cardClassName}>
+        <section
+          className={`animate-fade-up ${cardClassName}`}
+          style={{ animationDelay: "280ms" }}
+        >
           <button
             type="button"
             onClick={handleInstall}
@@ -329,7 +344,7 @@ export default function SettingsPanel({
         </section>
       )}
 
-      <p className="text-center text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">
+      <p className="animate-fade-up text-center text-xs leading-relaxed text-neutral-500 dark:text-neutral-400" style={{ animationDelay: "280ms" }}>
         {strings.settingsSavedNote}
       </p>
     </div>

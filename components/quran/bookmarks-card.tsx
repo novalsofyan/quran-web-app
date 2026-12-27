@@ -45,7 +45,7 @@ export default function BookmarksCard({ asPage = false }: BookmarksCardProps) {
       aria-label={strings.bookmarksTitle}
       className={
         asPage
-          ? ""
+          ? "animate-fade-up"
           : "animate-fade-up mx-auto mt-8 mb-10 w-full max-w-6xl px-4 sm:px-6"
       }
     >
@@ -101,10 +101,13 @@ export default function BookmarksCard({ asPage = false }: BookmarksCardProps) {
           </div>
         ) : (
           <ul className="mt-4 space-y-3">
-            {bookmarks.map((bookmark) => (
+            {bookmarks.map((bookmark, index) => (
               <li
                 key={`${bookmark.nomorSurat}-${bookmark.nomorAyat}`}
-                className="flex items-start justify-between gap-3 rounded-2xl bg-green-50 px-4 py-3 dark:bg-neutral-800"
+                className="animate-fade-up flex items-start justify-between gap-3 rounded-2xl bg-green-50 px-4 py-3 dark:bg-neutral-800"
+                style={{
+                  animationDelay: `${Math.min(index, 9) * 40}ms`,
+                }}
               >
                 <Link
                   href={`/quran-apps/${bookmark.nomorSurat}#ayat-${bookmark.nomorAyat}`}

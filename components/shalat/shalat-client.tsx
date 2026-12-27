@@ -292,7 +292,8 @@ export default function ShalatClient({
       {/* Informasi lokasi selalu terlihat di atas jadwal. */}
       <section
         aria-labelledby="shalat-location-heading"
-        className="rounded-3xl border border-green-900/10 bg-white p-5 shadow-sm sm:p-6 dark:border-white/10 dark:bg-neutral-900"
+        className="animate-fade-up rounded-3xl border border-green-900/10 bg-white p-5 shadow-sm sm:p-6 dark:border-white/10 dark:bg-neutral-900"
+        style={{ animationDelay: "80ms" }}
       >
         <p
           id="shalat-location-heading"
@@ -345,7 +346,8 @@ export default function ShalatClient({
       {/* Jadwal shalat + hitung mundur. */}
       <section
         aria-labelledby="shalat-schedule-heading"
-        className="rounded-3xl border border-green-900/10 bg-white p-6 shadow-sm sm:p-8 dark:border-white/10 dark:bg-neutral-900"
+        className="animate-fade-up rounded-3xl border border-green-900/10 bg-white p-6 shadow-sm sm:p-8 dark:border-white/10 dark:bg-neutral-900"
+        style={{ animationDelay: "140ms" }}
         aria-busy={!ready}
       >
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">

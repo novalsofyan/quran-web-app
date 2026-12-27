@@ -67,7 +67,7 @@ export default function Pagination({
   return (
     <nav
       aria-label={labels.nav}
-      className="mt-10 flex flex-wrap items-center justify-center gap-2"
+      className="animate-fade-up mt-10 flex flex-wrap items-center justify-center gap-2"
     >
       {currentPage > 3 && (
         <Link href={pageUrl(1)} className={idleLinkClassName} aria-label={labels.first}>
