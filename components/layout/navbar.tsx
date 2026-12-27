@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { dictionaries } from "@/lib/i18n/dictionaries";
@@ -11,7 +11,14 @@ function isActive(pathname: string, href: string): boolean {
   return path === "/" ? pathname === "/" : pathname.startsWith(path);
 }
 
-type NavIconName = "home" | "book" | "bookmark" | "changelog" | "info" | "settings";
+type NavIconName =
+  | "home"
+  | "book"
+  | "shalat"
+  | "bookmark"
+  | "changelog"
+  | "info"
+  | "settings";
 
 function NavIcon({ name }: { name: NavIconName }) {
   return (
@@ -35,6 +42,13 @@ function NavIcon({ name }: { name: NavIconName }) {
         <>
           <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
           <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+        </>
+      )}
+      {name === "shalat" && (
+        <>
+          <path d="M12 3a7 7 0 1 0 7 7 5.5 5.5 0 0 1-7-7z" />
+          <path d="M5 21h14" />
+          <path d="M8 21v-5a4 4 0 0 1 8 0v5" />
         </>
       )}
       {name === "bookmark" && (
@@ -66,16 +80,23 @@ function NavIcon({ name }: { name: NavIconName }) {
 
 export default function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isMoreOpen, setIsMoreOpen] = useState(false);
+  const moreRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
   const strings = dictionaries[useLocale()];
-  const navLinks: { label: string; href: string; icon: NavIconName }[] = [
+
+  const primaryLinks: { label: string; href: string; icon: NavIconName }[] = [
     { label: strings.navHome, href: "/", icon: "home" },
     { label: strings.navRead, href: "/quran-apps?page=1", icon: "book" },
+    { label: strings.navShalat, href: "/shalat", icon: "shalat" },
+  ];
+  const moreLinks: { label: string; href: string; icon: NavIconName }[] = [
     { label: strings.navBookmarks, href: "/bookmarks", icon: "bookmark" },
     { label: strings.navChangelog, href: "/changelog", icon: "changelog" },
     { label: strings.navAbout, href: "/about", icon: "info" },
     { label: strings.navSettings, href: "/settings", icon: "settings" },
   ];
+  const mobileLinks = [...primaryLinks, ...moreLinks];
 
   // Menu mobile fullscreen: tutup dengan Escape, kunci scroll body saat terbuka.
   useEffect(() => {
@@ -92,6 +113,25 @@ export default function Navbar() {
     };
   }, [isMenuOpen]);
 
+  // Dropdown "Lainnya": tutup dengan Escape atau klik di luar.
+  useEffect(() => {
+    if (!isMoreOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setIsMoreOpen(false);
+    };
+    const handlePointerDown = (event: PointerEvent) => {
+      if (!moreRef.current?.contains(event.target as Node)) {
+        setIsMoreOpen(false);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    document.addEventListener("pointerdown", handlePointerDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("pointerdown", handlePointerDown);
+    };
+  }, [isMoreOpen]);
+
   // Tutup menu mobile saat viewport melebar ke ukuran desktop.
   useEffect(() => {
     const handleResize = () => {
@@ -102,11 +142,13 @@ export default function Navbar() {
   }, []);
 
   const linkClassName = (href: string) =>
-    `inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium transition-all duration-300 ${
+    `inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium transition-all duration-300 motion-reduce:transition-none ${
       isActive(pathname, href)
         ? "bg-white text-green-900 shadow-sm"
         : "text-green-50 hover:bg-white/10 hover:text-white"
     }`;
+
+  const moreActive = moreLinks.some((link) => isActive(pathname, link.href));
 
   return (
     <>
@@ -128,7 +170,7 @@ export default function Navbar() {
             className="group flex items-center gap-3"
             aria-label="Qur'an Web — Home"
           >
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-green-50 text-green-900 transition-transform duration-300 group-hover:scale-105">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-green-50 text-green-900 transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none">
               <svg
                 viewBox="0 0 24 24"
                 fill="none"
@@ -154,7 +196,7 @@ export default function Navbar() {
           </Link>
 
           <ul className="hidden items-center gap-1 md:flex">
-            {navLinks.map((link) => (
+            {primaryLinks.map((link) => (
               <li key={link.href}>
                 <Link
                   href={link.href}
@@ -165,11 +207,68 @@ export default function Navbar() {
                 </Link>
               </li>
             ))}
+            <li>
+              <div ref={moreRef} className="relative">
+                <button
+                  type="button"
+                  onClick={() => setIsMoreOpen((open) => !open)}
+                  aria-expanded={isMoreOpen}
+                  aria-controls="nav-more-menu"
+                  aria-haspopup="true"
+                  className={`inline-flex items-center gap-1 rounded-full px-4 py-2 text-sm font-medium transition-all duration-300 motion-reduce:transition-none ${
+                    moreActive
+                      ? "bg-white text-green-900 shadow-sm"
+                      : "text-green-50 hover:bg-white/10 hover:text-white"
+                  }`}
+                >
+                  {strings.navMore}
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className={`h-3.5 w-3.5 transition-transform duration-300 motion-reduce:transition-none ${
+                      isMoreOpen ? "rotate-180" : ""
+                    }`}
+                    aria-hidden="true"
+                  >
+                    <path d="m6 9 6 6 6-6" />
+                  </svg>
+                </button>
+                <ul
+                  id="nav-more-menu"
+                  hidden={!isMoreOpen}
+                  className="absolute right-0 top-full mt-2 w-52 space-y-1 rounded-2xl bg-green-900 p-2 shadow-xl ring-1 ring-white/10"
+                >
+                  {moreLinks.map((link) => (
+                    <li key={link.href}>
+                      <Link
+                        href={link.href}
+                        onClick={() => setIsMoreOpen(false)}
+                        aria-current={
+                          isActive(pathname, link.href) ? "page" : undefined
+                        }
+                        className={`flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-green-300 focus-visible:outline-none ${
+                          isActive(pathname, link.href)
+                            ? "bg-white text-green-900"
+                            : "text-green-50 hover:bg-white/10 hover:text-white"
+                        }`}
+                      >
+                        <NavIcon name={link.icon} />
+                        {link.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </li>
           </ul>
         </nav>
       </header>
 
-      {/* Menu mobile fullscreen (di atas header, di bawah tombol hamburger). */}
+      {/* Menu mobile fullscreen (di atas header, di bawah tombol menu). */}
       <div
         id="mobile-menu"
         role="dialog"
@@ -177,7 +276,7 @@ export default function Navbar() {
         aria-label={strings.menuTitle}
         aria-hidden={!isMenuOpen}
         inert={!isMenuOpen}
-        className={`fixed inset-0 z-[100] overflow-y-auto bg-green-950/95 text-white backdrop-blur-md transition-all duration-300 md:hidden ${
+        className={`fixed inset-0 z-[100] overflow-y-auto bg-green-950/95 text-white backdrop-blur-md transition-all duration-300 motion-reduce:transition-none md:hidden ${
           isMenuOpen
             ? "visible opacity-100"
             : "pointer-events-none invisible opacity-0"
@@ -187,7 +286,7 @@ export default function Navbar() {
           Menu fullscreen: tanpa baris brand/header duplikat. Kontainer
           `min-h-full` + `my-auto` pada <nav> membuat menu terpusat saat muat,
           tapi tetap bisa di-scroll dari atas (tidak terpotong) di layar pendek.
-          `pb-28` menjaga item terakhir tidak tertutup tombol hamburger.
+          `pb-28` menjaga item terakhir tidak tertutup tombol Menu/Tutup.
         */}
         <div className="mx-auto flex min-h-full w-full max-w-md flex-col px-5 pt-6 pb-28">
           <p className="text-xs font-semibold tracking-widest text-green-300 uppercase">
@@ -197,7 +296,7 @@ export default function Navbar() {
             aria-label={strings.menuTitle}
             className="my-auto flex flex-col gap-3 py-6"
           >
-            {navLinks.map((link) => {
+            {mobileLinks.map((link) => {
               const active = isActive(pathname, link.href);
               return (
                 <Link
@@ -205,7 +304,7 @@ export default function Navbar() {
                   href={link.href}
                   onClick={() => setIsMenuOpen(false)}
                   aria-current={active ? "page" : undefined}
-                  className={`flex items-center gap-4 rounded-3xl px-5 py-3.5 text-base font-semibold transition-all duration-300 focus-visible:ring-2 focus-visible:ring-green-300 focus-visible:outline-none ${
+                  className={`flex items-center gap-4 rounded-3xl px-5 py-3.5 text-base font-semibold transition-all duration-300 focus-visible:ring-2 focus-visible:ring-green-300 focus-visible:outline-none motion-reduce:transition-none ${
                     active
                       ? "bg-white text-green-900 shadow-lg"
                       : "bg-white/5 text-green-50 hover:bg-white/10 active:scale-[0.98]"
@@ -228,39 +327,22 @@ export default function Navbar() {
         </div>
       </div>
 
-      {/* Tombol hamburger melayang di kanan bawah; berubah jadi X saat menu
-          terbuka dan selalu di atas menu fullscreen (z-[110]). Tidak menutupi
-          item menu (menu punya pb-28) maupun teks footer (footer punya
-          pb-24 di mobile). */}
+      {/* Tombol menu melayang di kanan bawah: teks Menu/Tutup (bukan ikon
+          hamburger), tetap di atas menu fullscreen (z-[110]). Smooth dan
+          menghormati prefers-reduced-motion. */}
       <button
         type="button"
         onClick={() => setIsMenuOpen((open) => !open)}
         aria-expanded={isMenuOpen}
         aria-controls="mobile-menu"
         aria-label={isMenuOpen ? strings.closeMenu : strings.openMenu}
-        className={`fixed right-4 bottom-4 z-[110] flex h-14 w-14 items-center justify-center rounded-full text-white shadow-xl shadow-green-950/40 transition-all duration-300 hover:scale-105 active:scale-95 focus-visible:ring-2 focus-visible:ring-green-300 focus-visible:ring-offset-2 focus-visible:outline-none md:hidden ${
+        className={`fixed right-4 bottom-4 z-[110] flex h-12 min-w-24 items-center justify-center rounded-full px-5 text-sm font-semibold text-white shadow-xl shadow-green-950/40 transition-all duration-300 hover:scale-105 active:scale-95 focus-visible:ring-2 focus-visible:ring-green-300 focus-visible:ring-offset-2 focus-visible:outline-none motion-reduce:transition-none motion-reduce:hover:scale-100 motion-reduce:active:scale-100 md:hidden ${
           isMenuOpen
             ? "bg-green-950 hover:bg-green-900"
             : "bg-green-700 hover:bg-green-800"
         }`}
       >
-        <span aria-hidden="true" className="relative block h-5 w-6">
-          <span
-            className={`absolute left-0 h-0.5 w-6 rounded-full bg-white transition-all duration-300 ${
-              isMenuOpen ? "top-1/2 -translate-y-1/2 rotate-45" : "top-0"
-            }`}
-          />
-          <span
-            className={`absolute top-1/2 left-0 h-0.5 w-6 -translate-y-1/2 rounded-full bg-white transition-all duration-300 ${
-              isMenuOpen ? "scale-x-0 opacity-0" : "scale-x-100 opacity-100"
-            }`}
-          />
-          <span
-            className={`absolute left-0 h-0.5 w-6 rounded-full bg-white transition-all duration-300 ${
-              isMenuOpen ? "top-1/2 -translate-y-1/2 -rotate-45" : "bottom-0"
-            }`}
-          />
-        </span>
+        {isMenuOpen ? strings.menuCloseText : strings.menuOpenText}
       </button>
     </>
   );

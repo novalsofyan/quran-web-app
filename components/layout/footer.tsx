@@ -1,3 +1,4 @@
+import Link from "next/link";
 import FooterYear from "./footer-year";
 import { dictionaries } from "@/lib/i18n/dictionaries";
 import { getLocale } from "@/lib/i18n/server";
@@ -7,12 +8,31 @@ export default async function Footer() {
 
   return (
     <footer className="bg-green-950 text-green-100">
-      <div className="mx-auto w-full max-w-6xl px-4 py-8 text-center sm:px-6 md:text-left">
-        <p className="text-sm font-bold text-white">Qur&apos;an Web</p>
-        <p className="mt-1 text-xs text-green-300">{strings.footerTagline}</p>
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-8 text-center sm:px-6 md:flex-row md:items-center md:justify-between md:text-left">
+        <div>
+          <p className="text-sm font-bold text-white">Qur&apos;an Web</p>
+          <p className="mt-1 text-xs text-green-300">{strings.footerTagline}</p>
+        </div>
+        <nav
+          aria-label="Legal"
+          className="flex items-center justify-center gap-4 text-xs font-medium text-green-200 md:justify-end"
+        >
+          <Link
+            href="/privacy"
+            className="transition-colors duration-300 hover:text-white focus-visible:ring-2 focus-visible:ring-green-300 focus-visible:outline-none"
+          >
+            {strings.footerPrivacy}
+          </Link>
+          <Link
+            href="/terms"
+            className="transition-colors duration-300 hover:text-white focus-visible:ring-2 focus-visible:ring-green-300 focus-visible:outline-none"
+          >
+            {strings.footerTerms}
+          </Link>
+        </nav>
       </div>
       <div className="border-t border-white/10">
-        {/* pb-24 di mobile memberi ruang untuk tombol hamburger melayang
+        {/* pb-24 di mobile memberi ruang untuk tombol Menu/Tutup melayang
             (kanan bawah) agar tidak menutupi teks footer. */}
         <p className="mx-auto w-full max-w-6xl px-4 pt-4 pb-24 text-center text-xs text-green-300 sm:px-6 md:pb-4 md:text-left">
           &copy; <FooterYear /> Lucid Dreamworks Dev ☕.

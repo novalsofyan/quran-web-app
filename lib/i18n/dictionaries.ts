@@ -24,9 +24,66 @@ export interface UIStrings {
   navSettings: string;
   navBookmarks: string;
   navChangelog: string;
+  navShalat: string;
+  navMore: string;
   menuTitle: string;
   openMenu: string;
   closeMenu: string;
+  menuOpenText: string;
+  menuCloseText: string;
+  footerPrivacy: string;
+  footerTerms: string;
+
+  shalatEyebrow: string;
+  shalatPageTitle: string;
+  shalatPageSubtitle: string;
+  shalatLocationFor: (place: string) => string;
+  shalatSourcePrefix: string;
+  shalatSourceManual: string;
+  shalatSourceGps: string;
+  shalatSourceIp: string;
+  shalatSourceDefault: string;
+  shalatUseGps: string;
+  shalatGpsLoading: string;
+  shalatGpsDenied: string;
+  shalatGpsTimeout: string;
+  shalatGpsError: string;
+  shalatChangeLocation: string;
+  shalatPrivacyLink: string;
+  shalatGpsNotSavedNote: string;
+  shalatToday: string;
+  shalatMethodLabel: string;
+  shalatMethods: Record<string, string>;
+  shalatFajr: string;
+  shalatSunrise: string;
+  shalatDhuhr: string;
+  shalatAsr: string;
+  shalatMaghrib: string;
+  shalatIsha: string;
+  shalatNextPrayer: string;
+  shalatCountdown: string;
+  shalatQiblaTitle: string;
+  shalatQiblaDesc: string;
+  shalatQiblaFromNorth: (deg: string) => string;
+  shalatMagneticNote: string;
+  shalatCompassEnable: string;
+  shalatCompassEnabled: string;
+  shalatCompassDenied: string;
+  shalatCompassUnsupported: string;
+  shalatCompassCalibrate: string;
+  shalatCompassFallback: string;
+  shalatCompassActive: string;
+  shalatLocationDialogTitle: string;
+  shalatClose: string;
+  shalatMapPinHint: string;
+  shalatMapLoadError: string;
+  shalatMapSearchLabel: string;
+  shalatMapSearchPlaceholder: string;
+  shalatMapAttribution: string;
+  shalatMapSearching: string;
+  shalatMapSelected: string;
+  shalatClearManual: string;
+  shalatMapSave: string;
 
   changelogEyebrow: string;
   changelogTitle: string;
@@ -115,6 +172,8 @@ export interface UIStrings {
   shareVerse: string;
   bookmarkVerse: string;
   unbookmarkVerse: string;
+  saveLastRead: string;
+  savedLastRead: string;
   bookmarksTitle: string;
   bookmarksSubtitle: string;
   bookmarksEmptyTitle: string;
@@ -184,9 +243,87 @@ const en: UIStrings = {
   navSettings: "Settings",
   navBookmarks: "Bookmarks",
   navChangelog: "Updates",
+  navShalat: "Prayer",
+  navMore: "More",
   menuTitle: "Menu",
   openMenu: "Open menu",
   closeMenu: "Close menu",
+  menuOpenText: "Menu",
+  menuCloseText: "Close",
+  footerPrivacy: "Privacy",
+  footerTerms: "Terms",
+
+  shalatEyebrow: "Prayer Times & Qibla",
+  shalatPageTitle: "Prayer Times & Qibla",
+  shalatPageSubtitle:
+    "Prayer times and the qibla direction are calculated on your device from your chosen location.",
+  shalatLocationFor: (place) => `Prayer times for ${place}`,
+  shalatSourcePrefix: "Source",
+  shalatSourceManual: "Chosen manually",
+  shalatSourceGps: "GPS",
+  shalatSourceIp: "Estimated from IP",
+  shalatSourceDefault: "Default",
+  shalatUseGps: "Use GPS",
+  shalatGpsLoading: "Finding your location…",
+  shalatGpsDenied: "Location permission was denied. Using the previous source instead.",
+  shalatGpsTimeout: "GPS timed out after 10 seconds. Using the previous source instead.",
+  shalatGpsError: "GPS failed. Using the previous source instead.",
+  shalatChangeLocation: "Change location",
+  shalatPrivacyLink: "Privacy",
+  shalatGpsNotSavedNote:
+    "GPS and IP locations are only used on this page and are not saved. Only a manually chosen location is saved on your device.",
+  shalatToday: "Today's Prayer Times",
+  shalatMethodLabel: "Method",
+  shalatMethods: {
+    Singapore: "Singapore (default)",
+    MuslimWorldLeague: "Muslim World League",
+    Egyptian: "Egyptian",
+    Karachi: "Karachi",
+    UmmAlQura: "Umm al-Qura",
+    Dubai: "Dubai",
+    MoonsightingCommittee: "Moonsighting Committee",
+    NorthAmerica: "North America (ISNA)",
+    Kuwait: "Kuwait",
+    Qatar: "Qatar",
+    Tehran: "Tehran",
+    Turkey: "Turkey",
+  },
+  shalatFajr: "Fajr",
+  shalatSunrise: "Sunrise",
+  shalatDhuhr: "Dhuhr",
+  shalatAsr: "Asr",
+  shalatMaghrib: "Maghrib",
+  shalatIsha: "Isha",
+  shalatNextPrayer: "Next prayer",
+  shalatCountdown: "Countdown",
+  shalatQiblaTitle: "Qibla Direction",
+  shalatQiblaDesc:
+    "The qibla bearing is calculated from the Kaaba in Makkah using your current location.",
+  shalatQiblaFromNorth: (deg) => `${deg}° from true north`,
+  shalatMagneticNote:
+    "The device compass uses magnetic north, while the qibla bearing is calculated from true north. The difference (magnetic declination) varies by region, so calibrate your compass and follow the degree value.",
+  shalatCompassEnable: "Enable compass",
+  shalatCompassEnabled: "Compass active",
+  shalatCompassDenied: "Compass permission was denied. Use the degree value above.",
+  shalatCompassUnsupported: "This device does not support a compass sensor. Use the degree value above.",
+  shalatCompassCalibrate:
+    "Move the device in a figure-eight pattern to calibrate the compass.",
+  shalatCompassFallback:
+    "Compass sensor is off. Enable it, or use the degree value above as a fallback.",
+  shalatCompassActive: "Compass active — follow the pointer.",
+  shalatLocationDialogTitle: "Change location",
+  shalatClose: "Close",
+  shalatMapPinHint:
+    "Search for a city with Google Places, then drag the pin or click the map to set the exact location.",
+  shalatMapLoadError:
+    "The map cannot be loaded right now (Google Maps key missing or network issue). You can still use GPS or refresh later.",
+  shalatMapSearchLabel: "Search location",
+  shalatMapSearchPlaceholder: "Type a city or place…",
+  shalatMapAttribution: "Map and location search by Google.",
+  shalatMapSearching: "Looking up place name…",
+  shalatMapSelected: "Selected",
+  shalatClearManual: "Remove manual choice",
+  shalatMapSave: "Save this location",
 
   changelogEyebrow: "Changelog",
   changelogTitle: "Update Log",
@@ -300,6 +437,8 @@ const en: UIStrings = {
   shareVerse: "Share verse",
   bookmarkVerse: "Bookmark verse",
   unbookmarkVerse: "Remove bookmark",
+  saveLastRead: "Save last read",
+  savedLastRead: "Saved as last read",
   bookmarksTitle: "Bookmarked Verses",
   bookmarksSubtitle: "Saved verses on this device.",
   bookmarksEmptyTitle: "No bookmarked verses yet",
@@ -348,7 +487,7 @@ const en: UIStrings = {
 
   notFoundTitle: "Page Not Found",
   notFoundDesc: "The page or surah you are looking for is not available.",
-  notFoundCta: "Back to Surah List",
+  notFoundCta: "Back to Home",
   offlineTitle: "You Are Offline",
   offlineDesc:
     "This page has not been saved to your device yet. Reconnect to the internet, or open a surah you have visited before — visited pages remain readable offline.",
@@ -377,9 +516,87 @@ const id: UIStrings = {
   navSettings: "Pengaturan",
   navBookmarks: "Bookmark",
   navChangelog: "Pembaruan",
+  navShalat: "Shalat",
+  navMore: "Lainnya",
   menuTitle: "Menu",
   openMenu: "Buka menu",
   closeMenu: "Tutup menu",
+  menuOpenText: "Menu",
+  menuCloseText: "Tutup",
+  footerPrivacy: "Privasi",
+  footerTerms: "Ketentuan",
+
+  shalatEyebrow: "Jadwal Shalat & Kiblat",
+  shalatPageTitle: "Jadwal Shalat & Kiblat",
+  shalatPageSubtitle:
+    "Jadwal shalat dan arah kiblat dihitung di perangkatmu berdasarkan lokasi yang dipilih.",
+  shalatLocationFor: (place) => `Jadwal shalat untuk ${place}`,
+  shalatSourcePrefix: "Sumber",
+  shalatSourceManual: "Dipilih manual",
+  shalatSourceGps: "GPS",
+  shalatSourceIp: "Perkiraan dari IP",
+  shalatSourceDefault: "Default",
+  shalatUseGps: "Pakai GPS",
+  shalatGpsLoading: "Mencari lokasimu…",
+  shalatGpsDenied: "Izin lokasi ditolak. Memakai sumber lokasi sebelumnya.",
+  shalatGpsTimeout: "GPS melebihi 10 detik. Memakai sumber lokasi sebelumnya.",
+  shalatGpsError: "GPS gagal. Memakai sumber lokasi sebelumnya.",
+  shalatChangeLocation: "Ganti lokasi",
+  shalatPrivacyLink: "Privasi",
+  shalatGpsNotSavedNote:
+    "Lokasi GPS dan IP hanya dipakai di halaman ini dan tidak disimpan. Hanya lokasi pilihan manual yang disimpan di perangkatmu.",
+  shalatToday: "Jadwal Shalat Hari Ini",
+  shalatMethodLabel: "Metode",
+  shalatMethods: {
+    Singapore: "Singapura (default)",
+    MuslimWorldLeague: "Liga Muslim Sedunia",
+    Egyptian: "Mesir",
+    Karachi: "Karachi",
+    UmmAlQura: "Ummul Qura",
+    Dubai: "Dubai",
+    MoonsightingCommittee: "Komite Moonsighting",
+    NorthAmerica: "Amerika Utara (ISNA)",
+    Kuwait: "Kuwait",
+    Qatar: "Qatar",
+    Tehran: "Teheran",
+    Turkey: "Turki",
+  },
+  shalatFajr: "Subuh",
+  shalatSunrise: "Terbit",
+  shalatDhuhr: "Dzuhur",
+  shalatAsr: "Ashar",
+  shalatMaghrib: "Maghrib",
+  shalatIsha: "Isya",
+  shalatNextPrayer: "Waktu shalat berikutnya",
+  shalatCountdown: "Hitung mundur",
+  shalatQiblaTitle: "Arah Kiblat",
+  shalatQiblaDesc:
+    "Arah kiblat dihitung dari Ka'bah di Makkah berdasarkan lokasi saat ini.",
+  shalatQiblaFromNorth: (deg) => `${deg}° dari utara sejati`,
+  shalatMagneticNote:
+    "Kompas perangkat memakai utara magnetik, sedangkan arah kiblat dihitung dari utara sejati. Selisihnya (deklinasi magnetik) berbeda per daerah, jadi kalibrasi kompas dan ikuti angka derajatnya.",
+  shalatCompassEnable: "Aktifkan kompas",
+  shalatCompassEnabled: "Kompas aktif",
+  shalatCompassDenied: "Izin kompas ditolak. Gunakan angka derajat di atas.",
+  shalatCompassUnsupported: "Perangkat ini tidak mendukung sensor kompas. Gunakan angka derajat di atas.",
+  shalatCompassCalibrate:
+    "Gerakkan perangkat membentuk pola angka 8 untuk mengalibrasi kompas.",
+  shalatCompassFallback:
+    "Sensor kompas belum aktif. Aktifkan, atau gunakan angka derajat di atas.",
+  shalatCompassActive: "Kompas aktif — ikuti penunjuk arah.",
+  shalatLocationDialogTitle: "Ganti lokasi",
+  shalatClose: "Tutup",
+  shalatMapPinHint:
+    "Cari kota dengan Google Places, lalu seret pin atau klik peta untuk menentukan lokasi tepatnya.",
+  shalatMapLoadError:
+    "Peta belum bisa dimuat (API key Google Maps belum diatur atau gangguan jaringan). Kamu tetap bisa memakai GPS atau coba lagi nanti.",
+  shalatMapSearchLabel: "Cari lokasi",
+  shalatMapSearchPlaceholder: "Ketik nama kota atau tempat…",
+  shalatMapAttribution: "Peta dan pencarian lokasi oleh Google.",
+  shalatMapSearching: "Mencari nama tempat…",
+  shalatMapSelected: "Terpilih",
+  shalatClearManual: "Hapus pilihan manual",
+  shalatMapSave: "Simpan lokasi ini",
 
   changelogEyebrow: "Riwayat Versi",
   changelogTitle: "Log Pembaruan",
@@ -493,6 +710,8 @@ const id: UIStrings = {
   shareVerse: "Bagikan ayat",
   bookmarkVerse: "Bookmark ayat",
   unbookmarkVerse: "Hapus bookmark",
+  saveLastRead: "Simpan terakhir baca",
+  savedLastRead: "Tersimpan sebagai terakhir baca",
   bookmarksTitle: "Ayat yang Di-bookmark",
   bookmarksSubtitle: "Ayat tersimpan di perangkat ini.",
   bookmarksEmptyTitle: "Belum ada ayat yang di-bookmark",
@@ -541,7 +760,7 @@ const id: UIStrings = {
 
   notFoundTitle: "Halaman Tidak Ditemukan",
   notFoundDesc: "Halaman atau surat yang kamu cari tidak tersedia.",
-  notFoundCta: "Kembali ke Daftar Surat",
+  notFoundCta: "Kembali ke Beranda",
   offlineTitle: "Kamu Sedang Offline",
   offlineDesc:
     "Halaman ini belum tersimpan di perangkat. Sambungkan internet, atau buka surat yang pernah kamu kunjungi — halaman yang sudah pernah dibuka tetap bisa dibaca offline.",
@@ -570,9 +789,87 @@ const ja: UIStrings = {
   navSettings: "設定",
   navBookmarks: "ブックマーク",
   navChangelog: "更新履歴",
+  navShalat: "礼拝",
+  navMore: "その他",
   menuTitle: "メニュー",
   openMenu: "メニューを開く",
   closeMenu: "メニューを閉じる",
+  menuOpenText: "メニュー",
+  menuCloseText: "閉じる",
+  footerPrivacy: "プライバシー",
+  footerTerms: "利用規約",
+
+  shalatEyebrow: "礼拝時刻とキブラ",
+  shalatPageTitle: "礼拝時刻とキブラ",
+  shalatPageSubtitle:
+    "礼拝時刻とキブラの方向は、選んだ場所をもとに端末上で計算されます。",
+  shalatLocationFor: (place) => `${place}の礼拝時刻`,
+  shalatSourcePrefix: "取得元",
+  shalatSourceManual: "手動選択",
+  shalatSourceGps: "GPS",
+  shalatSourceIp: "IP からの推定",
+  shalatSourceDefault: "デフォルト",
+  shalatUseGps: "GPS を使う",
+  shalatGpsLoading: "現在地を取得中…",
+  shalatGpsDenied: "位置情報の許可が拒否されました。前の取得元を使います。",
+  shalatGpsTimeout: "GPS が10秒でタイムアウトしました。前の取得元を使います。",
+  shalatGpsError: "GPS に失敗しました。前の取得元を使います。",
+  shalatChangeLocation: "場所を変更",
+  shalatPrivacyLink: "プライバシー",
+  shalatGpsNotSavedNote:
+    "GPS と IP の位置はこのページでのみ使われ、保存されません。端末に保存されるのは手動で選んだ場所だけです。",
+  shalatToday: "今日の礼拝時刻",
+  shalatMethodLabel: "計算方法",
+  shalatMethods: {
+    Singapore: "シンガポール（既定）",
+    MuslimWorldLeague: "世界ムスリム連盟",
+    Egyptian: "エジプト",
+    Karachi: "カラチ",
+    UmmAlQura: "ウンム・アル＝クラー",
+    Dubai: "ドバイ",
+    MoonsightingCommittee: "ムーンサイティング委員会",
+    NorthAmerica: "北米（ISNA）",
+    Kuwait: "クウェート",
+    Qatar: "カタール",
+    Tehran: "テヘラン",
+    Turkey: "トルコ",
+  },
+  shalatFajr: "ファジュル",
+  shalatSunrise: "日の出",
+  shalatDhuhr: "ズフル",
+  shalatAsr: "アスル",
+  shalatMaghrib: "マグリブ",
+  shalatIsha: "イシャー",
+  shalatNextPrayer: "次の礼拝",
+  shalatCountdown: "カウントダウン",
+  shalatQiblaTitle: "キブラの方向",
+  shalatQiblaDesc:
+    "キブラの方位は、現在地からメッカのカアバ神殿をもとに計算されます。",
+  shalatQiblaFromNorth: (deg) => `真北から ${deg}°`,
+  shalatMagneticNote:
+    "端末のコンパスは磁北を使い、キブラの方位は真北から計算されます。両者の差（磁気偏角）は地域ごとに異なるため、コンパスを調整し、角度の数値を目安にしてください。",
+  shalatCompassEnable: "コンパスを有効にする",
+  shalatCompassEnabled: "コンパス有効",
+  shalatCompassDenied: "コンパスの許可が拒否されました。上の角度の数値を使ってください。",
+  shalatCompassUnsupported: "この端末はコンパスセンサーに対応していません。上の角度の数値を使ってください。",
+  shalatCompassCalibrate:
+    "端末を8の字に動かしてコンパスを調整してください。",
+  shalatCompassFallback:
+    "コンパスセンサーは未使用です。有効にするか、上の角度の数値を使ってください。",
+  shalatCompassActive: "コンパス有効 — 矢印に従ってください。",
+  shalatLocationDialogTitle: "場所を変更",
+  shalatClose: "閉じる",
+  shalatMapPinHint:
+    "Google Places で都市を検索し、ピンをドラッグするか地図をクリックして正確な場所を指定します。",
+  shalatMapLoadError:
+    "地図を読み込めません（Google Maps のキー未設定かネットワークの問題）。GPS を使うか、後で再試行してください。",
+  shalatMapSearchLabel: "場所を検索",
+  shalatMapSearchPlaceholder: "都市名や地名を入力…",
+  shalatMapAttribution: "地図と場所検索は Google が提供します。",
+  shalatMapSearching: "地名を検索中…",
+  shalatMapSelected: "選択中",
+  shalatClearManual: "手動選択を削除",
+  shalatMapSave: "この場所を保存",
 
   changelogEyebrow: "更新履歴",
   changelogTitle: "アップデートログ",
@@ -685,6 +982,8 @@ const ja: UIStrings = {
   shareVerse: "節を共有",
   bookmarkVerse: "節をブックマーク",
   unbookmarkVerse: "ブックマークを削除",
+  saveLastRead: "最後に読んだ箇所に保存",
+  savedLastRead: "最後に読んだ箇所として保存しました",
   bookmarksTitle: "ブックマークした節",
   bookmarksSubtitle: "この端末に保存された節です。",
   bookmarksEmptyTitle: "ブックマークした節はまだありません",
@@ -733,7 +1032,7 @@ const ja: UIStrings = {
 
   notFoundTitle: "ページが見つかりません",
   notFoundDesc: "お探しのページやスーラは利用できません。",
-  notFoundCta: "スーラ一覧に戻る",
+  notFoundCta: "ホームに戻る",
   offlineTitle: "オフラインです",
   offlineDesc:
     "このページはまだ端末に保存されていません。インターネットに接続するか、以前に開いたスーラを開いてください。開いたことのあるページはオフラインでも読めます。",

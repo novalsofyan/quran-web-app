@@ -18,7 +18,7 @@ async function NotFoundContent() {
         {strings.notFoundDesc}
       </p>
       <div className="mt-8">
-        <ButtonLink href="/quran-apps?page=1">{strings.notFoundCta}</ButtonLink>
+        <ButtonLink href="/">{strings.notFoundCta}</ButtonLink>
       </div>
     </main>
   );

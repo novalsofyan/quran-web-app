@@ -7,6 +7,7 @@ import {
   toggleBookmark,
 } from "@/lib/quran/bookmarks";
 import { submitAyaNote, type NoteActionState } from "@/lib/quran/note-action";
+import { saveLastRead } from "@/lib/quran/last-read";
 import { dictionaries } from "@/lib/i18n/dictionaries";
 import { useLocale } from "@/lib/i18n/client";
 
@@ -44,6 +45,7 @@ export default function AyatActions({
   const strings = dictionaries[locale];
   const [bookmarked, setBookmarked] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [markedLastRead, setMarkedLastRead] = useState(false);
   const [showCorrection, setShowCorrection] = useState(false);
   const [noteState, noteAction, notePending] = useActionState<
     NoteActionState,
@@ -66,6 +68,12 @@ export default function AyatActions({
     const timer = setTimeout(() => setCopied(false), 2000);
     return () => clearTimeout(timer);
   }, [copied]);
+
+  useEffect(() => {
+    if (!markedLastRead) return;
+    const timer = setTimeout(() => setMarkedLastRead(false), 2000);
+    return () => clearTimeout(timer);
+  }, [markedLastRead]);
 
   const ayatUrl = () =>
     `${window.location.origin}/quran-apps/${nomorSurat}#ayat-${nomorAyat}`;
@@ -103,6 +111,11 @@ export default function AyatActions({
     }
   };
 
+  const handleSaveLastRead = () => {
+    saveLastRead({ nomorSurat, namaLatin, nomorAyat });
+    setMarkedLastRead(true);
+  };
+
   const handleBookmark = () => {
     setBookmarked(
       toggleBookmark({
@@ -117,6 +130,17 @@ export default function AyatActions({
   return (
     <div className="mt-4">
       <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={handleSaveLastRead}
+          className={
+            markedLastRead
+              ? "inline-flex items-center gap-1.5 rounded-full bg-green-700 px-3 py-1.5 text-xs font-medium text-white transition-all duration-300 hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:outline-none"
+              : buttonClassName
+          }
+        >
+          {markedLastRead ? strings.savedLastRead : strings.saveLastRead}
+        </button>
         <button type="button" onClick={handleCopy} className={buttonClassName}>
           {copied ? strings.copiedVerse : strings.copyVerse}
         </button>

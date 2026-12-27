@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect } from "react";
-import { saveLastRead } from "@/lib/quran/last-read";
 
 interface LastReadTrackerProps {
   nomorSurat: number;
@@ -9,13 +8,14 @@ interface LastReadTrackerProps {
 }
 
 /**
- * Client-only tracker di halaman detail surat:
+ * Client-only scroll helper di halaman detail surat:
  * 1. Scroll ke paling atas setiap surat baru dibuka. Bila datang dari link
  *    resume (`#ayat-N`), scroll eksplisit ke ayat tersebut — anchor bawaan
  *    browser/Next tidak diandalkan karena kalah dari scroll restoration.
  *    Posisi diterapkan ulang beberapa kali (rAF, timer pendek, fonts ready)
  *    untuk mengalahkan efek streaming/layout-shift setelah navigasi.
- * 2. Menyimpan ayat yang sedang terlihat ke localStorage sebagai last read.
+ * 2. TIDAK menyimpan last read otomatis. Last read hanya disimpan saat
+ *    pengguna menekan tombol "Simpan terakhir baca" di bawah ayat.
  */
 export default function LastReadTracker({
   nomorSurat,
@@ -23,7 +23,6 @@ export default function LastReadTracker({
 }: LastReadTrackerProps) {
   useEffect(() => {
     let cancelled = false;
-    let observer: IntersectionObserver | null = null;
 
     if ("scrollRestoration" in history) {
       history.scrollRestoration = "manual";
@@ -33,12 +32,6 @@ export default function LastReadTracker({
       const match = window.location.hash.match(/^#ayat-(\d+)$/);
       return match ? Number.parseInt(match[1], 10) : null;
     };
-
-    saveLastRead({
-      nomorSurat,
-      namaLatin,
-      nomorAyat: ayatDariHash() ?? 1,
-    });
 
     const scrollKePosisi = () => {
       const nomorAyat = ayatDariHash();
@@ -51,35 +44,9 @@ export default function LastReadTracker({
       }
     };
 
-    const amatiAyat = () => {
-      if (observer) return;
-      const ayatElements =
-        document.querySelectorAll<HTMLElement>("[data-ayat]");
-      if (ayatElements.length === 0) return;
-
-      // Ayat yang melewati pita tengah viewport dianggap sedang dibaca.
-      observer = new IntersectionObserver(
-        (entries) => {
-          for (const entry of entries) {
-            if (!entry.isIntersecting) continue;
-            const nomorAyat = Number.parseInt(
-              (entry.target as HTMLElement).dataset.ayat ?? "",
-              10,
-            );
-            if (!Number.isNaN(nomorAyat)) {
-              saveLastRead({ nomorSurat, namaLatin, nomorAyat });
-            }
-          }
-        },
-        { rootMargin: "-40% 0px -55% 0px", threshold: 0 },
-      );
-      ayatElements.forEach((el) => observer?.observe(el));
-    };
-
     const apply = () => {
       if (cancelled) return;
       scrollKePosisi();
-      amatiAyat();
     };
 
     apply();
@@ -92,10 +59,6 @@ export default function LastReadTracker({
       .catch(() => undefined);
 
     const handleHashChange = () => {
-      const nomorAyat = ayatDariHash();
-      if (nomorAyat !== null) {
-        saveLastRead({ nomorSurat, namaLatin, nomorAyat });
-      }
       apply();
     };
     window.addEventListener("hashchange", handleHashChange);
@@ -105,7 +68,6 @@ export default function LastReadTracker({
       window.cancelAnimationFrame(raf);
       timers.forEach((timer) => window.clearTimeout(timer));
       window.removeEventListener("hashchange", handleHashChange);
-      observer?.disconnect();
     };
   }, [nomorSurat, namaLatin]);
 
