@@ -1,9 +1,9 @@
 "use client";
 
 import {
-  useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
   useSyncExternalStore,
 } from "react";
@@ -18,12 +18,14 @@ import {
 } from "@/lib/shalat/types";
 import {
   DEFAULT_METHOD,
+  INDONESIA_DEFAULT_METHOD,
   PRAYER_METHODS,
   computeNextDayFajr,
   computePrayerTimes,
   formatCountdown,
   formatLongDate,
   formatTime,
+  isIndonesiaLocation,
   lookupTimeZone,
   type PrayerMethod,
 } from "@/lib/shalat/time";
@@ -31,9 +33,10 @@ import {
   clearSavedLocation,
   readSavedLocation,
   writeSavedLocation,
-  type SavedManualLocation,
+  type SavedLocation,
 } from "@/lib/shalat/location-storage";
 import { formatPlace } from "@/lib/shalat/display";
+import { reverseGeocodeGps } from "@/lib/shalat/reverse-geocode";
 import QiblaCompass from "./qibla-compass";
 import LocationPicker from "./location-picker";
 
@@ -126,32 +129,33 @@ export default function ShalatClient({
     getMountedServer,
   );
 
-  const [method, setMethod] = useState<PrayerMethod>(DEFAULT_METHOD);
+  // null = ikuti default lokasi (Kemenag RI untuk Indonesia, Singapore
+  // untuk luar Indonesia). Pilihan manual user diutamakan.
+  const [methodChoice, setMethodChoice] = useState<PrayerMethod | null>(null);
   // Waktu dibaca setelah mount (bukan saat prerender) agar halaman tetap
   // bisa di-prerender dengan aman.
   const [now, setNow] = useState<Date | null>(null);
   const [gpsStatus, setGpsStatus] = useState<GpsStatus>("idle");
   const [pickerOpen, setPickerOpen] = useState(false);
 
-  // override: lokasi GPS sesi ini. undefined = tidak ada override.
-  const [gpsOverride, setGpsOverride] = useState<ShalatLocation | null>(null);
-  // manualOverride: undefined = belum diubah, null = dihapus, objek = disimpan.
-  const [manualOverride, setManualOverride] = useState<
-    SavedManualLocation | null | undefined
+  // undefined = belum diubah, null = dihapus, objek = kota/GPS tersimpan.
+  const [storedOverride, setStoredOverride] = useState<
+    SavedLocation | null | undefined
   >(undefined);
+  // Batalkan hasil reverse geocode GPS lama bila user memilih lokasi lain.
+  const gpsRequestRef = useRef(0);
 
-  const initialManual = useMemo(
+  const initialStored = useMemo(
     () => (mounted ? readSavedLocation() : null),
     [mounted],
   );
-  const savedManual =
-    manualOverride !== undefined ? manualOverride : initialManual;
+  const storedLocation =
+    storedOverride !== undefined ? storedOverride : initialStored;
 
-  // Prioritas: manual tersimpan > GPS (setelah klik) > IP > Jakarta default.
-  const location: ShalatLocation =
-    savedManual
-      ? { ...savedManual, source: "manual" }
-      : gpsOverride ?? ipLocation ?? DEFAULT_LOCATION;
+  // Prioritas: lokasi tersimpan (kota pilihan / GPS) > IP > Jakarta default.
+  const location: ShalatLocation = storedLocation
+    ? { ...storedLocation, source: storedLocation.source }
+    : ipLocation ?? DEFAULT_LOCATION;
 
   useEffect(() => {
     if (!mounted) return;
@@ -165,6 +169,10 @@ export default function ShalatClient({
   }, [mounted]);
 
   const timeZone = lookupTimeZone(location.lat, location.lng);
+  const defaultMethod = isIndonesiaLocation(location)
+    ? INDONESIA_DEFAULT_METHOD
+    : DEFAULT_METHOD;
+  const method = methodChoice ?? defaultMethod;
   const ready = mounted && now !== null;
   const schedule = now ? computePrayerTimes(location, method, now) : null;
 
@@ -174,33 +182,56 @@ export default function ShalatClient({
   const countdownMs =
     nextPrayer && now ? nextPrayer.time.getTime() - now.getTime() : 0;
 
-  const applyGpsFallback = useCallback(() => {
-    setGpsOverride(null);
-  }, []);
+  const saveStored = (next: SavedLocation | null) => {
+    if (next) {
+      writeSavedLocation(next);
+    } else {
+      clearSavedLocation();
+    }
+    setStoredOverride(next);
+  };
 
   const handleGps = () => {
     setGpsStatus("loading");
     if (typeof navigator === "undefined" || !("geolocation" in navigator)) {
       setGpsStatus("error");
-      applyGpsFallback();
       return;
     }
     navigator.geolocation.getCurrentPosition(
       (position) => {
         const lat = position.coords.latitude;
         const lng = position.coords.longitude;
-        // Lokasi GPS tidak disimpan sebagai pilihan user; pilihan kota
-        // yang lama dihapus karena user eksplisit meminta GPS.
-        clearSavedLocation();
-        setManualOverride(null);
-        setGpsOverride({
+        const requestId = ++gpsRequestRef.current;
+        // Jadwal & kiblat langsung memakai koordinat, tidak menunggu nama.
+        saveStored({
           lat,
           lng,
           city: "",
           country: "",
+          countryCode: "",
           source: "gps",
         });
         setGpsStatus("idle");
+
+        // Nama lokasi hanya untuk koordinat GPS yang baru didapat.
+        void reverseGeocodeGps(lat, lng, locale).then((place) => {
+          if (requestId !== gpsRequestRef.current || !place) return;
+          setStoredOverride((current) => {
+            if (!current || current.source !== "gps") return current;
+            const resolved: SavedLocation = {
+              lat,
+              lng,
+              locality: place.locality,
+              city: place.city,
+              subdivision: place.subdivision,
+              country: place.country,
+              countryCode: place.countryCode,
+              source: "gps",
+            };
+            writeSavedLocation(resolved);
+            return resolved;
+          });
+        });
       },
       (error) => {
         setGpsStatus(
@@ -210,7 +241,6 @@ export default function ShalatClient({
               ? "timeout"
               : "error",
         );
-        applyGpsFallback();
       },
       {
         enableHighAccuracy: true,
@@ -220,24 +250,19 @@ export default function ShalatClient({
     );
   };
 
-  const handleManualSelect = (saved: SavedManualLocation) => {
-    writeSavedLocation(saved);
-    setManualOverride(saved);
-    setGpsOverride(null);
+  const handleManualSelect = (saved: SavedLocation) => {
+    gpsRequestRef.current += 1;
+    saveStored(saved);
   };
 
   const handleClearManual = () => {
-    clearSavedLocation();
-    setManualOverride(null);
-    setGpsOverride(null);
+    gpsRequestRef.current += 1;
+    saveStored(null);
   };
 
-  // GPS tampil sebagai "Lokasiku" + koordinat; sumber lain memakai nama
-  // kota (atau koordinat bila nama gagal didapat).
-  const placeName =
-    location.source === "gps"
-      ? `${strings.shalatGpsPlace} (${location.lat.toFixed(5)}, ${location.lng.toFixed(5)})`
-      : formatPlace(location, locale);
+  // GPS tampil sebagai nama hasil BigDataCloud (bagian kosong/dobel
+  // dilewati), atau "Lokasiku" + koordinat bila gagal/timeout.
+  const placeName = formatPlace(location, locale, strings.shalatGpsPlace);
   const gpsMessage =
     gpsStatus === "loading"
       ? strings.shalatGpsLoading
@@ -339,7 +364,9 @@ export default function ShalatClient({
             <select
               id="shalat-method"
               value={method}
-              onChange={(event) => setMethod(event.target.value as PrayerMethod)}
+              onChange={(event) =>
+                setMethodChoice(event.target.value as PrayerMethod)
+              }
               className="rounded-xl border border-green-900/15 bg-white px-3 py-2 text-sm text-neutral-800 focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:outline-none dark:border-white/15 dark:bg-neutral-800 dark:text-neutral-100"
             >
               {PRAYER_METHODS.map((item) => (
@@ -415,7 +442,7 @@ export default function ShalatClient({
           onClose={() => setPickerOpen(false)}
           onSelect={handleManualSelect}
           onClearManual={handleClearManual}
-          canClear={Boolean(savedManual)}
+          canClear={Boolean(storedLocation)}
           locale={locale}
           strings={strings}
         />

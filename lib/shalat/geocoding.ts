@@ -6,6 +6,7 @@ export interface CitySearchResult {
   name: string;
   admin1: string;
   country: string;
+  countryCode: string;
   lat: number;
   lng: number;
 }
@@ -17,6 +18,7 @@ interface OpenMeteoResult {
   name?: string;
   admin1?: string;
   country?: string;
+  country_code?: string;
   latitude?: number;
   longitude?: number;
 }
@@ -61,6 +63,10 @@ export async function searchCities(
       name: item.name,
       admin1: typeof item.admin1 === "string" ? item.admin1 : "",
       country: typeof item.country === "string" ? item.country : "",
+      countryCode:
+        typeof item.country_code === "string"
+          ? item.country_code.toUpperCase()
+          : "",
       lat: item.latitude,
       lng: item.longitude,
     }));

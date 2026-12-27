@@ -273,10 +273,11 @@ const en: UIStrings = {
   shalatChangeLocation: "Change location",
   shalatPrivacyLink: "Privacy",
   shalatGpsNotSavedNote:
-    "GPS and IP locations are only used on this page and are not saved. Only a manually chosen location is saved on your device.",
+    "Only your chosen location (a city or a GPS result) is saved on your device. IP and default locations are not saved.",
   shalatToday: "Today's Prayer Times",
   shalatMethodLabel: "Method",
   shalatMethods: {
+    KemenagRI: "Kemenag RI (perkiraan)",
     Singapore: "Singapore (default)",
     MuslimWorldLeague: "Muslim World League",
     Egyptian: "Egyptian",
@@ -546,10 +547,11 @@ const id: UIStrings = {
   shalatChangeLocation: "Ganti lokasi",
   shalatPrivacyLink: "Privasi",
   shalatGpsNotSavedNote:
-    "Lokasi GPS dan IP hanya dipakai di halaman ini dan tidak disimpan. Hanya lokasi pilihan manual yang disimpan di perangkatmu.",
+    "Hanya lokasi pilihanmu (kota atau hasil GPS) yang disimpan di perangkatmu. Lokasi IP dan default tidak disimpan.",
   shalatToday: "Jadwal Shalat Hari Ini",
   shalatMethodLabel: "Metode",
   shalatMethods: {
+    KemenagRI: "Kemenag RI (perkiraan)",
     Singapore: "Singapura (default)",
     MuslimWorldLeague: "Liga Muslim Sedunia",
     Egyptian: "Mesir",
@@ -819,10 +821,11 @@ const ja: UIStrings = {
   shalatChangeLocation: "場所を変更",
   shalatPrivacyLink: "プライバシー",
   shalatGpsNotSavedNote:
-    "GPS と IP の位置はこのページでのみ使われ、保存されません。端末に保存されるのは手動で選んだ場所だけです。",
+    "端末に保存されるのは選んだ場所（都市または GPS の結果）だけです。IP とデフォルトの場所は保存されません。",
   shalatToday: "今日の礼拝時刻",
   shalatMethodLabel: "計算方法",
   shalatMethods: {
+    KemenagRI: "Kemenag RI (perkiraan)",
     Singapore: "シンガポール（既定）",
     MuslimWorldLeague: "世界ムスリム連盟",
     Egyptian: "エジプト",

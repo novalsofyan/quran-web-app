@@ -46,6 +46,9 @@ export async function getIpLocation(): Promise<ShalatLocation | null> {
   const country = decodeHeader(
     headerStore.get("x-vercel-ip-country") ?? headerStore.get("cf-ipcountry"),
   );
+  const countryCode = /^[A-Za-z]{2}$/.test(country)
+    ? country.toUpperCase()
+    : "";
 
-  return { lat, lng, city, country, source: "ip" };
+  return { lat, lng, city, country, countryCode, source: "ip" };
 }

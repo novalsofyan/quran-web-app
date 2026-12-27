@@ -5,13 +5,17 @@
 import {
   CalculationMethod,
   Coordinates,
+  Madhab,
   PrayerTimes,
   Qibla,
+  Rounding,
+  type CalculationParameters,
 } from "adhan";
 import tzlookup from "tz-lookup";
 import type { PrayerKey, ShalatLocation } from "./types";
 
 export const PRAYER_METHODS = [
+  "KemenagRI",
   "Singapore",
   "MuslimWorldLeague",
   "Egyptian",
@@ -29,6 +33,48 @@ export const PRAYER_METHODS = [
 export type PrayerMethod = (typeof PRAYER_METHODS)[number];
 
 export const DEFAULT_METHOD: PrayerMethod = "Singapore";
+export const INDONESIA_DEFAULT_METHOD: PrayerMethod = "KemenagRI";
+
+/** Parameter Kemenag RI (perkiraan): adhan tidak punya presetnya. */
+export function getCalculationParameters(
+  method: PrayerMethod,
+): CalculationParameters {
+  if (method === "KemenagRI") {
+    const params = CalculationMethod.Other();
+    params.fajrAngle = 20;
+    params.ishaAngle = 18;
+    params.madhab = Madhab.Shafi;
+    params.rounding = Rounding.Up;
+    params.methodAdjustments = {
+      fajr: 2,
+      sunrise: -2,
+      dhuhr: 2,
+      asr: 2,
+      maghrib: 2,
+      isha: 2,
+    };
+    return params;
+  }
+  return CalculationMethod[method]();
+}
+
+const INDONESIA_COUNTRIES = new Set(["id", "indonesia", "インドネシア"]);
+const INDONESIA_TIMEZONES = new Set([
+  "Asia/Jakarta",
+  "Asia/Pontianak",
+  "Asia/Makassar",
+  "Asia/Jayapura",
+]);
+
+/** Deteksi lokasi Indonesia dari negara atau zona waktu lokasi. */
+export function isIndonesiaLocation(location: ShalatLocation): boolean {
+  if (location.countryCode?.trim().toUpperCase() === "ID") return true;
+  const country = location.country.trim().toLowerCase();
+  if (INDONESIA_COUNTRIES.has(country)) return true;
+  return INDONESIA_TIMEZONES.has(
+    lookupTimeZone(location.lat, location.lng),
+  );
+}
 
 export interface DayPrayerTimes {
   fajr: Date;
@@ -107,7 +153,7 @@ function computeForDate(
   date: Date,
 ): PrayerTimesMap {
   const coordinates = new Coordinates(location.lat, location.lng);
-  const params = CalculationMethod[method]();
+  const params = getCalculationParameters(method);
   const times = new PrayerTimes(coordinates, date, params);
   return {
     fajr: times.fajr,
