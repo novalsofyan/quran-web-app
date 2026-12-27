@@ -1,7 +1,8 @@
 // Isi halaman /privacy dan /terms dalam tiga bahasa (id/en/ja).
 // Ditulis sesuai implementasi kode: cookie, localStorage, service worker,
-// backup .ldquran, form koreksi QuranEnc, GPS, header IP hosting, Open-Meteo
-// Geocoding, dan hosting Vercel + Cloudflare Workers.
+// backup .ldquran, form koreksi QuranEnc, GPS, sensor kompas, header IP
+// hosting, Open-Meteo Geocoding, BigDataCloud reverse geocode, cache KV
+// Cloudflare/OpenNext, dan hosting Vercel + Cloudflare Workers.
 
 import type { Locale } from "@/lib/i18n/dictionaries";
 
@@ -28,58 +29,66 @@ export const LEGAL: Record<Locale, { privacy: LegalDocument; terms: LegalDocumen
       title: "Privacy Policy",
       effectiveDate: "Effective date: 28 December 2026",
       intro: [
-        "This Privacy Policy explains what data the Qur'an Web app processes, why, where it is stored, how long it is kept, to whom it is sent, and how you can delete it. The app has no accounts, ads, or analytics. Some data is stored on your device, and some is sent to third parties only when you use features that need them. We do not claim that no data is processed at all.",
+        "This Privacy Policy explains what data the Qur'an Web app processes, why, where it is stored, how long it is kept, to whom it is sent, and how you can delete it. The app has no accounts, ads, analytics, or trackers. Some data stays in your browser on this device, and some is sent to other services only when you use a feature that needs it (for example searching for a city, using GPS, or sending a verse correction). We do not claim that no data is processed at all.",
       ],
       sections: [
         {
           heading: "1. Data stored on your device",
           paragraphs: [
-            "The following data stays in your browser on this device and is not sent to our servers:",
+            "Except for the two cookies below, the data in this list stays in your browser on this device and is not sent to our servers. You can delete it by clearing site data in your browser settings.",
           ],
           bullets: [
-            "localStorage key `quran-web:settings` — app language, theme (follow device, light, or dark), website and Qur'an font sizes, and translation choice. Kept until you change or clear it.",
-            "Cookies `quran-locale` and `quran-translation` — language and translation selected for server rendering. They expire after 1 year and can be deleted in your browser settings.",
-            "localStorage key `quran-web:bookmarks` — bookmarked verses, a short translation snippet, and the save time. Kept until you remove the bookmark or clear site data.",
-            "localStorage key `quran-web:last-read` — the surah and verse you save with the “Save last read” button, plus the time. Saved only when you press that button, never automatically. Kept until you clear it or clear site data.",
-            "localStorage key `quran-web:location` — the city you chose manually (coordinates, city, country, country code) or the GPS location you saved with “Use GPS” (coordinates and, when available, place name and country code). IP and default locations are never stored. Delete it with “Change location” → “Remove city choice” or by clearing site data.",
-            "Service worker cache (Cache Storage) — pages and assets you have visited, plus cached QuranEnc translation responses. Deleted when you clear site data or unregister the service worker.",
-            "Backup file `.ldquran` — created only when you export it. It contains settings, bookmarks, and last read (not location). It is saved wherever you download it; importing it replaces local data on this device.",
+            "App settings (`localStorage` key `quran-web:settings`) — app language, theme choice (follow device, light, or dark), website text size, Qur'an verse text size, and translation choice. Kept until you change it or clear site data.",
+            "Cookies `quran-locale` and `quran-translation` — your language and translation choice, used so pages rendered on the server appear in the correct language. These cookies are sent to our server with each page request (they only contain a language code and a translation key, for example `id` and `indonesian_affairs`). They expire after 1 year and can be deleted in your browser settings.",
+            "Verse bookmarks (`localStorage` key `quran-web:bookmarks`) — surah number, Latin surah name, verse number, a translation snippet of at most 180 characters, and the time the bookmark was created. Kept until you remove the bookmark or clear site data.",
+            "Last read (`localStorage` key `quran-web:last-read`) — surah number, Latin surah name, verse number, and the time it was saved. It is saved only when you press the “Save last read” button, never automatically. Kept until you clear it (the remove button on the Last Read card) or clear site data.",
+            "Saved location (`localStorage` key `quran-web:location`) — filled only when you choose a city manually or use GPS. For a manual city: coordinates (latitude/longitude), city name, country, country code, and source “manual”. For GPS: coordinates, place/city/region names, country, country code, and source “gps” when the names were obtained from BigDataCloud. The IP estimate and the default Jakarta location are never stored. Delete it with “Change location”, then “Remove city choice”, or by clearing site data.",
+            "Service worker cache (Cache Storage, current cache name `quran-app-v6`) — a copy of pages and app assets you have opened so the app can still open offline. QuranEnc data is fetched through the server, so this browser cache contains only pages and assets from this site. It is removed when you clear site data or unregister the service worker.",
+            "Backup file `.ldquran` — created only when you press the export button. It contains settings, bookmarks, and last read (not location). The file is downloaded to the place you choose on your device (for example `quran-web-backup-YYYY-MM-DD.ldquran`) and is not uploaded to our servers. When you import it, the app reads the file in your browser and replaces the settings, bookmarks, and last read on this device.",
           ],
         },
         {
-          heading: "2. Location, GPS, IP, city search, and BigDataCloud",
+          heading: "2. Location, GPS, IP, city search, BigDataCloud, and compass",
           paragraphs: [
-            "The /shalat page can use four location sources, in this order: your saved city choice, GPS, an estimate from IP, then Jakarta as default.",
-            "GPS: requested only after you press “Use GPS”. The browser asks for permission, with a 10-second timeout. Coordinates are processed in your browser and saved on your device as the GPS location; prayer times and the qibla direction use them immediately. To show a place name, the coordinates are sent directly from your browser to the BigDataCloud reverse geocode service (api.bigdatacloud.net); BigDataCloud also receives your IP address as part of the request. The resolved name and country code are then saved on your device. The name lookup runs only for newly obtained GPS coordinates, never on the server and never for saved coordinates. If the name lookup fails or times out, the page shows “My location” with coordinates and prayer times and qibla keep working. If permission is denied, it times out, or GPS fails, the page falls back to the previous source.",
-            "IP estimate: the hosting provider may add geolocation request headers (city, country, approximate coordinates). The app reads these headers on the server when /shalat is opened to estimate your location. The app does not store these headers or write coordinates or IP addresses to logs. No third-party IP lookup service is used. On localhost or when headers are missing, Jakarta default is used.",
-            "City choice: the “Change location” dialog searches city names with the Open-Meteo Geocoding API (open-meteo.com) only when you press Search or Enter. Your search text is sent to Open-Meteo. Clicking a result updates the schedule, qibla, and time zone and saves that city on your device. Open-Meteo processes requests under its own terms and privacy policy.",
-            "If GPS and IP are unavailable, prayer times for Jakarta are shown with the “Default” label.",
+            "The /shalat page uses location to calculate prayer times and the qibla direction. Sources are tried in this order: saved location (chosen city or GPS), GPS, an estimate from your IP address, then Jakarta as the default. Prayer time and qibla calculations run on your device and are not sent to the server.",
+            "GPS: the browser is asked for your location only after you press “Use GPS”, and then asks for permission. The request uses high accuracy, a 10-second timeout, and does not reuse an old cached browser position. Coordinates are saved on your device immediately and used to calculate prayer times and the qibla direction. To show a place name, the coordinates and a language code (matching the app language) are sent directly from your browser to the BigDataCloud reverse geocode service (`api.bigdatacloud.net/data/reverse-geocode-client`), with an 8-second timeout and without browser caching. Like any internet request, BigDataCloud also receives your IP address and standard request headers. The place, city, region, country, and country code returned are then saved on your device. This name lookup runs only for newly obtained GPS coordinates, never on the server, and never for saved coordinates. If the lookup fails or times out, the page shows “My location” with coordinates, and prayer times and qibla keep working. If permission is denied, the request times out, or GPS fails, the app falls back to the previous location source (saved city, IP estimate, or default).",
+            "IP estimate: when /shalat is opened, the server reads geolocation request headers that may be provided by the hosting provider: `x-vercel-ip-latitude`, `x-vercel-ip-longitude`, `x-vercel-ip-city`, `x-vercel-ip-country`, or their Cloudflare equivalents `cf-iplatitude`, `cf-iplongitude`, `cf-ipcity`, `cf-ipcountry`. These headers are used only to estimate the location for that request. The app does not save them to a database, localStorage, or app logs. No third-party IP lookup service is used. On localhost or when the headers are missing, the Jakarta default is used. Your IP address is still processed by the hosting provider as part of the service (see section 5).",
+            "City search: the “Change location” dialog sends your search text, the result limit (5), the language code, and the JSON format to the Open-Meteo Geocoding API (`geocoding-api.open-meteo.com/v1/search`) directly from your browser, only when you press Search or Enter. Open-Meteo also receives your IP address and standard request headers. Clicking a result updates the prayer times, qibla, and time zone, and saves that city on your device. Open-Meteo processes requests under its own terms and privacy policy.",
+            "If GPS and IP are unavailable, Jakarta prayer times are shown with the “Default” label.",
+            "Qibla compass: after you press the compass button (and grant permission if your browser asks), the app reads your device's direction sensor (device orientation) only on your device to rotate the compass display. The sensor data is never stored or sent anywhere.",
           ],
         },
         {
           heading: "3. QuranEnc and verse corrections",
           paragraphs: [
-            "Qur'an text, translations, footnotes, and the verse of the day are fetched from the QuranEnc API at quranenc.com (documented through dev.islamiccontent.org). Like any web request, these requests send your IP address and standard request headers to QuranEnc.",
-            "The “Suggest a correction” form sends your correction note, optional suggested translation, optional name, optional email, surah number, verse number, and translation key to QuranEnc through a server action on this app. Data is sent only when you submit the form. QuranEnc processes that data under its own policies.",
+            "Qur'an text, translations, footnotes, and the verse of the day are fetched by this app's server from the QuranEnc API at quranenc.com (documented through dev.islamiccontent.org). Your browser does not contact quranenc.com directly; the server does, so the IP address QuranEnc receives is the server's IP address, not yours. Like any web request, QuranEnc still receives the server's IP address and standard request headers. QuranEnc responses are cached temporarily in server-side storage (Cloudflare KV through OpenNext, binding `NEXT_INC_CACHE_KV`), refreshed about every 7 days and kept for at most 30 days. This cache contains only public Qur'an text and translations, not personal data.",
+            "The “Suggest a correction” form sends your correction note (required, up to 2000 characters), suggested translation (optional, up to 2000 characters), name (optional, up to 100 characters), email (optional, up to 200 characters, format-validated), surah number, verse number, and translation key through a server action on this app to QuranEnc (`POST https://quranenc.com/api/v1/translations/note`), along with the fixed source label `quran-web-app (Lucid Dreamworks Dev)`. Data is sent only when you press the submit button. The app server does not store the form content; it forwards it to QuranEnc, which processes it under its own policies.",
           ],
         },
         {
           heading: "4. Feedback form and email",
           paragraphs: [
-            "The feedback button on the About page opens your email app with the address novalsofyan.business@gmail.com. Nothing is sent until you press send in your email app. The email content is then processed by your email provider and by the developer's email provider.",
+            "The suggestion form on the About page only prepares a `mailto:` link to novalsofyan.business@gmail.com containing your name (if filled), your message, and the address of the page you are on; pressing submit opens your email app. Nothing is sent to our server or to anyone else until you press send in your email app. After that, the email content is processed by your email provider and by the developer's email provider. External links (such as GitHub Code, open-meteo.com, bigdatacloud.com, and dev.islamiccontent.org) only navigate to those sites when you click them.",
+            "The copy and share buttons on each verse only use your browser or device clipboard or share sheet. The verse text is not sent to our server.",
           ],
         },
         {
           heading: "5. Hosting and technical data",
           paragraphs: [
-            "This site is deployed on two platforms: Vercel and Cloudflare Workers. Each hosting provider may process your IP address, request metadata, and operational logs as part of delivering and securing the site, under its own privacy policy (Vercel: vercel.com/legal/privacy-policy; Cloudflare: cloudflare.com/policies/privacy).",
-            "The IP-based location estimate on /shalat reads hosting geolocation request headers from these providers (for example x-vercel-ip-* or cf-ip*); the app does not store those headers. Server-side cache storage (such as Cloudflare KV) may keep cached public QuranEnc API responses (Qur'an text and translations); it does not store personal data.",
+            "This site runs on two hosting platforms: Vercel and Cloudflare Workers. Each hosting provider may process your IP address, request metadata (such as time, page address, browser/user-agent, and cookies sent), and operational logs to deliver and secure the site, under its own privacy policy (Vercel: vercel.com/legal/privacy-policy; Cloudflare: cloudflare.com/policies/privacy). The app code does not use third-party analytics, advertising, or trackers.",
+            "The IP geolocation headers from the hosting providers are read only when /shalat is opened (see section 2) and are not stored by the app. The server-side cache for QuranEnc data is stored in Cloudflare KV (binding `NEXT_INC_CACHE_KV`) and contains only public QuranEnc API responses (Qur'an text and translations), with no personal data.",
+            "There are no accounts or logins, and the app does not store personal data in a server database.",
           ],
         },
         {
           heading: "6. Your choices and deletion",
           paragraphs: [
-            "You can clear localStorage and cookies from your browser settings or site data settings. You can revoke location permission in your browser or device settings. You can remove your saved location (city or GPS result) in “Change location”. You can remove bookmarks and last read in the app or by clearing site data. Service worker caches are removed with site data or by unregistering the service worker.",
+            "Change language, translation, font sizes, and theme on the Settings page; all are stored only on your device.",
+            "Remove bookmarks on the Bookmarks page. Remove last read with the remove button on the Last Read card. Remove the saved location with “Change location”, then “Remove city choice”.",
+            "Clear all local data (localStorage, cookies, and Cache Storage) from your browser's site data settings. You can also unregister the service worker there.",
+            "Revoke location or motion/orientation permission in your browser or device settings.",
+            "Delete any exported `.ldquran` backup file from your device yourself.",
+            "Data already sent to QuranEnc (verse correction), Open-Meteo (city search text), or BigDataCloud (GPS coordinates) cannot be deleted from your device; contact those services or the developer's email if needed.",
             "The app does not sell data and does not use analytics or advertising trackers.",
           ],
         },
@@ -151,58 +160,66 @@ export const LEGAL: Record<Locale, { privacy: LegalDocument; terms: LegalDocumen
       title: "Kebijakan Privasi",
       effectiveDate: "Tanggal berlaku: 28 Desember 2026",
       intro: [
-        "Kebijakan Privasi ini menjelaskan data apa yang diproses aplikasi Qur'an Web, tujuannya, di mana disimpan, berapa lama, dikirim ke siapa, dan cara menghapusnya. Aplikasi ini tidak punya akun, iklan, atau analitik. Sebagian data tersimpan di perangkatmu, dan sebagian dikirim ke pihak ketiga hanya saat kamu memakai fitur yang membutuhkannya. Kami tidak mengklaim bahwa tidak ada data yang diproses sama sekali.",
+        "Kebijakan Privasi ini menjelaskan data apa yang diproses aplikasi Qur'an Web, untuk apa, di mana disimpan, berapa lama, dikirim ke siapa, dan cara menghapusnya. Aplikasi ini tidak punya akun, iklan, analitik, atau pelacak. Sebagian data hanya tersimpan di browser perangkatmu, dan sebagian dikirim ke layanan lain hanya saat kamu memakai fitur yang membutuhkannya (misalnya mencari kota, memakai GPS, atau mengirim koreksi ayat). Kami tidak mengklaim bahwa tidak ada data yang diproses sama sekali.",
       ],
       sections: [
         {
           heading: "1. Data yang tersimpan di perangkatmu",
           paragraphs: [
-            "Data berikut tetap di browser pada perangkat ini dan tidak dikirim ke server kami:",
+            "Kecuali dua cookie di bawah, data dalam daftar ini tersimpan di browser pada perangkat ini dan tidak dikirim ke server kami. Kamu bisa menghapusnya dengan menghapus data situs di pengaturan browser.",
           ],
           bullets: [
-            "localStorage `quran-web:settings` — bahasa aplikasi, tema (ikut perangkat, terang, atau gelap), ukuran font website dan ayat Qur'an, serta pilihan terjemahan. Tersimpan sampai kamu mengubah atau menghapusnya.",
-            "Cookie `quran-locale` dan `quran-translation` — bahasa dan terjemahan yang dipilih untuk render di server. Masa berlaku 1 tahun dan bisa dihapus lewat pengaturan browser.",
-            "localStorage `quran-web:bookmarks` — ayat yang di-bookmark, cuplikan terjemahan singkat, dan waktu simpan. Tersimpan sampai kamu menghapus bookmark atau data situs.",
-            "localStorage `quran-web:last-read` — surat dan ayat yang kamu simpan lewat tombol “Simpan terakhir baca” beserta waktunya. Hanya disimpan saat tombol itu ditekan, tidak pernah otomatis. Tersimpan sampai kamu menghapusnya atau menghapus data situs.",
-            "localStorage `quran-web:location` — kota yang kamu pilih manual (koordinat, kota, negara, kode negara) atau lokasi GPS yang kamu simpan lewat “Pakai GPS” (koordinat dan, bila tersedia, nama tempat serta kode negara). Lokasi IP dan default tidak pernah disimpan. Hapus lewat “Ganti lokasi” → “Hapus pilihan kota” atau dengan menghapus data situs.",
-            "Cache service worker (Cache Storage) — halaman dan aset yang pernah dibuka, serta respons terjemahan QuranEnc yang di-cache. Terhapus saat kamu menghapus data situs atau melepas service worker.",
-            "File cadangan `.ldquran` — dibuat hanya saat kamu mengekspornya. Isinya pengaturan, bookmark, dan terakhir dibaca (bukan lokasi). File tersimpan di tempat kamu mengunduhnya; impor akan mengganti data lokal di perangkat ini.",
+            "Pengaturan aplikasi (`localStorage` kunci `quran-web:settings`) — bahasa aplikasi, pilihan tema (ikut perangkat, terang, atau gelap), ukuran teks website, ukuran teks ayat Qur'an, dan pilihan terjemahan. Tetap tersimpan sampai kamu mengubahnya atau menghapus data situs.",
+            "Cookie `quran-locale` dan `quran-translation` — bahasa dan pilihan terjemahanmu, dipakai agar halaman yang dibuat server tampil dalam bahasa yang benar. Cookie ini dikirim ke server kami setiap kali kamu membuka halaman (isinya hanya kode bahasa dan kunci terjemahan, misalnya `id` dan `indonesian_affairs`). Berlaku 1 tahun dan bisa dihapus lewat pengaturan browser.",
+            "Bookmark ayat (`localStorage` kunci `quran-web:bookmarks`) — nomor surat, nama surat Latin, nomor ayat, cuplikan terjemahan maksimal 180 karakter, dan waktu bookmark dibuat. Tetap tersimpan sampai kamu menghapus bookmark atau data situs.",
+            "Terakhir dibaca (`localStorage` kunci `quran-web:last-read`) — nomor surat, nama surat Latin, nomor ayat, dan waktu penyimpanan. Hanya disimpan saat kamu menekan tombol “Simpan terakhir baca”, tidak pernah otomatis. Tetap tersimpan sampai kamu menghapusnya (tombol hapus di kartu Terakhir Dibaca) atau menghapus data situs.",
+            "Lokasi tersimpan (`localStorage` kunci `quran-web:location`) — hanya diisi saat kamu memilih kota manual atau memakai GPS. Untuk kota manual: koordinat (lintang/bujur), nama kota, negara, kode negara, dan sumber “manual”. Untuk GPS: koordinat, nama tempat/kota/daerah, negara, kode negara, dan sumber “gps” bila nama didapat dari BigDataCloud. Lokasi dari IP dan lokasi default Jakarta tidak pernah disimpan. Hapus lewat “Ganti lokasi”, lalu “Hapus pilihan kota”, atau dengan menghapus data situs.",
+            "Cache service worker (Cache Storage, nama cache saat ini `quran-app-v6`) — salinan halaman dan aset aplikasi yang pernah kamu buka agar aplikasi tetap bisa dibuka saat offline. Data QuranEnc diambil lewat server, jadi cache browser ini hanya berisi halaman dan aset dari situs ini. Terhapus saat kamu menghapus data situs atau melepas service worker.",
+            "File cadangan `.ldquran` — hanya dibuat saat kamu menekan tombol ekspor. Isinya pengaturan, bookmark, dan terakhir dibaca (tanpa lokasi). File diunduh ke tempat yang kamu pilih di perangkatmu (contoh nama: `quran-web-backup-YYYY-MM-DD.ldquran`) dan tidak diunggah ke server kami. Saat diimpor, aplikasi membaca file itu di browser lalu mengganti pengaturan, bookmark, dan terakhir dibaca di perangkat ini.",
           ],
         },
         {
-          heading: "2. Lokasi, GPS, IP, pencarian kota, dan BigDataCloud",
+          heading: "2. Lokasi, GPS, IP, pencarian kota, BigDataCloud, dan kompas",
           paragraphs: [
-            "Halaman /shalat bisa memakai empat sumber lokasi dengan urutan: kota pilihan tersimpan, GPS, perkiraan dari IP, lalu Jakarta sebagai default.",
-            "GPS: diminta hanya setelah kamu menekan “Pakai GPS”. Browser meminta izin, dengan batas waktu 10 detik. Koordinat diproses di browser kamu dan disimpan di perangkatmu sebagai lokasi GPS; jadwal shalat dan arah kiblat langsung memakainya. Untuk menampilkan nama tempat, koordinat dikirim langsung dari browser ke layanan reverse geocode BigDataCloud (api.bigdatacloud.net); BigDataCloud juga menerima alamat IP kamu sebagai bagian dari permintaan. Nama hasil dan kode negara kemudian disimpan di perangkatmu. Pencarian nama hanya berjalan untuk koordinat GPS yang baru didapat, tidak pernah di server dan tidak pernah untuk koordinat tersimpan. Jika pencarian nama gagal atau melebihi batas waktu, halaman menampilkan “Lokasiku” beserta koordinat dan jadwal serta kiblat tetap jalan. Jika izin ditolak, melebihi batas waktu, atau GPS gagal, halaman kembali ke sumber sebelumnya.",
-            "Perkiraan dari IP: hosting bisa menambahkan header geolokasi pada permintaan (kota, negara, perkiraan koordinat). Aplikasi membaca header tersebut di server saat /shalat dibuka untuk memperkirakan lokasimu. Aplikasi tidak menyimpan header itu dan tidak menulis koordinat atau alamat IP ke log. Tidak ada layanan pencarian IP pihak ketiga. Di localhost atau saat header tidak tersedia, dipakai default Jakarta.",
-            "Kota pilihan: dialog “Ganti lokasi” mencari nama kota memakai Open-Meteo Geocoding API (open-meteo.com) hanya saat kamu menekan Cari atau Enter. Teks pencarianmu dikirim ke Open-Meteo. Mengklik hasil akan memperbarui jadwal, kiblat, dan zona waktu serta menyimpan kota itu di perangkatmu. Open-Meteo memproses permintaan sesuai ketentuan dan kebijakan privasinya sendiri.",
+            "Halaman /shalat memakai lokasi untuk menghitung jadwal shalat dan arah kiblat. Sumbernya dicoba dengan urutan: lokasi tersimpan (kota pilihan atau GPS), GPS, perkiraan dari alamat IP, lalu Jakarta sebagai default. Perhitungan jadwal dan kiblat dilakukan di perangkatmu dan tidak dikirim ke server.",
+            "GPS: browser baru dimintai lokasimu setelah kamu menekan “Pakai GPS”, lalu browser meminta izin. Permintaan ini memakai presisi tinggi, batas waktu 10 detik, dan tidak memakai posisi lama yang tersimpan di cache browser. Koordinat langsung disimpan di perangkatmu dan dipakai menghitung jadwal shalat serta arah kiblat. Untuk menampilkan nama tempat, koordinat dan kode bahasa (sesuai bahasa aplikasi) dikirim langsung dari browser ke layanan reverse geocode BigDataCloud (`api.bigdatacloud.net/data/reverse-geocode-client`), dengan batas waktu 8 detik dan tanpa cache browser. Seperti permintaan internet biasa, BigDataCloud juga menerima alamat IP dan header permintaan standar. Nama tempat, kota, daerah, negara, dan kode negara yang berhasil didapat lalu disimpan di perangkatmu. Pencarian nama ini hanya dilakukan untuk koordinat GPS yang baru didapat, tidak di server, dan tidak untuk lokasi tersimpan. Jika gagal atau waktu habis, halaman menampilkan “Lokasiku” beserta koordinat, dan jadwal serta kiblat tetap berjalan. Jika izin ditolak, waktu habis, atau GPS gagal, aplikasi memakai sumber lokasi sebelumnya (kota tersimpan, perkiraan IP, atau default).",
+            "Perkiraan dari IP: saat /shalat dibuka, server membaca header geolokasi yang mungkin disediakan penyedia hosting: `x-vercel-ip-latitude`, `x-vercel-ip-longitude`, `x-vercel-ip-city`, `x-vercel-ip-country`, atau padanan Cloudflare `cf-iplatitude`, `cf-iplongitude`, `cf-ipcity`, `cf-ipcountry`. Header ini hanya dipakai untuk menebak lokasi pada permintaan itu. Aplikasi tidak menyimpannya ke database, localStorage, atau log aplikasi. Tidak ada layanan pencarian IP pihak ketiga. Di localhost atau jika header tidak tersedia, dipakai default Jakarta. Alamat IP tetap diproses oleh penyedia hosting sebagai bagian dari layanan (lihat bagian 5).",
+            "Pencarian kota: dialog “Ganti lokasi” mengirim teks pencarianmu, batas hasil (5), kode bahasa, dan format JSON ke Open-Meteo Geocoding API (`geocoding-api.open-meteo.com/v1/search`) langsung dari browser, hanya saat kamu menekan Cari atau Enter. Open-Meteo juga menerima alamat IP dan header permintaan standar. Mengklik hasil akan memperbarui jadwal shalat, kiblat, dan zona waktu, lalu menyimpan kota itu di perangkatmu. Open-Meteo memproses permintaan sesuai ketentuan dan kebijakan privasinya sendiri.",
             "Jika GPS dan IP tidak tersedia, jadwal shalat Jakarta ditampilkan dengan label “Default”.",
+            "Kompas kiblat: setelah kamu menekan tombol kompas (dan memberi izin bila browser memintanya), aplikasi membaca sensor arah perangkat (orientasi perangkat) hanya di perangkatmu untuk memutar tampilan kompas. Data sensor tidak pernah disimpan atau dikirim ke mana pun.",
           ],
         },
         {
           heading: "3. QuranEnc dan koreksi ayat",
           paragraphs: [
-            "Teks Al-Qur'an, terjemahan, catatan kaki, dan ayat hari ini diambil dari API QuranEnc di quranenc.com (didokumentasikan lewat dev.islamiccontent.org). Seperti permintaan web biasa, permintaan ini mengirim alamat IP dan header standar ke QuranEnc.",
-            "Form “Usulkan koreksi” mengirim catatan koreksi, usulan terjemahan (opsional), nama (opsional), email (opsional), nomor surat, nomor ayat, dan kunci terjemahan ke QuranEnc lewat server action aplikasi ini. Data dikirim hanya saat kamu menekan kirim di form. QuranEnc memproses data itu sesuai kebijakannya sendiri.",
+            "Teks Al-Qur'an, terjemahan, catatan kaki, dan Ayat Hari Ini diambil oleh server aplikasi ini dari API QuranEnc di quranenc.com (didokumentasikan lewat dev.islamiccontent.org). Browser-mu tidak menghubungi quranenc.com secara langsung; yang menghubungi adalah server aplikasi, jadi alamat IP yang diterima QuranEnc adalah alamat IP server, bukan alamat IP-mu. Seperti permintaan web biasa, QuranEnc tetap menerima alamat IP server dan header permintaan standar. Respons QuranEnc disimpan sementara di cache server (Cloudflare KV lewat OpenNext, binding `NEXT_INC_CACHE_KV`), diperbarui sekitar tiap 7 hari dan disimpan paling lama 30 hari. Cache ini hanya berisi teks Al-Qur'an dan terjemahan publik, bukan data pribadi.",
+            "Form “Usulkan koreksi” mengirim catatan koreksi (wajib, maksimal 2000 karakter), usulan terjemahan (opsional, maksimal 2000 karakter), nama (opsional, maksimal 100 karakter), email (opsional, maksimal 200 karakter, divalidasi formatnya), nomor surat, nomor ayat, dan kunci terjemahan lewat server action aplikasi ini ke QuranEnc (`POST https://quranenc.com/api/v1/translations/note`), ditambah label sumber tetap `quran-web-app (Lucid Dreamworks Dev)`. Data dikirim hanya saat kamu menekan tombol kirim. Server aplikasi tidak menyimpan isi form ini; isinya diteruskan ke QuranEnc yang memprosesnya sesuai kebijakannya sendiri.",
           ],
         },
         {
           heading: "4. Form saran dan email",
           paragraphs: [
-            "Tombol saran di halaman Tentang membuka aplikasi email kamu dengan alamat novalsofyan.business@gmail.com. Tidak ada yang terkirim sebelum kamu menekan kirim di aplikasi email. Isi email kemudian diproses oleh penyedia emailmu dan penyedia email pengembang.",
+            "Form saran di halaman Tentang hanya menyusun tautan `mailto:` ke novalsofyan.business@gmail.com berisi nama (bila diisi), pesan, dan alamat halaman yang sedang dibuka; tombol kirim akan membuka aplikasi emailmu. Tidak ada yang dikirim ke server kami atau ke siapa pun sebelum kamu menekan kirim di aplikasi email. Setelah itu, isi email diproses oleh penyedia emailmu dan penyedia email pengembang. Tautan luar (seperti GitHub Code, open-meteo.com, bigdatacloud.com, dan dev.islamiccontent.org) hanya membuka situs tersebut saat kamu mengkliknya.",
+            "Tombol salin dan bagikan ayat hanya memakai clipboard atau menu bagikan bawaan browser/perangkatmu. Teks ayat tidak dikirim ke server kami.",
           ],
         },
         {
           heading: "5. Hosting dan data teknis",
           paragraphs: [
-            "Situs ini di-deploy di dua platform: Vercel dan Cloudflare Workers. Masing-masing penyedia hosting dapat memproses alamat IP, metadata permintaan, dan log operasional untuk menyajikan dan mengamankan situs sesuai kebijakan privasinya sendiri (Vercel: vercel.com/legal/privacy-policy; Cloudflare: cloudflare.com/policies/privacy).",
-            "Perkiraan lokasi dari IP di /shalat membaca header geolokasi permintaan dari penyedia tersebut (misalnya x-vercel-ip-* atau cf-ip*); aplikasi tidak menyimpan header itu. Cache server (key-value, misalnya Cloudflare KV) dapat menyimpan respons API publik QuranEnc (teks dan terjemahan Al-Qur'an); cache ini tidak menyimpan data pribadi.",
+            "Situs ini berjalan di dua platform hosting: Vercel dan Cloudflare Workers. Masing-masing penyedia hosting dapat memproses alamat IP, metadata permintaan (seperti waktu, alamat halaman, browser/user-agent, dan cookie yang dikirim), serta log operasional untuk menyajikan dan mengamankan situs, sesuai kebijakan privasinya masing-masing (Vercel: vercel.com/legal/privacy-policy; Cloudflare: cloudflare.com/policies/privacy). Kode aplikasi tidak memakai analitik, iklan, atau pelacak pihak ketiga.",
+            "Header geolokasi IP dari penyedia hosting hanya dibaca saat /shalat dibuka (lihat bagian 2) dan tidak disimpan oleh aplikasi. Cache server untuk data QuranEnc disimpan di Cloudflare KV (binding `NEXT_INC_CACHE_KV`) dan hanya berisi respons API publik QuranEnc (teks Al-Qur'an dan terjemahan), tanpa data pribadi.",
+            "Tidak ada akun atau login, dan aplikasi tidak menyimpan data pribadi di database server.",
           ],
         },
         {
           heading: "6. Pilihan dan penghapusan",
           paragraphs: [
-            "Kamu bisa menghapus localStorage dan cookie lewat pengaturan browser atau pengaturan data situs. Kamu bisa mencabut izin lokasi di pengaturan browser atau perangkat. Kamu bisa menghapus lokasi tersimpan (kota atau hasil GPS) lewat “Ganti lokasi”. Kamu bisa menghapus bookmark dan terakhir dibaca di aplikasi atau dengan menghapus data situs. Cache service worker terhapus bersama data situs atau dengan melepas service worker.",
+            "Ubah bahasa, terjemahan, ukuran teks, dan tema di halaman Pengaturan; semuanya hanya tersimpan di perangkatmu.",
+            "Hapus bookmark di halaman Bookmark. Hapus terakhir dibaca lewat tombol hapus di kartu Terakhir Dibaca. Hapus lokasi tersimpan lewat “Ganti lokasi”, lalu “Hapus pilihan kota”.",
+            "Hapus semua data lokal (localStorage, cookie, dan Cache Storage) lewat pengaturan data situs di browser. Kamu juga bisa melepas service worker di sana.",
+            "Cabut izin lokasi atau sensor gerakan/arah di pengaturan browser atau perangkat.",
+            "Hapus sendiri file cadangan `.ldquran` yang sudah diekspor dari perangkatmu.",
+            "Data yang sudah terkirim ke QuranEnc (koreksi ayat), Open-Meteo (teks pencarian kota), atau BigDataCloud (koordinat GPS) tidak bisa dihapus dari perangkatmu; hubungi layanan tersebut atau email pengembang bila perlu.",
             "Aplikasi tidak menjual data dan tidak memakai analitik atau pelacak iklan.",
           ],
         },
@@ -274,58 +291,66 @@ export const LEGAL: Record<Locale, { privacy: LegalDocument; terms: LegalDocumen
       title: "プライバシーポリシー",
       effectiveDate: "施行日: 2026年12月28日",
       intro: [
-        "このプライバシーポリシーは、Qur'an Web アプリがどのようなデータを、どのような目的で処理し、どこに保存し、いつまで保持し、誰に送信し、どう削除できるかを説明します。アカウント、広告、解析ツールはありません。一部のデータは端末に保存され、一部は必要な機能を使ったときだけ第三者に送信されます。一切のデータを処理しないとは主張しません。",
+        "このプライバシーポリシーは、Qur'an Web アプリがどのようなデータを、どのような目的で処理し、どこに保存し、いつまで保持し、誰に送信し、どう削除できるかを説明します。アカウント、広告、解析ツール、トラッカーはありません。一部のデータはこの端末のブラウザ内に残り、一部は必要な機能を使ったときだけ他のサービスに送信されます（都市検索、GPS、節の修正の送信など）。一切のデータを処理しないとは主張しません。",
       ],
       sections: [
         {
           heading: "1. 端末に保存されるデータ",
           paragraphs: [
-            "次のデータはこの端末のブラウザ内に残り、当方のサーバーには送信されません:",
+            "下記の2つの Cookie を除き、この一覧のデータはこの端末のブラウザ内に残り、当方のサーバーには送信されません。ブラウザ設定でサイトデータを消去すると削除できます。",
           ],
           bullets: [
-            "localStorage `quran-web:settings` — アプリの言語、テーマ（端末に合わせる・ライト・ダーク）、ウェブサイトとクルアーン本文の文字サイズ、翻訳の選択。変更または削除するまで保持されます。",
-            "Cookie `quran-locale` と `quran-translation` — サーバー描画用に選んだ言語と翻訳。有効期限は1年で、ブラウザ設定から削除できます。",
-            "localStorage `quran-web:bookmarks` — ブックマークした節、翻訳の短い抜粋、保存時刻。ブックマークを外すかサイトデータを消去するまで保持されます。",
-            "localStorage `quran-web:last-read` — 「最後に読んだ箇所に保存」ボタンで保存したスーラと節、時刻。ボタンを押したときだけ保存され、自動保存はしません。削除するかサイトデータを消去するまで保持されます。",
-            "localStorage `quran-web:location` — 手動で選んだ都市（座標、都市、国、国コード）または「GPS を使う」で保存した GPS の場所（座標と、取得できた場合は地名・国コード）。IP とデフォルトの場所は保存されません。「場所を変更」→「都市の選択を削除」またはサイトデータの消去で削除できます。",
-            "サービスワーカーのキャッシュ（Cache Storage）— 閲覧したページと資産、およびキャッシュされた QuranEnc の翻訳レスポンス。サイトデータの消去またはサービスワーカーの解除で削除されます。",
-            "バックアップファイル `.ldquran` — エクスポートしたときだけ作成されます。内容は設定、ブックマーク、最後に読んだ箇所で、場所は含みません。ダウンロード先に保存され、インポートするとこの端末のローカルデータが置き換わります。",
+            "アプリ設定（`localStorage` キー `quran-web:settings`）— アプリの言語、テーマの選択（端末に合わせる・ライト・ダーク）、ウェブサイトの文字サイズ、クルアーン本文の文字サイズ、翻訳の選択。変更するかサイトデータを消去するまで保持されます。",
+            "Cookie `quran-locale` と `quran-translation` — 言語と翻訳の選択。サーバーで描画するページを正しい言語で表示するために使います。この Cookie はページを開くたびに当方のサーバーへ送信されます（内容は言語コードと翻訳キーのみで、例: `id`、`indonesian_affairs`）。有効期限は1年で、ブラウザ設定から削除できます。",
+            "節のブックマーク（`localStorage` キー `quran-web:bookmarks`）— スーラ番号、スーラのラテン名、節番号、最大180文字の翻訳抜粋、ブックマークを作成した時刻。ブックマークを外すかサイトデータを消去するまで保持されます。",
+            "最後に読んだ箇所（`localStorage` キー `quran-web:last-read`）— スーラ番号、スーラのラテン名、節番号、保存時刻。「最後に読んだ箇所に保存」ボタンを押したときだけ保存され、自動保存はしません。削除する（「最後に読んだ箇所」カードの削除ボタン）かサイトデータを消去するまで保持されます。",
+            "保存した場所（`localStorage` キー `quran-web:location`）— 都市を手動で選んだとき、または GPS を使ったときだけ保存されます。手動の都市の場合: 座標（緯度・経度）、都市名、国、国コード、取得元「manual」。GPS の場合: 座標、地名・都市・地域名、国、国コード、BigDataCloud から取得できた場合は取得元「gps」。IP からの推定とデフォルトのジャカルタの位置は保存されません。「場所を変更」から「都市の選択を削除」を選ぶか、サイトデータを消去してください。",
+            "サービスワーカーのキャッシュ（Cache Storage、現在のキャッシュ名 `quran-app-v6`）— オフラインでもアプリを開けるように、閲覧したページとアプリの資産のコピーを保存します。QuranEnc のデータはサーバー経由で取得するため、このブラウザキャッシュにはこのサイトのページと資産のみが入ります。サイトデータの消去またはサービスワーカーの解除で削除されます。",
+            "バックアップファイル `.ldquran` — エクスポートボタンを押したときだけ作成されます。内容は設定、ブックマーク、最後に読んだ箇所で、場所は含みません。ファイルは端末内の選択した場所にダウンロードされ（ファイル名の例: `quran-web-backup-YYYY-MM-DD.ldquran`）、当方のサーバーにはアップロードされません。インポートすると、アプリはブラウザ内でファイルを読み込み、この端末の設定・ブックマーク・最後に読んだ箇所を置き換えます。",
           ],
         },
         {
-          heading: "2. 位置情報、GPS、IP、都市検索、BigDataCloud",
+          heading: "2. 位置情報、GPS、IP、都市検索、BigDataCloud、コンパス",
           paragraphs: [
-            "/shalat ページは次の順で4つの位置情報ソースを使えます: 保存された都市の選択、GPS、IP からの推定、デフォルトのジャカルタ。",
-            "GPS: 「GPS を使う」を押したときだけ要求します。ブラウザが許可を確認し、タイムアウトは10秒です。座標はブラウザ内で処理され、GPS の場所として端末に保存されます。礼拝時刻とキブラの方向はすぐにその座標を使います。地名を表示するため、座標はブラウザから BigDataCloud の逆ジオコーディングサービス（api.bigdatacloud.net）に直接送信されます。BigDataCloud はリクエストの一部として IP アドレスも受け取ります。取得した地名と国コードは端末に保存されます。地名の検索は新たに取得した GPS 座標に対してのみ行われ、サーバーや保存済みの座標では呼び出されません。地名の検索が失敗またはタイムアウトした場合は「現在地」と座標を表示し、礼拝時刻とキブラはそのまま動作します。許可が拒否された場合、タイムアウト、または GPS が失敗した場合は、前のソースに戻ります。",
-            "IP 推定: ホスティング事業者がリクエストヘッダーに位置情報（都市、国、おおよその座標）を付与する場合があります。アプリは /shalat を開いたときにサーバー側でそのヘッダーを読み、位置を推定します。アプリはヘッダーを保存せず、座標や IP アドレスをログに書き込みません。第三者の IP 検索サービスは使いません。localhost やヘッダーがない場合はデフォルトのジャカルタを使います。",
-            "都市の選択: 「場所を変更」ダイアログは、検索ボタンを押したときまたは Enter を押したときだけ Open-Meteo Geocoding API（open-meteo.com）で都市名を検索します。検索文字列は Open-Meteo に送信されます。結果をクリックすると礼拝時刻、キブラ、タイムゾーンが更新され、その都市が端末に保存されます。Open-Meteo は独自の利用規約とプライバシーポリシーに従ってリクエストを処理します。",
+            "/shalat ページは、礼拝時刻とキブラの方向を計算するために位置情報を使います。使用する順番は、保存した場所（選んだ都市または GPS）、GPS、IP アドレスからの推定、デフォルトのジャカルタです。礼拝時刻とキブラの計算は端末上で行われ、サーバーには送信されません。",
+            "GPS: 「GPS を使う」を押したときだけブラウザに位置情報を要求し、ブラウザが許可を確認します。高精度を指定し、タイムアウトは10秒で、ブラウザにキャッシュされた古い位置は使いません。座標はすぐ端末に保存され、礼拝時刻とキブラの方向の計算に使われます。地名を表示するため、座標と言語コード（アプリの言語に合わせる）をブラウザから BigDataCloud の逆ジオコーディングサービス（`api.bigdatacloud.net/data/reverse-geocode-client`）へ直接送信します。タイムアウトは8秒で、ブラウザキャッシュは使いません。通常のインターネット通信と同様、BigDataCloud は IP アドレスと標準的なリクエストヘッダーも受け取ります。取得した地名、都市、地域、国、国コードは端末に保存されます。この地名検索は新たに取得した GPS 座標に対してのみ行われ、サーバーや保存済みの座標では行いません。検索が失敗またはタイムアウトした場合は「現在地」と座標を表示し、礼拝時刻とキブラはそのまま動作します。許可が拒否された場合、タイムアウト、または GPS が失敗した場合は、前の位置情報ソース（保存した都市、IP 推定、デフォルト）に戻ります。",
+            "IP 推定: 「/shalat」を開くと、サーバーはホスティング事業者が付与する位置情報用リクエストヘッダー（`x-vercel-ip-latitude`、`x-vercel-ip-longitude`、`x-vercel-ip-city`、`x-vercel-ip-country`、または Cloudflare の `cf-iplatitude`、`cf-iplongitude`、`cf-ipcity`、`cf-ipcountry`）を読み取ります。このヘッダーはそのリクエストの位置推定にのみ使われ、アプリはデータベース、localStorage、アプリのログには保存しません。第三者の IP 検索サービスは使いません。localhost やヘッダーがない場合はデフォルトのジャカルタを使います。IP アドレス自体は、サービス提供の一部としてホスティング事業者によって処理されます（第5項参照）。",
+            "都市検索: 「場所を変更」ダイアログは、検索ボタンを押したときまたは Enter を押したときだけ、検索文字列、結果数の上限（5）、言語コード、JSON 形式をブラウザから Open-Meteo Geocoding API（`geocoding-api.open-meteo.com/v1/search`）へ直接送信します。Open-Meteo は IP アドレスと標準的なリクエストヘッダーも受け取ります。結果をクリックすると礼拝時刻、キブラ、タイムゾーンが更新され、その都市が端末に保存されます。Open-Meteo は独自の利用規約とプライバシーポリシーに従ってリクエストを処理します。",
             "GPS と IP が使えない場合は、ジャカルタの礼拝時刻を「デフォルト」の表示で表示します。",
+            "キブラコンパス: コンパスのボタンを押した後（ブラウザが必要とする場合は許可を与えた後）、アプリは端末の向きセンサー（device orientation）を端末上でのみ読み取り、コンパスの表示を回転させるために使います。センサーデータは保存も送信もされません。",
           ],
         },
         {
           heading: "3. QuranEnc と節の修正",
           paragraphs: [
-            "クルアーン本文、翻訳、脚注、今日の節は quranenc.com の QuranEnc API（dev.islamiccontent.org で文書化）から取得します。通常のウェブリクエストと同じく、IP アドレスと標準のリクエストヘッダーが QuranEnc に送信されます。",
-            "「修正を提案」フォームは、修正メモ、提案する翻訳（任意）、名前（任意）、メール（任意）、スーラ番号、節番号、翻訳キーを、このアプリのサーバーアクションを通じて QuranEnc に送信します。データはフォームを送信したときだけ送られます。QuranEnc は独自のポリシーに従ってそのデータを処理します。",
+            "クルアーン本文、翻訳、脚注、今日の節は、このアプリのサーバーが quranenc.com の QuranEnc API（dev.islamiccontent.org で文書化）から取得します。あなたのブラウザは quranenc.com に直接接続せず、サーバーが接続するため、QuranEnc が受け取る IP アドレスはサーバーのもので、あなたの IP アドレスではありません。通常のウェブリクエストと同様、QuranEnc はサーバーの IP アドレスと標準的なリクエストヘッダーを受け取ります。QuranEnc のレスポンスはサーバー側のキャッシュ（OpenNext 経由の Cloudflare KV、バインディング `NEXT_INC_CACHE_KV`）に一時保存され、約7日ごとに更新され、最大30日間保持されます。このキャッシュには公開のクルアーン本文と翻訳のみが含まれ、個人データは含まれません。",
+            "「修正を提案」フォームは、修正メモ（必須、最大2000文字）、提案する翻訳（任意、最大2000文字）、名前（任意、最大100文字）、メール（任意、最大200文字、形式を検証）、スーラ番号、節番号、翻訳キーを、このアプリのサーバーアクションを通じて QuranEnc（`POST https://quranenc.com/api/v1/translations/note`）へ送信し、固定の送信元ラベル `quran-web-app (Lucid Dreamworks Dev)` も付けます。データは送信ボタンを押したときだけ送られます。アプリのサーバーはフォームの内容を保存せず、QuranEnc へ転送します。QuranEnc は独自のポリシーに従ってそのデータを処理します。",
           ],
         },
         {
           heading: "4. ご意見フォームとメール",
           paragraphs: [
-            "概要ページのご意見ボタンは、novalsofyan.business@gmail.com 宛てにメールアプリを開きます。メールアプリで送信ボタンを押すまで何も送信されません。その後、メールの内容はあなたのメール事業者と開発者のメール事業者により処理されます。",
+            "概要ページのご意見フォームは、入力した名前（ある場合）、メッセージ、現在のページのアドレスを含む `mailto:` リンクを novalsofyan.business@gmail.com 宛てに作成し、送信ボタンを押すとメールアプリを開きます。メールアプリで送信ボタンを押すまで、当方のサーバーにも誰にも何も送信されません。その後、メールの内容はあなたのメール事業者と開発者のメール事業者により処理されます。外部リンク（GitHub Code、open-meteo.com、bigdatacloud.com、dev.islamiccontent.org など）は、クリックしたときにだけそのサイトへ移動します。",
+            "各節のコピーと共有ボタンは、ブラウザまたは端末のクリップボードや共有メニューを使うだけです。節の本文が当方のサーバーへ送信されることはありません。",
           ],
         },
         {
           heading: "5. ホスティングと技術データ",
           paragraphs: [
-            "このサイトは Vercel と Cloudflare Workers の2つのプラットフォームにデプロイされています。各ホスティング事業者は、サイトの配信と保護のため、IP アドレス、リクエストのメタデータ、運用ログを独自のプライバシーポリシーに従って処理する場合があります（Vercel: vercel.com/legal/privacy-policy、Cloudflare: cloudflare.com/policies/privacy）。",
-            "/shalat の IP からの位置情報推定は、これらの事業者のジオロケーション用リクエストヘッダー（例: x-vercel-ip-*、cf-ip*）を読み取りますが、アプリはそのヘッダーを保存しません。サーバー側のキャッシュ（Cloudflare KV など）は公開の QuranEnc API レスポンス（クルアーン本文と翻訳）を保存する場合がありますが、個人データは保存しません。",
+            "このサイトは Vercel と Cloudflare Workers の2つのホスティング平台上で動作します。各ホスティング事業者は、サイトの配信と保護のため、IP アドレス、リクエストのメタデータ（時刻、ページの URL、ブラウザ/ユーザーエージェント、送信された Cookie など）、運用ログを独自のプライバシーポリシーに従って処理する場合があります（Vercel: vercel.com/legal/privacy-policy、Cloudflare: cloudflare.com/policies/privacy）。アプリのコードは第三者の解析ツール、広告、トラッカーを使いません。",
+            "ホスティング事業者の IP 位置情報ヘッダーは「/shalat」を開いたときだけ読み取られ（第2項参照）、アプリは保存しません。QuranEnc データのサーバー側キャッシュは Cloudflare KV（バインディング `NEXT_INC_CACHE_KV`）に保存され、公開の QuranEnc API レスポンス（クルアーン本文と翻訳）のみを含み、個人データはありません。",
+            "アカウントやログインはなく、アプリが個人データをサーバーのデータベースに保存することはありません。",
           ],
         },
         {
           heading: "6. 選択と削除",
           paragraphs: [
-            "localStorage と Cookie はブラウザ設定またはサイトデータ設定から消去できます。位置情報の許可はブラウザまたは端末の設定で取り消せます。保存した場所（都市または GPS の結果）は「場所を変更」から削除できます。ブックマークと最後に読んだ箇所はアプリ内またはサイトデータの消去で削除できます。サービスワーカーのキャッシュはサイトデータの消去またはサービスワーカーの解除で削除されます。",
+            "言語、翻訳、文字サイズ、テーマは設定ページで変更できます。いずれも端末にのみ保存されます。",
+            "ブックマークはブックマークページで削除できます。最後に読んだ箇所は「最後に読んだ箇所」カードの削除ボタンで削除できます。保存した場所は「場所を変更」から「都市の選択を削除」で削除できます。",
+            "すべてのローカルデータ（localStorage、Cookie、Cache Storage）はブラウザのサイトデータ設定から消去できます。サービスワーカーもそこで解除できます。",
+            "位置情報やモーション/向きセンサーの許可は、ブラウザまたは端末の設定で取り消せます。",
+            "エクスポートした `.ldquran` バックアップファイルは、端末からご自身で削除してください。",
+            "QuranEnc（節の修正）、Open-Meteo（都市検索の文字列）、BigDataCloud（GPS 座標）へ既に送信されたデータは、端末からは削除できません。必要に応じて各サービスまたは開発者のメールまでご連絡ください。",
             "アプリはデータを販売せず、解析ツールや広告トラッカーも使いません。",
           ],
         },

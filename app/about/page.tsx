@@ -111,7 +111,7 @@ async function AboutContent() {
 
       <div className="mt-8 flex justify-center">
         <ButtonLink href="https://github.com/novalsofyan/quran-web-app">
-          GitHub Code →
+          GitHub Code
         </ButtonLink>
       </div>
     </main>

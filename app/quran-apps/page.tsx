@@ -145,7 +145,7 @@ async function SuratList({
                 {strings.versesLabel(surat.jumlahAyat)}
               </span>
               <span className="text-sm font-semibold text-green-700 transition-all duration-300 group-hover:translate-x-1 dark:text-green-300">
-                {strings.readSurah} →
+                {strings.readSurah}
               </span>
             </div>
           </Link>
