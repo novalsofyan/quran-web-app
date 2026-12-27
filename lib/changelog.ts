@@ -5,8 +5,9 @@
 // (mis. upgrade Tailwind, refactor, dokumentasi internal) TIDAK dimasukkan.
 // Bahasa harus SINGKAT dan tidak terlalu teknis (keputusan pemilik
 // 2026-12-27) dan TIDAK menampilkan hash/tautan commit GitHub ke pengguna.
-// Bukan daftar semua commit: hanya milestone penting yang dikelompokkan,
-// urut terbaru dulu.
+// Semua pembaruan pada tanggal yang sama digabung menjadi satu entri
+// "Pembaruan besar" (keputusan pemilik 2026-12-27). Bukan daftar semua
+// commit: hanya milestone penting yang dikelompokkan, urut terbaru dulu.
 //
 // Untuk menambah entri baru: tambahkan di AWAL array CHANGELOG.
 // Maksimal 10 entri ditampilkan per halaman (lihat CHANGELOG_PAGE_SIZE).
@@ -37,8 +38,6 @@ export const CHANGELOG_PAGE_SIZE = 10;
 export const CHANGELOG_TAGS: ChangelogTag[] = [
   "feature",
   "ui",
-  "fix",
-  "api",
   "performance",
 ];
 
@@ -48,138 +47,18 @@ export function isChangelogTag(value: string | undefined): value is ChangelogTag
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
-    id: "optimized-ssr-fresh-data",
-    date: "2026-12-27",
-    tag: "performance",
-    title: {
-      en: "Faster pages, fresher data",
-      id: "Halaman lebih cepat, data lebih baru",
-      ja: "高速で新しいデータのページ",
-    },
-    description: {
-      en: "Surah pages now load fast while translation data can refresh without rebuilding the app.",
-      id: "Halaman surat kini tetap cepat dimuat, dan data terjemahan bisa diperbarui tanpa harus memperbarui aplikasi.",
-      ja: "スーラページは速く読み込まれ、アプリを更新しなくても翻訳データを新しくできます。",
-    },
-  },
-  {
-    id: "home-focus-pinned-navbar",
-    date: "2026-12-27",
-    tag: "ui",
-    title: {
-      en: "Focused home & pinned navigation",
-      id: "Beranda lebih rapi & navbar menetap",
-      ja: "ホームを整理しナビを固定",
-    },
-    description: {
-      en: "Verse of the Day now sits where Last Read was. Last Read only appears on Read Qur'an and Bookmarks only on its own page. The top header and mobile bottom navbar stay in place while scrolling.",
-      id: "Ayat Hari Ini kini di posisi Terakhir Dibaca. Terakhir Dibaca hanya di halaman Baca Qur'an, Bookmark hanya di halaman Bookmark. Header atas dan navbar bawah mobile tidak bergeser saat scroll.",
-      ja: "「今日の節」を「最後に読んだ箇所」の位置に移動。「最後に読んだ箇所」は閲覧ページのみ、「ブックマーク」は専用ページのみに表示。ヘッダーと下部ナビはスクロールしても動きません。",
-    },
-  },
-  {
-    id: "ldquran-backup",
+    id: "major-update-2026-12-27",
     date: "2026-12-27",
     tag: "feature",
     title: {
-      en: "Backup & restore (.ldquran)",
-      id: "Backup & restore (.ldquran)",
-      ja: "バックアップと復元（.ldquran）",
+      en: "Major update",
+      id: "Pembaruan besar",
+      ja: "大幅アップデート",
     },
     description: {
-      en: "Export all app data (settings, bookmarks, last read) into one .ldquran file and import it on another device or browser.",
-      id: "Ekspor semua data aplikasi (pengaturan, bookmark, terakhir dibaca) ke satu file .ldquran dan impor di perangkat atau browser lain.",
-      ja: "設定・ブックマーク・最後に読んだ箇所をまとめて .ldquran ファイル1つにエクスポートし、別の端末やブラウザでインポートできます。",
-    },
-  },
-  {
-    id: "bookmarks-page-menu",
-    date: "2026-12-27",
-    tag: "feature",
-    title: {
-      en: "Bookmarks menu",
-      id: "Menu Bookmark",
-      ja: "ブックマークメニュー",
-    },
-    description: {
-      en: "New Bookmarks menu with its own page. It stays visible even when empty and shows how to bookmark a verse.",
-      id: "Menu Bookmark baru dengan halaman sendiri. Tetap tampil walau belum ada bookmark dan menjelaskan cara mem-bookmark ayat.",
-      ja: "専用ページ付きのブックマークメニューを追加。空でも表示され、節のブックマーク方法を案内します。",
-    },
-  },
-  {
-    id: "settings-page-floating-nav",
-    date: "2026-12-27",
-    tag: "ui",
-    title: {
-      en: "Settings page & floating mobile navbar",
-      id: "Halaman Pengaturan & navbar bawah",
-      ja: "設定ページとフローティングナビ",
-    },
-    description: {
-      en: "Settings moved from the bottom-right popup to its own page. On mobile, the navigation is now a floating pill at the bottom.",
-      id: "Pengaturan dipindah dari popup kanan bawah ke halaman sendiri. Di mobile, navigasi kini berupa pill mengambang di bawah.",
-      ja: "設定を右下のポップアップから専用ページへ移動。モバイルではナビゲーションが下部のフローティングピルになりました。",
-    },
-  },
-  {
-    id: "verse-actions-search-votd-feedback",
-    date: "2026-12-27",
-    tag: "feature",
-    title: {
-      en: "Verse actions, search, Verse of the Day & feedback",
-      id: "Aksi ayat, pencarian, Ayat Hari Ini & saran",
-      ja: "節の操作・検索・今日の節・ご意見",
-    },
-    description: {
-      en: "Copy, share, bookmark, and suggest a correction on every verse. Plus surah search, jump to verse, Verse of the Day on the home page, a suggestion form for this website, and separate font sizes for website text and Qur'an verses.",
-      id: "Salin, bagikan, bookmark, dan usulkan koreksi di setiap ayat. Ditambah pencarian surat, lompat ke ayat, Ayat Hari Ini di beranda, form saran website, dan ukuran font terpisah untuk teks website dan ayat Qur'an.",
-      ja: "各節でコピー・共有・ブックマーク・修正提案が可能に。スーラ検索、節への移動、ホームの「今日の節」、サイトへのご意見フォーム、ウェブ文字とクルアーン節のフォントサイズ分離も追加しました。",
-    },
-  },
-  {
-    id: "quranenc-islamiccontent-source",
-    date: "2026-12-27",
-    tag: "api",
-    title: {
-      en: "QuranEnc API via Islamic Content",
-      id: "API QuranEnc via Islamic Content",
-      ja: "Islamic Content 経由の QuranEnc API",
-    },
-    description: {
-      en: "Translation data comes from QuranEnc via the Islamic Content developer portal (dev.islamiccontent.org). The API address stays https://quranenc.com/api/v1.",
-      id: "Data terjemahan berasal dari QuranEnc melalui portal pengembang Islamic Content (dev.islamiccontent.org). Alamat API tetap https://quranenc.com/api/v1.",
-      ja: "翻訳データは Islamic Content 開発者ポータル（dev.islamiccontent.org）経由で QuranEnc から取得します。API アドレスは https://quranenc.com/api/v1 のままです。",
-    },
-  },
-  {
-    id: "copy-install-app-fixes",
-    date: "2026-12-27",
-    tag: "fix",
-    title: {
-      en: "Install App button & copy fixes",
-      id: "Tombol Instal Aplikasi & perbaikan teks",
-      ja: "インストールボタンと文言の修正",
-    },
-    description: {
-      en: "An Install App button now appears in settings when the browser supports it, and some text on the home page and other pages was fixed.",
-      id: "Tombol Instal Aplikasi kini muncul di Pengaturan saat browser mendukung, dan beberapa teks di beranda serta halaman lain diperbaiki.",
-      ja: "対応ブラウザでは設定に「アプリをインストール」ボタンが表示されます。ホーム画面やその他のページの文言も修正しました。",
-    },
-  },
-  {
-    id: "major-overhaul-nextjs16-quranenc",
-    date: "2026-12-27",
-    tag: "feature",
-    title: {
-      en: "Major update: new look & QuranEnc translations",
-      id: "Pembaruan besar: tampilan baru & terjemahan QuranEnc",
-      ja: "大幅リニューアル: 新しいデザインと QuranEnc 翻訳",
-    },
-    description: {
-      en: "The app was rebuilt with a modern look, QuranEnc translations in English, Indonesian (including Kemenag), and Japanese, last-read tracking, settings, and offline support.",
-      id: "Aplikasi dibangun ulang dengan tampilan modern, terjemahan QuranEnc dalam Bahasa Inggris, Indonesia (termasuk Kemenag), dan Jepang, fitur terakhir dibaca, pengaturan, dan dukungan offline.",
-      ja: "モダンなデザインで作り直し、QuranEnc の英語・インドネシア語（Kemenag 版含む）・日本語翻訳、最後に読んだ箇所、設定、オフライン対応を追加しました。",
+      en: "Modern new look with QuranEnc translations in English, Indonesian (including Kemenag), and Japanese via the Islamic Content portal (dev.islamiccontent.org). The home page now shows Verse of the Day; Last Read is only on Read Qur'an; Bookmarks only on the Bookmarks page. Every verse has copy, share, bookmark, and suggest a correction (sent straight to QuranEnc). Also: surah search, jump to verse, a Settings page (separate font sizes for website text and Qur'an verses, plus an Install App button), a floating mobile bottom navbar, .ldquran backup & restore of all data, a website suggestion form on the About page, and this Update Log page. Pages now use optimized server rendering (SSR): translation data can refresh without rebuilding the app while pages stay fast.",
+      id: "Tampilan baru yang modern dengan terjemahan QuranEnc dalam Bahasa Inggris, Indonesia (termasuk Kemenag), dan Jepang dari portal Islamic Content (dev.islamiccontent.org). Beranda kini menampilkan Ayat Hari Ini; Terakhir Dibaca hanya di halaman Baca Qur'an; Bookmark hanya di halaman Bookmark. Di setiap ayat ada tombol salin, bagikan, bookmark, dan usulkan koreksi (langsung ke QuranEnc). Ada pencarian surat, lompat ke ayat, halaman Pengaturan (ukuran font terpisah untuk teks website dan ayat Qur'an, plus tombol Instal Aplikasi), navbar mobile mengambang di bawah, backup & restore semua data lewat file .ldquran, form saran website di halaman Tentang, serta halaman Log Pembaruan ini. Halaman kini memakai SSR teroptimasi: data terjemahan bisa diperbarui tanpa memperbarui aplikasi dan halaman tetap cepat.",
+      ja: "モダンな新しいデザインと、Islamic Content ポータル（dev.islamiccontent.org）経由の QuranEnc による英語・インドネシア語（Kemenag 版含む）・日本語翻訳。ホームには「今日の節」を表示し、「最後に読んだ箇所」は閲覧ページのみ、ブックマークは専用ページのみに。各節でコピー・共有・ブックマーク・修正提案（QuranEnc へ直接送信）が可能です。スーラ検索、節への移動、設定ページ（ウェブ文字とクルアーン節のフォントサイズ分離、アプリのインストールボタン付き）、モバイル下部のフローティングナビ、.ldquran による全データのバックアップと復元、概要ページのサイト改善フォーム、この更新履歴ページも追加しました。ページは最適化されたサーバー描画（SSR）になり、アプリを再ビルドせずに翻訳データを更新でき、読み込みも高速です。",
     },
   },
   {
