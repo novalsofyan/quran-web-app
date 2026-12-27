@@ -83,7 +83,7 @@ export default async function VerseOfTheDay({
             href={`/quran-apps/${nomorSurat}#ayat-${nomorAyat}`}
             className="text-sm font-semibold text-green-700 transition-all duration-300 hover:-translate-x-0.5 hover:text-green-900 dark:text-green-300 dark:hover:text-green-100"
           >
-            {strings.verseOfDayRead} →
+            {strings.verseOfDayRead}
           </Link>
         </div>
       </div>

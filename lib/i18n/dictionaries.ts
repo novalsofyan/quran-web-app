@@ -385,7 +385,7 @@ const en: UIStrings = {
   versesLabel: (n) => `${n} verses`,
   readSurah: "Read Surah",
 
-  detailBack: "← Back to Surah List",
+  detailBack: "Back to Surah List",
   surahNumber: (n) => `Surah ${n}`,
   translationChip: "Translation options",
   uthmaniChip: "Uthmani Hafs v20 text",
@@ -430,7 +430,7 @@ const en: UIStrings = {
   installApp: "Install App",
 
   lastReadTitle: "Continue Reading",
-  lastReadContinue: "Continue Reading →",
+  lastReadContinue: "Continue Reading",
   lastReadSurah: (n) => `Surah ${n} of the Qur'an.`,
   lastReadAyat: (n) => `Verse ${n}`,
   lastReadBadge: "Last read",
@@ -455,7 +455,7 @@ const en: UIStrings = {
   bookmarksEmptyTitle: "No bookmarked verses yet",
   bookmarksEmptyDesc:
     "Open any surah and tap “Bookmark verse” under a verse to save it here. Bookmarks are stored on this device.",
-  bookmarksStartReading: "Start reading →",
+  bookmarksStartReading: "Start reading",
   removeBookmark: "Remove bookmark",
   correctionToggle: "Suggest a correction",
   correctionNoteLabel: "Correction note",
@@ -492,7 +492,7 @@ const en: UIStrings = {
   homeBackupTitle: "Back up your settings",
   homeBackupDesc:
     "You can export and import all your data — settings, bookmarks, and last read — as one .ldquran file on the Settings page.",
-  homeBackupCta: "Open Settings →",
+  homeBackupCta: "Open Settings",
   homeDataSource:
     "Data source: Qur'an text & translations from the open QuranEnc API via the Islamic Content portal",
 
@@ -664,7 +664,7 @@ const id: UIStrings = {
   versesLabel: (n) => `${n} ayat`,
   readSurah: "Baca Surat",
 
-  detailBack: "← Kembali ke Daftar Surat",
+  detailBack: "Kembali ke Daftar Surat",
   surahNumber: (n) => `Surat ke-${n}`,
   translationChip: "Pilihan Bahasa Terjemahan",
   uthmaniChip: "Teks Uthmani Hafs v20",
@@ -709,7 +709,7 @@ const id: UIStrings = {
   installApp: "Instal Aplikasi",
 
   lastReadTitle: "Terakhir Dibaca",
-  lastReadContinue: "Lanjutkan Membaca →",
+  lastReadContinue: "Lanjutkan Membaca",
   lastReadSurah: (n) => `Surat ke-${n} dari daftar Al-Qur'an.`,
   lastReadAyat: (n) => `Ayat ${n}`,
   lastReadBadge: "Terakhir dibaca",
@@ -734,7 +734,7 @@ const id: UIStrings = {
   bookmarksEmptyTitle: "Belum ada ayat yang di-bookmark",
   bookmarksEmptyDesc:
     "Buka surat mana pun lalu tekan tombol “Bookmark ayat” di bawah ayat untuk menyimpannya di sini. Bookmark tersimpan di perangkat ini.",
-  bookmarksStartReading: "Mulai baca →",
+  bookmarksStartReading: "Mulai baca",
   removeBookmark: "Hapus bookmark",
   correctionToggle: "Usulkan koreksi",
   correctionNoteLabel: "Catatan koreksi",
@@ -771,7 +771,7 @@ const id: UIStrings = {
   homeBackupTitle: "Cadangkan pengaturanmu",
   homeBackupDesc:
     "Kamu bisa mengekspor dan mengimpor semua data — pengaturan, bookmark, dan terakhir dibaca — dalam satu file .ldquran di halaman Pengaturan.",
-  homeBackupCta: "Buka Pengaturan →",
+  homeBackupCta: "Buka Pengaturan",
   homeDataSource:
     "Sumber data: teks & terjemahan Al-Qur'an dari API terbuka QuranEnc via portal Islamic Content",
 
@@ -943,7 +943,7 @@ const ja: UIStrings = {
   versesLabel: (n) => `${n} 節`,
   readSurah: "スーラを読む",
 
-  detailBack: "← スーラ一覧に戻る",
+  detailBack: "スーラ一覧に戻る",
   surahNumber: (n) => `スーラ第${n}章`,
   translationChip: "翻訳オプション",
   uthmaniChip: "ウスマーニー版ハフス v20",
@@ -987,7 +987,7 @@ const ja: UIStrings = {
   installApp: "アプリをインストール",
 
   lastReadTitle: "最後に読んだ箇所",
-  lastReadContinue: "続きを読む →",
+  lastReadContinue: "続きを読む",
   lastReadSurah: (n) => `クルアーン第${n}章です。`,
   lastReadAyat: (n) => `${n} 節`,
   lastReadBadge: "最後に読んだ箇所",
@@ -1012,7 +1012,7 @@ const ja: UIStrings = {
   bookmarksEmptyTitle: "ブックマークした節はまだありません",
   bookmarksEmptyDesc:
     "好きなスーラを開き、節の下にある「節をブックマーク」ボタンを押すとここに保存されます。ブックマークはこの端末に保存されます。",
-  bookmarksStartReading: "読み始める →",
+  bookmarksStartReading: "読み始める",
   removeBookmark: "ブックマークを削除",
   correctionToggle: "修正を提案",
   correctionNoteLabel: "修正メモ",
@@ -1049,7 +1049,7 @@ const ja: UIStrings = {
   homeBackupTitle: "設定をバックアップ",
   homeBackupDesc:
     "設定・ブックマーク・最後に読んだ箇所のすべてのデータを、設定ページで .ldquran ファイル1つにエクスポート／インポートできます。",
-  homeBackupCta: "設定を開く →",
+  homeBackupCta: "設定を開く",
   homeDataSource:
     "データ提供: クルアーン本文と翻訳は Islamic Content ポータル経由のオープン API「QuranEnc」",
 
