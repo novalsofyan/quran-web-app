@@ -24,12 +24,9 @@ export interface UIStrings {
   navSettings: string;
   navBookmarks: string;
   navChangelog: string;
-  navHomeShort: string;
-  navReadShort: string;
-  navBookmarksShort: string;
-  navChangelogShort: string;
-  navAboutShort: string;
-  navSettingsShort: string;
+  menuTitle: string;
+  openMenu: string;
+  closeMenu: string;
 
   changelogEyebrow: string;
   changelogTitle: string;
@@ -187,12 +184,9 @@ const en: UIStrings = {
   navSettings: "Settings",
   navBookmarks: "Bookmarks",
   navChangelog: "Updates",
-  navHomeShort: "Home",
-  navReadShort: "Read",
-  navBookmarksShort: "Bookmark",
-  navChangelogShort: "Updates",
-  navAboutShort: "About",
-  navSettingsShort: "Settings",
+  menuTitle: "Menu",
+  openMenu: "Open menu",
+  closeMenu: "Close menu",
 
   changelogEyebrow: "Changelog",
   changelogTitle: "Update Log",
@@ -383,12 +377,9 @@ const id: UIStrings = {
   navSettings: "Pengaturan",
   navBookmarks: "Bookmark",
   navChangelog: "Pembaruan",
-  navHomeShort: "Home",
-  navReadShort: "Baca",
-  navBookmarksShort: "Bookmark",
-  navChangelogShort: "Pembaruan",
-  navAboutShort: "Tentang",
-  navSettingsShort: "Setelan",
+  menuTitle: "Menu",
+  openMenu: "Buka menu",
+  closeMenu: "Tutup menu",
 
   changelogEyebrow: "Riwayat Versi",
   changelogTitle: "Log Pembaruan",
@@ -579,12 +570,9 @@ const ja: UIStrings = {
   navSettings: "設定",
   navBookmarks: "ブックマーク",
   navChangelog: "更新履歴",
-  navHomeShort: "ホーム",
-  navReadShort: "読む",
-  navBookmarksShort: "ブックマーク",
-  navChangelogShort: "更新",
-  navAboutShort: "概要",
-  navSettingsShort: "設定",
+  menuTitle: "メニュー",
+  openMenu: "メニューを開く",
+  closeMenu: "メニューを閉じる",
 
   changelogEyebrow: "更新履歴",
   changelogTitle: "アップデートログ",

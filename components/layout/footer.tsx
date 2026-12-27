@@ -12,7 +12,9 @@ export default async function Footer() {
         <p className="mt-1 text-xs text-green-300">{strings.footerTagline}</p>
       </div>
       <div className="border-t border-white/10">
-        <p className="mx-auto w-full max-w-6xl px-4 py-4 text-center text-xs text-green-300 sm:px-6 md:text-left">
+        {/* pb-24 di mobile memberi ruang untuk tombol hamburger melayang
+            (kanan bawah) agar tidak menutupi teks footer. */}
+        <p className="mx-auto w-full max-w-6xl px-4 pt-4 pb-24 text-center text-xs text-green-300 sm:px-6 md:pb-4 md:text-left">
           &copy; <FooterYear /> Lucid Dreamworks Dev ☕.
         </p>
       </div>

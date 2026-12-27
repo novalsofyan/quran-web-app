@@ -74,8 +74,6 @@ export default function RootLayout({
           <Suspense fallback={null}>
             <Footer />
           </Suspense>
-          {/* Ruang untuk navigasi mobile mengambang di bagian bawah. */}
-          <div aria-hidden="true" className="h-28 shrink-0 md:hidden" />
         </div>
       </body>
     </html>
