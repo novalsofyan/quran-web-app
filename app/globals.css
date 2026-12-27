@@ -51,6 +51,29 @@
   textarea {
     resize: vertical;
   }
+
+  /* Semua elemen yang bisa diklik/dipilih menunjukkan kursor pointer;
+     elemen nonaktif tetap menunjukkan kursor not-allowed. */
+  a[href],
+  button:not(:disabled),
+  summary,
+  select,
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="file"],
+  [role="button"]:not([aria-disabled="true"]),
+  [role="option"],
+  [role="radio"],
+  [role="tab"],
+  [role="menuitem"],
+  label[for] {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
 }
 
 @layer components {
