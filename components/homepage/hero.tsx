@@ -98,6 +98,47 @@ export default function Hero({
           (/quran-apps dan /bookmarks) agar beranda tidak redundan. */}
       <VerseOfTheDay locale={locale} strings={strings} />
 
+      {/* Info agar pengguna aware bisa backup/import semua data (.ldquran). */}
+      <section
+        aria-label={strings.homeBackupTitle}
+        className="animate-fade-up mx-auto w-full max-w-6xl px-4 pb-14 sm:px-6"
+      >
+        <div className="flex flex-col items-start gap-4 rounded-3xl border border-green-900/10 bg-green-50/70 p-6 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-7 dark:border-white/10 dark:bg-neutral-900">
+          <div className="flex items-start gap-4">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-green-700 text-white">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="h-5 w-5"
+                aria-hidden="true"
+              >
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <path d="m7 10 5 5 5-5" />
+                <path d="M12 15V3" />
+              </svg>
+            </span>
+            <div>
+              <h2 className="text-base font-bold text-green-950 sm:text-lg dark:text-white">
+                {strings.homeBackupTitle}
+              </h2>
+              <p className="mt-1 text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">
+                {strings.homeBackupDesc}
+              </p>
+            </div>
+          </div>
+          <Link
+            href="/settings#backup"
+            className="btn-secondary shrink-0"
+          >
+            {strings.homeBackupCta}
+          </Link>
+        </div>
+      </section>
+
       <section
         aria-label={strings.heroBadge}
         className="border-y border-green-900/10 bg-white dark:border-white/10 dark:bg-neutral-900"
