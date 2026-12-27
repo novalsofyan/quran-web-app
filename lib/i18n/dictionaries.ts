@@ -136,6 +136,7 @@ export interface UIStrings {
   aboutTechTitle: string;
   aboutFontLine: string;
   aboutApiLine: string;
+  aboutLocationLine: string;
 
   footerTagline: string;
 
@@ -320,7 +321,7 @@ const en: UIStrings = {
   shalatSearchPlaceholder: "Type a city name…",
   shalatSearchButton: "Search",
   shalatSearchHint:
-    "Search a city to set prayer times and the qibla direction. Results come from Open-Meteo Geocoding.",
+    "Search a city to set prayer times and the qibla direction.",
   shalatSearching: "Searching…",
   shalatNotFound: "No city found. Try another name.",
   shalatSearchError: "Search failed. Please try again.",
@@ -401,6 +402,8 @@ const en: UIStrings = {
   aboutTechTitle: "🚀 Technologies Used",
   aboutFontLine: "Qur'an verse font: Uthmani Hafs v20 (KFGQPC) from QuranEnc",
   aboutApiLine: "API: QuranEnc service via the Islamic Content developer portal — dev.islamiccontent.org (English, Indonesian & Japanese translations)",
+  aboutLocationLine:
+    "Location: city search by Open-Meteo Geocoding; GPS place names by BigDataCloud",
 
   footerTagline:
     "Read the Qur'an with Uthmani Hafs v20 text & English, Indonesian, or Japanese translations.",
@@ -594,7 +597,7 @@ const id: UIStrings = {
   shalatSearchPlaceholder: "Ketik nama kota…",
   shalatSearchButton: "Cari",
   shalatSearchHint:
-    "Cari kota untuk mengatur jadwal shalat dan arah kiblat. Hasil berasal dari Open-Meteo Geocoding.",
+    "Cari kota untuk mengatur jadwal shalat dan arah kiblat.",
   shalatSearching: "Mencari…",
   shalatNotFound: "Kota tidak ditemukan. Coba nama lain.",
   shalatSearchError: "Pencarian gagal. Coba lagi nanti.",
@@ -675,6 +678,8 @@ const id: UIStrings = {
   aboutTechTitle: "🚀 Teknologi yang digunakan",
   aboutFontLine: "Font ayat Qur'an: Uthmani Hafs v20 (KFGQPC) dari QuranEnc",
   aboutApiLine: "API: layanan QuranEnc via portal pengembang Islamic Content — dev.islamiccontent.org (terjemahan Inggris, Indonesia & Jepang)",
+  aboutLocationLine:
+    "Lokasi: pencarian kota oleh Open-Meteo Geocoding; nama tempat GPS oleh BigDataCloud",
 
   footerTagline:
     "Baca Al-Qur'an dengan teks Uthmani Hafs v20 & terjemahan Inggris, Indonesia & Jepang.",
@@ -868,7 +873,7 @@ const ja: UIStrings = {
   shalatSearchPlaceholder: "都市名を入力…",
   shalatSearchButton: "検索",
   shalatSearchHint:
-    "都市を検索して礼拝時刻とキブラの方向を設定します。結果は Open-Meteo Geocoding から取得します。",
+    "都市を検索して礼拝時刻とキブラの方向を設定します。",
   shalatSearching: "検索中…",
   shalatNotFound: "都市が見つかりません。別の名前で試してください。",
   shalatSearchError: "検索に失敗しました。もう一度お試しください。",
@@ -948,6 +953,8 @@ const ja: UIStrings = {
   aboutTechTitle: "🚀 使用技術",
   aboutFontLine: "節のフォント: QuranEnc のウスマーニー版ハフス v20（KFGQPC）",
   aboutApiLine: "API: Islamic Content 開発者ポータル経由の QuranEnc サービス（dev.islamiccontent.org）（英語・インドネシア語・日本語の翻訳）",
+  aboutLocationLine:
+    "位置情報: 都市検索は Open-Meteo Geocoding、GPS の地名は BigDataCloud",
 
   footerTagline:
     "ウスマーニー版ハフス v20 の原典と、英語・インドネシア語・日本語の翻訳でクルアーンを読めます。",

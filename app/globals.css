@@ -27,6 +27,30 @@
   ::selection {
     @apply bg-green-200 text-green-950;
   }
+
+  /* Hilangkan kontrol bawaan browser pada input agar tampilannya seragam
+     dengan tema hijau aplikasi (spinner angka & tombol silang pencarian). */
+  input[type="search"]::-webkit-search-cancel-button,
+  input[type="search"]::-webkit-search-decoration {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    margin: 0;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  input[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+
+  textarea {
+    resize: vertical;
+  }
 }
 
 @layer components {
