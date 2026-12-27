@@ -24,7 +24,6 @@ import {
   formatCountdown,
   formatLongDate,
   formatTime,
-  localeToIntl,
   lookupTimeZone,
   type PrayerMethod,
 } from "@/lib/shalat/time";
@@ -35,7 +34,6 @@ import {
   type SavedManualLocation,
 } from "@/lib/shalat/location-storage";
 import { formatPlace } from "@/lib/shalat/display";
-import { reverseGeocode } from "@/lib/shalat/google-maps";
 import QiblaCompass from "./qibla-compass";
 import LocationPicker from "./location-picker";
 
@@ -118,7 +116,6 @@ export default function ShalatClient({
 }) {
   const locale = useLocale();
   const strings = dictionaries[locale];
-  const intlLocale = localeToIntl(locale);
 
   // `mounted` = false di server/hidrasi (tampil Jakarta "Default"), true
   // setelah mount di client sehingga lokasi tersimpan/IP bisa dibaca tanpa
@@ -189,19 +186,18 @@ export default function ShalatClient({
       return;
     }
     navigator.geolocation.getCurrentPosition(
-      async (position) => {
+      (position) => {
         const lat = position.coords.latitude;
         const lng = position.coords.longitude;
-        const name = await reverseGeocode(lat, lng, intlLocale);
-        // Lokasi GPS tidak disimpan sebagai pilihan user; pilihan manual
+        // Lokasi GPS tidak disimpan sebagai pilihan user; pilihan kota
         // yang lama dihapus karena user eksplisit meminta GPS.
         clearSavedLocation();
         setManualOverride(null);
         setGpsOverride({
           lat,
           lng,
-          city: name?.city ?? "",
-          country: name?.country ?? "",
+          city: "",
+          country: "",
           source: "gps",
         });
         setGpsStatus("idle");
@@ -236,7 +232,12 @@ export default function ShalatClient({
     setGpsOverride(null);
   };
 
-  const placeName = formatPlace(location, locale);
+  // GPS tampil sebagai "Lokasiku" + koordinat; sumber lain memakai nama
+  // kota (atau koordinat bila nama gagal didapat).
+  const placeName =
+    location.source === "gps"
+      ? `${strings.shalatGpsPlace} (${location.lat.toFixed(5)}, ${location.lng.toFixed(5)})`
+      : formatPlace(location, locale);
   const gpsMessage =
     gpsStatus === "loading"
       ? strings.shalatGpsLoading
