@@ -292,7 +292,11 @@ export default function SettingsPanel({
         />
       </section>
 
-      <section aria-label={strings.backupTitle} className={cardClassName}>
+      <section
+        id="backup"
+        aria-label={strings.backupTitle}
+        className={`${cardClassName} scroll-mt-28`}
+      >
         <h2 className={headingClassName}>{strings.backupTitle}</h2>
         <div className="mt-4">
           <DataBackup />
