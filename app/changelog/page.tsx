@@ -147,20 +147,6 @@ async function ChangelogContent({
               <p className="mt-2 text-sm leading-relaxed text-neutral-600 sm:text-base dark:text-neutral-300">
                 {entry.description[locale]}
               </p>
-
-              <div className="mt-4 flex flex-wrap items-center gap-1.5">
-                {entry.commits.map((hash) => (
-                  <a
-                    key={hash}
-                    href={`https://github.com/novalsofyan/quran-web-app/commit/${hash}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="rounded-full bg-neutral-100 px-2.5 py-1 font-mono text-[11px] text-neutral-600 transition-colors duration-300 hover:bg-green-50 hover:text-green-800 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-green-950 dark:hover:text-green-300"
-                  >
-                    {hash}
-                  </a>
-                ))}
-              </div>
             </article>
           </li>
         ))}
