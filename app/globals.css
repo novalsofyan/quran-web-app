@@ -1,11 +1,42 @@
 @import "tailwindcss";
 
+/* Dark mode berbasis kelas `.dark` di <html> (switcher tema), bukan
+   hanya mengikuti prefers-color-scheme media query. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   --background: #f6f9f6;
   --foreground: #1c2b21;
   /* Skala font ayat Qur'an saja (diatur di Pengaturan, terpisah dari
      skala font website yang diterapkan ke font-size root/rem). */
   --ayat-font-scale: 1;
+}
+
+/* Palet dark mode: abu gelap kehijauan, bukan hitam pekat. */
+.dark {
+  color-scheme: dark;
+  --background: #141c18;
+  --foreground: #e3eae5;
+  --color-white: #e3eae5;
+  --color-neutral-50: #e3eae5;
+  --color-neutral-100: #e3eae5;
+  --color-neutral-200: #d2dcd5;
+  --color-neutral-300: #bac9bf;
+  --color-neutral-400: #9daea3;
+  --color-neutral-500: #9daea3;
+  --color-neutral-600: #7e9085;
+  --color-neutral-700: #2c3a32;
+  --color-neutral-800: #222d27;
+  --color-neutral-900: #1c2621;
+  --color-neutral-950: #141c18;
+  --color-green-300: #5cbf82;
+  --color-green-400: #5cbf82;
+  --color-green-500: #5cbf82;
+  --color-green-600: #4fae73;
+  --color-green-700: #2e6b4c;
+  --color-green-800: #265a40;
+  --color-green-900: #1b2a22;
+  --color-green-950: #131c17;
 }
 
 @theme inline {

@@ -19,6 +19,8 @@ export interface Settings {
   translationKey?: string;
   /** Bahasa antarmuka aplikasi. */
   locale?: Locale;
+  /** Tema tampilan: ikuti perangkat (default), terang, atau gelap. */
+  theme?: "system" | "light" | "dark";
 }
 
 export const SETTINGS_STORAGE_KEY = "quran-web:settings";

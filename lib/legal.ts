@@ -37,7 +37,7 @@ export const LEGAL: Record<Locale, { privacy: LegalDocument; terms: LegalDocumen
             "The following data stays in your browser on this device and is not sent to our servers:",
           ],
           bullets: [
-            "localStorage key `quran-web:settings` — app language, website and Qur'an font sizes, and translation choice. Kept until you change or clear it.",
+            "localStorage key `quran-web:settings` — app language, theme (follow device, light, or dark), website and Qur'an font sizes, and translation choice. Kept until you change or clear it.",
             "Cookies `quran-locale` and `quran-translation` — language and translation selected for server rendering. They expire after 1 year and can be deleted in your browser settings.",
             "localStorage key `quran-web:bookmarks` — bookmarked verses, a short translation snippet, and the save time. Kept until you remove the bookmark or clear site data.",
             "localStorage key `quran-web:last-read` — the surah and verse you save with the “Save last read” button, plus the time. Saved only when you press that button, never automatically. Kept until you clear it or clear site data.",
@@ -160,7 +160,7 @@ export const LEGAL: Record<Locale, { privacy: LegalDocument; terms: LegalDocumen
             "Data berikut tetap di browser pada perangkat ini dan tidak dikirim ke server kami:",
           ],
           bullets: [
-            "localStorage `quran-web:settings` — bahasa aplikasi, ukuran font website dan ayat Qur'an, serta pilihan terjemahan. Tersimpan sampai kamu mengubah atau menghapusnya.",
+            "localStorage `quran-web:settings` — bahasa aplikasi, tema (ikut perangkat, terang, atau gelap), ukuran font website dan ayat Qur'an, serta pilihan terjemahan. Tersimpan sampai kamu mengubah atau menghapusnya.",
             "Cookie `quran-locale` dan `quran-translation` — bahasa dan terjemahan yang dipilih untuk render di server. Masa berlaku 1 tahun dan bisa dihapus lewat pengaturan browser.",
             "localStorage `quran-web:bookmarks` — ayat yang di-bookmark, cuplikan terjemahan singkat, dan waktu simpan. Tersimpan sampai kamu menghapus bookmark atau data situs.",
             "localStorage `quran-web:last-read` — surat dan ayat yang kamu simpan lewat tombol “Simpan terakhir baca” beserta waktunya. Hanya disimpan saat tombol itu ditekan, tidak pernah otomatis. Tersimpan sampai kamu menghapusnya atau menghapus data situs.",
@@ -283,7 +283,7 @@ export const LEGAL: Record<Locale, { privacy: LegalDocument; terms: LegalDocumen
             "次のデータはこの端末のブラウザ内に残り、当方のサーバーには送信されません:",
           ],
           bullets: [
-            "localStorage `quran-web:settings` — アプリの言語、ウェブサイトとクルアーン本文の文字サイズ、翻訳の選択。変更または削除するまで保持されます。",
+            "localStorage `quran-web:settings` — アプリの言語、テーマ（端末に合わせる・ライト・ダーク）、ウェブサイトとクルアーン本文の文字サイズ、翻訳の選択。変更または削除するまで保持されます。",
             "Cookie `quran-locale` と `quran-translation` — サーバー描画用に選んだ言語と翻訳。有効期限は1年で、ブラウザ設定から削除できます。",
             "localStorage `quran-web:bookmarks` — ブックマークした節、翻訳の短い抜粋、保存時刻。ブックマークを外すかサイトデータを消去するまで保持されます。",
             "localStorage `quran-web:last-read` — 「最後に読んだ箇所に保存」ボタンで保存したスーラと節、時刻。ボタンを押したときだけ保存され、自動保存はしません。削除するかサイトデータを消去するまで保持されます。",

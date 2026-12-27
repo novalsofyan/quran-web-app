@@ -6,6 +6,7 @@ import "./globals.css";
 import Navbar from "@/components/layout/navbar";
 import Footer from "@/components/layout/footer";
 import ServiceWorkerRegister from "@/components/service-worker-register";
+import ThemeSync from "@/components/theme-sync";
 
 const poppins = Poppins({
   variable: "--font-poppins",
@@ -63,9 +64,10 @@ export default function RootLayout({
       <body className="font-sans antialiased">
         {/* Terapkan ukuran font tersimpan sebelum paint pertama agar tidak kedip. */}
         <Script id="font-scale-init" strategy="beforeInteractive">
-          {`try{var s=JSON.parse(window.localStorage.getItem("quran-web:settings")||"{}");if(s.fontScale){document.documentElement.style.fontSize=(16*s.fontScale)+"px"}if(s.ayatFontScale){document.documentElement.style.setProperty("--ayat-font-scale",String(s.ayatFontScale))}}catch(e){}`}
+          {`try{var s=JSON.parse(window.localStorage.getItem("quran-web:settings")||"{}");var d=s.theme==="dark"||(s.theme!=="light"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d);document.documentElement.style.colorScheme=d?"dark":"light";if(s.fontScale){document.documentElement.style.fontSize=(16*s.fontScale)+"px"}if(s.ayatFontScale){document.documentElement.style.setProperty("--ayat-font-scale",String(s.ayatFontScale))}}catch(e){}`}
         </Script>
         <ServiceWorkerRegister />
+        <ThemeSync />
         <div className="flex min-h-dvh flex-col">
           <Navbar />
           {/* Ruang untuk header fixed (h-16) agar konten tidak tertutup. */}

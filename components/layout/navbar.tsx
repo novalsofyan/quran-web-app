@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { dictionaries } from "@/lib/i18n/dictionaries";
 import { useLocale } from "@/lib/i18n/client";
+import ThemeToggle from "./theme-toggle";
 
 function isActive(pathname: string, href: string): boolean {
   const path = href.split("?")[0];
@@ -195,20 +196,21 @@ export default function Navbar() {
             </span>
           </Link>
 
-          <ul className="hidden items-center gap-1 md:flex">
-            {primaryLinks.map((link) => (
-              <li key={link.href}>
-                <Link
-                  href={link.href}
-                  aria-current={isActive(pathname, link.href) ? "page" : undefined}
-                  className={linkClassName(link.href)}
-                >
-                  {link.label}
-                </Link>
-              </li>
-            ))}
-            <li>
-              <div ref={moreRef} className="relative">
+          <div className="flex items-center gap-1">
+            <ul className="hidden items-center gap-1 md:flex">
+              {primaryLinks.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    aria-current={isActive(pathname, link.href) ? "page" : undefined}
+                    className={linkClassName(link.href)}
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+              <li>
+                <div ref={moreRef} className="relative">
                 <button
                   type="button"
                   onClick={() => setIsMoreOpen((open) => !open)}
@@ -263,8 +265,10 @@ export default function Navbar() {
                   ))}
                 </ul>
               </div>
-            </li>
-          </ul>
+              </li>
+            </ul>
+            <ThemeToggle />
+          </div>
         </nav>
       </header>
 

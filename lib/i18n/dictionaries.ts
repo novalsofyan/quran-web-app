@@ -141,6 +141,8 @@ export interface UIStrings {
   footerTagline: string;
 
   settingsTitle: string;
+  themeToLight: string;
+  themeToDark: string;
   settingsEyebrow: string;
   settingsPageTitle: string;
   siteLanguage: string;
@@ -344,6 +346,8 @@ const en: UIStrings = {
     performance: "Performance",
   },
   brandSubtitle: "by Lucid Dreamworks Dev",
+  themeToLight: "Switch to light mode",
+  themeToDark: "Switch to dark mode",
 
   heroBadge: "English, Indonesian & Japanese translations",
   heroTitle: "Read the Qur'an with ease, anytime.",
@@ -474,7 +478,7 @@ const en: UIStrings = {
   backupTitle: "Backup & Move Data",
   backupDesc:
     "Export all app data into one .ldquran file, then import it on another device or browser — no account needed.",
-  backupItems: "Contents: settings (language, font sizes, translation), bookmarks, and last read.",
+  backupItems: "Contents: settings (language, theme, font sizes, translation), bookmarks, and last read.",
   backupExport: "Export .ldquran",
   backupImport: "Import .ldquran",
   backupImportHint: "Importing replaces the data on this device.",
@@ -620,6 +624,8 @@ const id: UIStrings = {
     performance: "Performa",
   },
   brandSubtitle: "Oleh Lucid Dreamworks Dev",
+  themeToLight: "Ganti ke mode terang",
+  themeToDark: "Ganti ke mode gelap",
 
   heroBadge: "Terjemahan Inggris, Indonesia & Jepang",
   heroTitle: "Baca Al-Qur'an dengan tenang, kapan saja.",
@@ -750,7 +756,7 @@ const id: UIStrings = {
   backupTitle: "Cadangkan & Pindahkan Data",
   backupDesc:
     "Ekspor semua data aplikasi ke satu file .ldquran, lalu impor di perangkat atau browser lain — tanpa perlu akun.",
-  backupItems: "Isi: pengaturan (bahasa, ukuran font, terjemahan), bookmark, dan terakhir dibaca.",
+  backupItems: "Isi: pengaturan (bahasa, tema, ukuran font, terjemahan), bookmark, dan terakhir dibaca.",
   backupExport: "Ekspor .ldquran",
   backupImport: "Impor .ldquran",
   backupImportHint: "Impor akan mengganti data di perangkat ini.",
@@ -896,6 +902,8 @@ const ja: UIStrings = {
     performance: "性能",
   },
   brandSubtitle: "Lucid Dreamworks Dev 作",
+  themeToLight: "ライトモードに切り替え",
+  themeToDark: "ダークモードに切り替え",
 
   heroBadge: "英語・インドネシア語・日本語の翻訳",
   heroTitle: "いつでも落ち着いてクルアーンを読めます。",
@@ -1025,7 +1033,7 @@ const ja: UIStrings = {
   backupTitle: "データのバックアップと移行",
   backupDesc:
     "すべてのアプリデータを .ldquran ファイル1つにエクスポートし、別の端末やブラウザでインポートできます — アカウント不要。",
-  backupItems: "内容: 設定（言語・フォントサイズ・翻訳）、ブックマーク、最後に読んだ箇所。",
+  backupItems: "内容: 設定（言語・テーマ・フォントサイズ・翻訳）、ブックマーク、最後に読んだ箇所。",
   backupExport: ".ldquran をエクスポート",
   backupImport: ".ldquran をインポート",
   backupImportHint: "インポートするとこの端末のデータは置き換えられます。",
