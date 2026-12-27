@@ -111,7 +111,7 @@ export default function LocationPicker({
         role="dialog"
         aria-modal="true"
         aria-labelledby="location-dialog-title"
-        className="max-h-[90dvh] w-full max-w-xl overflow-y-auto rounded-t-3xl bg-white p-5 shadow-2xl sm:rounded-3xl sm:p-6 dark:bg-neutral-900"
+        className="animate-fade-up max-h-[90dvh] w-full max-w-xl overflow-y-auto rounded-t-3xl bg-white p-5 shadow-2xl sm:rounded-3xl sm:p-6 dark:bg-neutral-900"
       >
         <div className="flex items-start justify-between gap-4">
           <h2

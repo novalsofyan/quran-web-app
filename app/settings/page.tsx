@@ -31,7 +31,7 @@ async function SettingsContent() {
         </h1>
       </header>
 
-      <div className="animate-fade-up mt-8">
+      <div className="mt-8">
         <SettingsPanel
           translations={translations}
           initialTranslationKey={initialTranslationKey}

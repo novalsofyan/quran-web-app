@@ -92,7 +92,12 @@ async function SuratList({
         <LastReadCard />
       </div>
 
-      <form method="get" action="/quran-apps" className="mt-8 flex flex-wrap items-center gap-2">
+      <form
+        method="get"
+        action="/quran-apps"
+        className="animate-fade-up mt-8 flex flex-wrap items-center gap-2"
+        style={{ animationDelay: "80ms" }}
+      >
         <input
           type="search"
           name="q"
@@ -112,7 +117,7 @@ async function SuratList({
       </form>
 
       {query && hasilPencarian.length === 0 && (
-        <p className="mt-8 text-neutral-600 dark:text-neutral-300">
+        <p className="animate-fade-up mt-8 text-neutral-600 dark:text-neutral-300">
           {strings.searchNoResults(query)}
         </p>
       )}

@@ -84,7 +84,8 @@ async function ChangelogContent({
 
       <nav
         aria-label={strings.changelogFilterLabel}
-        className="mt-6 flex flex-wrap items-center gap-2"
+        className="animate-fade-up mt-6 flex flex-wrap items-center gap-2"
+        style={{ animationDelay: "60ms" }}
       >
         <Link
           href="/changelog"
@@ -117,8 +118,12 @@ async function ChangelogContent({
       </nav>
 
       <ol className="mt-8 space-y-4 border-l-2 border-green-700/20 pl-5 sm:pl-7 dark:border-white/10">
-        {entries.map((entry) => (
-          <li key={entry.id} className="relative">
+        {entries.map((entry, index) => (
+          <li
+            key={entry.id}
+            className="animate-fade-up relative"
+            style={{ animationDelay: `${100 + index * 50}ms` }}
+          >
             <span
               aria-hidden="true"
               className="absolute top-6 -left-[27px] h-3 w-3 rounded-full bg-green-700 ring-4 ring-[#f6f9f6] sm:-left-[35px] dark:ring-neutral-950"

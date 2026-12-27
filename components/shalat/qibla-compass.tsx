@@ -109,7 +109,8 @@ export default function QiblaCompass({
   return (
     <section
       aria-labelledby="qibla-heading"
-      className="rounded-3xl border border-green-900/10 bg-white p-6 shadow-sm sm:p-8 dark:border-white/10 dark:bg-neutral-900"
+      className="animate-fade-up rounded-3xl border border-green-900/10 bg-white p-6 shadow-sm sm:p-8 dark:border-white/10 dark:bg-neutral-900"
+      style={{ animationDelay: "200ms" }}
     >
       <h2
         id="qibla-heading"

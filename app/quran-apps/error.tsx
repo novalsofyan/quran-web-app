@@ -14,7 +14,7 @@ export default function ErrorPage({
   const strings = dictionaries[useLocale()];
 
   return (
-    <main className="mx-auto flex w-full max-w-xl grow flex-col items-center justify-center px-4 py-20 text-center">
+    <main className="animate-fade-up mx-auto flex w-full max-w-xl grow flex-col items-center justify-center px-4 py-20 text-center">
       <h1 className="text-3xl font-bold tracking-tight text-green-950 dark:text-white">
         {strings.errorTitle}
       </h1>
