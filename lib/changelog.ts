@@ -19,7 +19,6 @@ export type ChangelogTag =
   | "ui"
   | "api"
   | "docs"
-  | "pwa"
   | "performance";
 
 export interface ChangelogEntry {
@@ -40,7 +39,6 @@ export const CHANGELOG_TAGS: ChangelogTag[] = [
   "ui",
   "fix",
   "api",
-  "pwa",
   "performance",
 ];
 
@@ -59,9 +57,9 @@ export const CHANGELOG: ChangelogEntry[] = [
       ja: "高速で新しいデータのページ",
     },
     description: {
-      en: "Surah pages are now rendered on the server instead of fully static, so translation data can refresh without rebuilding while the page stays fast.",
-      id: "Halaman surat kini dirender di server, bukan sepenuhnya statis, jadi data terjemahan bisa diperbarui tanpa build ulang sementara halaman tetap cepat.",
-      ja: "スーラページを完全な静的生成からサーバー描画に変更し、再ビルドなしで翻訳データを更新できるようにしました。ページの速さも保ちます。",
+      en: "Surah pages now load fast while translation data can refresh without rebuilding the app.",
+      id: "Halaman surat kini tetap cepat dimuat, dan data terjemahan bisa diperbarui tanpa harus memperbarui aplikasi.",
+      ja: "スーラページは速く読み込まれ、アプリを更新しなくても翻訳データを新しくできます。",
     },
   },
   {
@@ -149,9 +147,9 @@ export const CHANGELOG: ChangelogEntry[] = [
       ja: "Islamic Content 経由の QuranEnc API",
     },
     description: {
-      en: "Translation data comes from the QuranEnc service listed on the Islamic Content developer portal (dev.islamiccontent.org). The API address remains https://quranenc.com/api/v1.",
-      id: "Data terjemahan bersumber dari layanan QuranEnc yang terdaftar di portal pengembang Islamic Content (dev.islamiccontent.org). Alamat API tetap https://quranenc.com/api/v1.",
-      ja: "翻訳データは Islamic Content 開発者ポータル（dev.islamiccontent.org）に掲載の QuranEnc サービスから取得します。API アドレスは https://quranenc.com/api/v1 のままです。",
+      en: "Translation data comes from QuranEnc via the Islamic Content developer portal (dev.islamiccontent.org). The API address stays https://quranenc.com/api/v1.",
+      id: "Data terjemahan berasal dari QuranEnc melalui portal pengembang Islamic Content (dev.islamiccontent.org). Alamat API tetap https://quranenc.com/api/v1.",
+      ja: "翻訳データは Islamic Content 開発者ポータル（dev.islamiccontent.org）経由で QuranEnc から取得します。API アドレスは https://quranenc.com/api/v1 のままです。",
     },
   },
   {
@@ -164,9 +162,9 @@ export const CHANGELOG: ChangelogEntry[] = [
       ja: "インストールボタンと文言の修正",
     },
     description: {
-      en: "An Install App button now appears in settings when the browser supports it, and some text on the home page and server-rendered pages was corrected.",
-      id: "Tombol Instal Aplikasi kini muncul di Pengaturan saat browser mendukung, dan beberapa teks di beranda serta halaman dirender server diperbaiki.",
-      ja: "対応ブラウザでは設定に「アプリをインストール」ボタンが表示されます。ホーム画面とサーバー描画ページの文言も修正しました。",
+      en: "An Install App button now appears in settings when the browser supports it, and some text on the home page and other pages was fixed.",
+      id: "Tombol Instal Aplikasi kini muncul di Pengaturan saat browser mendukung, dan beberapa teks di beranda serta halaman lain diperbaiki.",
+      ja: "対応ブラウザでは設定に「アプリをインストール」ボタンが表示されます。ホーム画面やその他のページの文言も修正しました。",
     },
   },
   {
@@ -185,13 +183,13 @@ export const CHANGELOG: ChangelogEntry[] = [
     },
   },
   {
-    id: "pwa-pnpm",
+    id: "installable-offline",
     date: "2026-01-20",
-    tag: "pwa",
+    tag: "feature",
     title: {
-      en: "Installable app (PWA)",
-      id: "Bisa dipasang & dibuka offline (PWA)",
-      ja: "インストール可能なアプリ（PWA）",
+      en: "Install & read offline",
+      id: "Bisa dipasang & dibaca offline",
+      ja: "インストールしてオフラインで読む",
     },
     description: {
       en: "The app can now be installed on your device and opened offline.",
@@ -249,14 +247,14 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: "2025-07-07",
     tag: "feature",
     title: {
-      en: "Pagination prep & custom font size",
-      id: "Persiapan pagination & ukuran font kustom",
-      ja: "ページネーション準備とカスタムフォントサイズ",
+      en: "Font size control & page navigation",
+      id: "Ukuran font & navigasi halaman",
+      ja: "フォントサイズとページ移動",
     },
     description: {
-      en: "Added a font size control and prepared page navigation for the surah list.",
-      id: "Menambahkan pengatur ukuran font dan menyiapkan navigasi halaman untuk daftar surat.",
-      ja: "フォントサイズ調整を追加し、スーラ一覧のページ移動の準備をしました。",
+      en: "Added a font size control and page navigation for the surah list.",
+      id: "Menambahkan pengatur ukuran font dan navigasi halaman untuk daftar surat.",
+      ja: "フォントサイズ調整と、スーラ一覧のページ移動を追加しました。",
     },
   },
   {
