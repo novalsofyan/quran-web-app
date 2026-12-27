@@ -50,8 +50,16 @@ export default function RootLayout({
   // suppressHydrationWarning: script `font-scale-init` mengubah atribut
   // `style` <html> sebelum hidrasi (pola resmi Next.js "Preventing flash
   // before hydration") sehingga React tidak menganggapnya mismatch.
+  // data-scroll-behavior="smooth": CSS memakai `scroll-behavior: smooth`;
+  // atribut ini memberi tahu Next.js agar menonaktifkan smooth scroll saat
+  // navigasi sehingga pindah menu navbar langsung kembali ke paling atas.
   return (
-    <html lang="en" className={poppins.variable} suppressHydrationWarning>
+    <html
+      lang="en"
+      className={poppins.variable}
+      suppressHydrationWarning
+      data-scroll-behavior="smooth"
+    >
       <body className="font-sans antialiased">
         {/* Terapkan ukuran font tersimpan sebelum paint pertama agar tidak kedip. */}
         <Script id="font-scale-init" strategy="beforeInteractive">

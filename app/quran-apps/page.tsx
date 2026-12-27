@@ -92,20 +92,20 @@ async function SuratList({
         <LastReadCard />
       </div>
 
-      <form method="get" action="/quran-apps" className="mt-8 flex flex-wrap gap-2">
+      <form method="get" action="/quran-apps" className="mt-8 flex flex-wrap items-center gap-2">
         <input
           type="search"
           name="q"
           defaultValue={query}
           placeholder={strings.searchSurahPlaceholder}
           aria-label={strings.searchSurahPlaceholder}
-          className="grow rounded-full border border-green-900/15 bg-white px-5 py-2.5 text-sm text-neutral-800 shadow-sm focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:outline-none dark:border-white/15 dark:bg-neutral-900 dark:text-neutral-100"
+          className="h-10 min-w-0 grow rounded-full border border-green-900/15 bg-white px-4 py-0 text-sm text-neutral-800 shadow-sm focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:outline-none dark:border-white/15 dark:bg-neutral-900 dark:text-neutral-100"
         />
-        <button type="submit" className="btn-primary">
+        <button type="submit" className="btn-primary h-10 px-5 py-0 text-sm">
           {strings.searchSurahButton}
         </button>
         {query && (
-          <Link href="/quran-apps" className="btn-secondary">
+          <Link href="/quran-apps" className="btn-secondary h-10 px-5 py-0 text-sm">
             {strings.clearSearch}
           </Link>
         )}
