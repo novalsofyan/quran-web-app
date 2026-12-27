@@ -131,6 +131,9 @@ async function ChangelogContent({
                 >
                   {entry.date}
                 </time>
+                <span className="rounded-full bg-green-950 px-2.5 py-1 text-[11px] font-bold text-green-50 ring-1 ring-green-700/30 dark:bg-green-300 dark:text-green-950 dark:ring-white/10">
+                  v{entry.version}
+                </span>
                 <span className="rounded-full bg-green-50 px-2.5 py-1 text-[11px] font-semibold text-green-800 ring-1 ring-green-700/15 dark:bg-green-950 dark:text-green-300 dark:ring-white/10">
                   {strings.changelogTags[entry.tag]}
                 </span>
