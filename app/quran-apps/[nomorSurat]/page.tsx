@@ -15,6 +15,7 @@ import {
 } from "@/lib/i18n/dictionaries";
 import { getLocale } from "@/lib/i18n/server";
 import LastReadTracker from "@/components/quran/last-read-tracker";
+import AyatCard from "@/components/quran/ayat-card";
 import AyatActions from "@/components/quran/ayat-actions";
 import JumpToAyat from "@/components/quran/jump-to-ayat";
 
@@ -91,12 +92,10 @@ async function AyatSection({ nomorSurat }: { nomorSurat: number }) {
 
       <ol className="mt-8 space-y-4">
         {surat.ayat.map((ayat) => (
-          <li
+          <AyatCard
             key={ayat.nomorAyat}
-            id={`ayat-${ayat.nomorAyat}`}
-            data-ayat={ayat.nomorAyat}
-            tabIndex={-1}
-            className="scroll-mt-28 rounded-3xl border border-green-900/10 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-green-600/40 hover:shadow-md dark:border-white/10 dark:bg-neutral-900 dark:hover:border-green-500/50"
+            nomorSurat={surat.nomor}
+            nomorAyat={ayat.nomorAyat}
           >
             <div className="flex items-start gap-4">
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-green-700 text-sm font-bold text-white shadow-sm">
@@ -138,7 +137,7 @@ async function AyatSection({ nomorSurat }: { nomorSurat: number }) {
               teksIndonesia={ayat.teksIndonesia}
               translationKey={selected.key}
             />
-          </li>
+          </AyatCard>
         ))}
       </ol>
     </>

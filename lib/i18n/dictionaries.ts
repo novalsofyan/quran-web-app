@@ -162,6 +162,7 @@ export interface UIStrings {
   lastReadContinue: string;
   lastReadSurah: (n: number) => string;
   lastReadAyat: (n: number) => string;
+  lastReadBadge: string;
 
   verseOfDayTitle: string;
   verseOfDayRead: string;
@@ -432,6 +433,7 @@ const en: UIStrings = {
   lastReadContinue: "Continue Reading →",
   lastReadSurah: (n) => `Surah ${n} of the Qur'an.`,
   lastReadAyat: (n) => `Verse ${n}`,
+  lastReadBadge: "Last read",
 
   verseOfDayTitle: "Verse of the Day",
   verseOfDayRead: "Read this verse",
@@ -710,6 +712,7 @@ const id: UIStrings = {
   lastReadContinue: "Lanjutkan Membaca →",
   lastReadSurah: (n) => `Surat ke-${n} dari daftar Al-Qur'an.`,
   lastReadAyat: (n) => `Ayat ${n}`,
+  lastReadBadge: "Terakhir dibaca",
 
   verseOfDayTitle: "Ayat Hari Ini",
   verseOfDayRead: "Baca ayat ini",
@@ -987,6 +990,7 @@ const ja: UIStrings = {
   lastReadContinue: "続きを読む →",
   lastReadSurah: (n) => `クルアーン第${n}章です。`,
   lastReadAyat: (n) => `${n} 節`,
+  lastReadBadge: "最後に読んだ箇所",
 
   verseOfDayTitle: "今日の節",
   verseOfDayRead: "この節を読む",

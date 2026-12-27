@@ -7,7 +7,11 @@ import {
   toggleBookmark,
 } from "@/lib/quran/bookmarks";
 import { submitAyaNote, type NoteActionState } from "@/lib/quran/note-action";
-import { saveLastRead } from "@/lib/quran/last-read";
+import {
+  LAST_READ_EVENT,
+  readLastRead,
+  saveLastRead,
+} from "@/lib/quran/last-read";
 import { dictionaries } from "@/lib/i18n/dictionaries";
 import { useLocale } from "@/lib/i18n/client";
 
@@ -45,7 +49,7 @@ export default function AyatActions({
   const strings = dictionaries[locale];
   const [bookmarked, setBookmarked] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [markedLastRead, setMarkedLastRead] = useState(false);
+  const [isLastRead, setIsLastRead] = useState(false);
   const [showCorrection, setShowCorrection] = useState(false);
   const [noteState, noteAction, notePending] = useActionState<
     NoteActionState,
@@ -70,10 +74,21 @@ export default function AyatActions({
   }, [copied]);
 
   useEffect(() => {
-    if (!markedLastRead) return;
-    const timer = setTimeout(() => setMarkedLastRead(false), 2000);
-    return () => clearTimeout(timer);
-  }, [markedLastRead]);
+    const sync = () => {
+      const lastRead = readLastRead();
+      setIsLastRead(
+        lastRead?.nomorSurat === nomorSurat &&
+          lastRead?.nomorAyat === nomorAyat,
+      );
+    };
+    sync();
+    window.addEventListener(LAST_READ_EVENT, sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener(LAST_READ_EVENT, sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, [nomorSurat, nomorAyat]);
 
   const ayatUrl = () =>
     `${window.location.origin}/quran-apps/${nomorSurat}#ayat-${nomorAyat}`;
@@ -113,7 +128,7 @@ export default function AyatActions({
 
   const handleSaveLastRead = () => {
     saveLastRead({ nomorSurat, namaLatin, nomorAyat });
-    setMarkedLastRead(true);
+    setIsLastRead(true);
   };
 
   const handleBookmark = () => {
@@ -133,13 +148,28 @@ export default function AyatActions({
         <button
           type="button"
           onClick={handleSaveLastRead}
+          aria-pressed={isLastRead}
           className={
-            markedLastRead
+            isLastRead
               ? "inline-flex items-center gap-1.5 rounded-full bg-green-700 px-3 py-1.5 text-xs font-medium text-white transition-all duration-300 hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:outline-none"
               : buttonClassName
           }
         >
-          {markedLastRead ? strings.savedLastRead : strings.saveLastRead}
+          {isLastRead && (
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="h-3.5 w-3.5"
+              aria-hidden="true"
+            >
+              <path d="M20 6 9 17l-5-5" />
+            </svg>
+          )}
+          {isLastRead ? strings.savedLastRead : strings.saveLastRead}
         </button>
         <button type="button" onClick={handleCopy} className={buttonClassName}>
           {copied ? strings.copiedVerse : strings.copyVerse}
