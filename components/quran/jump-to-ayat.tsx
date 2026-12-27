@@ -28,7 +28,7 @@ export default function JumpToAyat({ jumlahAyat }: { jumlahAyat: number }) {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="mt-6 flex flex-wrap items-end gap-2">
+    <form onSubmit={handleSubmit} className="mt-6 flex flex-wrap items-center gap-2">
       <label
         htmlFor="jump-ayat"
         className="text-sm font-semibold text-green-950 dark:text-white"
@@ -44,9 +44,9 @@ export default function JumpToAyat({ jumlahAyat }: { jumlahAyat: number }) {
         value={value}
         onChange={(e) => setValue(e.target.value)}
         placeholder={`1–${jumlahAyat}`}
-        className="w-28 rounded-full border border-green-900/15 bg-white px-4 py-2 text-sm text-neutral-800 focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:outline-none dark:border-white/15 dark:bg-neutral-900 dark:text-neutral-100"
+        className="h-9 w-24 rounded-full border border-green-900/15 bg-white px-3 py-0 text-center text-sm text-neutral-800 focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:outline-none dark:border-white/15 dark:bg-neutral-900 dark:text-neutral-100"
       />
-      <button type="submit" className="btn-primary">
+      <button type="submit" className="btn-primary h-9 px-4 py-0 text-sm">
         {strings.jumpToVerseButton}
       </button>
     </form>
