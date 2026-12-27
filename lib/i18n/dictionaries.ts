@@ -39,7 +39,7 @@ export interface UIStrings {
   changelogAllTags: string;
   changelogLatest: string;
   changelogTags: Record<
-    "feature" | "fix" | "ui" | "api" | "docs" | "pwa" | "performance",
+    "feature" | "fix" | "ui" | "api" | "docs" | "performance",
     string
   >;
   brandSubtitle: string;
@@ -206,7 +206,6 @@ const en: UIStrings = {
     ui: "UI",
     api: "API",
     docs: "Docs",
-    pwa: "PWA",
     performance: "Performance",
   },
   brandSubtitle: "by Lucid Dreamworks Dev",
@@ -401,7 +400,6 @@ const id: UIStrings = {
     ui: "Tampilan",
     api: "API",
     docs: "Dokumentasi",
-    pwa: "PWA",
     performance: "Performa",
   },
   brandSubtitle: "Oleh Lucid Dreamworks Dev",
@@ -596,7 +594,6 @@ const ja: UIStrings = {
     ui: "UI",
     api: "API",
     docs: "ドキュメント",
-    pwa: "PWA",
     performance: "性能",
   },
   brandSubtitle: "Lucid Dreamworks Dev 作",
