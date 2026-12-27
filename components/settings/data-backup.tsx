@@ -23,8 +23,8 @@ type BackupStatus =
 
 /**
  * Export/import semua data lokal aplikasi (pengaturan, bookmark, terakhir
- * dibaca) sebagai satu file `.ldquran`. Murni client-side (Blob download +
- * <input type="file">), jadi bisa dipindah antar perangkat/browser.
+ * dibaca, lokasi tersimpan) sebagai satu file `.ldquran`. Murni client-side
+ * (Blob download + <input type="file">), bisa dipindah antar perangkat/browser.
  */
 export default function DataBackup() {
   const locale = useLocale();

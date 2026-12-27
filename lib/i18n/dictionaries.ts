@@ -142,8 +142,10 @@ export interface UIStrings {
   footerTagline: string;
 
   settingsTitle: string;
-  themeToLight: string;
-  themeToDark: string;
+  themeLabel: string;
+  themeSystem: string;
+  themeLight: string;
+  themeDark: string;
   settingsEyebrow: string;
   settingsPageTitle: string;
   siteLanguage: string;
@@ -350,8 +352,10 @@ const en: UIStrings = {
     performance: "Performance",
   },
   brandSubtitle: "by Lucid Dreamworks Dev",
-  themeToLight: "Switch to light mode",
-  themeToDark: "Switch to dark mode",
+  themeLabel: "Theme",
+  themeSystem: "Follow device",
+  themeLight: "Light",
+  themeDark: "Dark",
 
   heroBadge: "English, Indonesian & Japanese translations",
   heroTitle: "Read the Qur'an with ease, anytime.",
@@ -483,7 +487,7 @@ const en: UIStrings = {
   backupTitle: "Backup & Move Data",
   backupDesc:
     "Export all app data into one .ldquran file, then import it on another device or browser — no account needed.",
-  backupItems: "Contents: settings (language, theme, font sizes, translation), bookmarks, and last read.",
+  backupItems: "Contents: settings (language, theme, font sizes, translation), bookmarks, last read, and saved location.",
   backupExport: "Export .ldquran",
   backupImport: "Import .ldquran",
   backupImportHint: "Importing replaces the data on this device.",
@@ -494,7 +498,7 @@ const en: UIStrings = {
     "This .ldquran file was made by a newer version of the app and cannot be imported yet.",
   homeBackupTitle: "Back up your settings",
   homeBackupDesc:
-    "You can export and import all your data — settings, bookmarks, and last read — as one .ldquran file on the Settings page.",
+    "You can export and import all your data — settings, bookmarks, last read, and saved location — as one .ldquran file on the Settings page.",
   homeBackupCta: "Open Settings",
   homeDataSource:
     "Data source: Qur'an text & translations from the open QuranEnc API via the Islamic Content portal",
@@ -631,8 +635,10 @@ const id: UIStrings = {
     performance: "Performa",
   },
   brandSubtitle: "Oleh Lucid Dreamworks Dev",
-  themeToLight: "Ganti ke mode terang",
-  themeToDark: "Ganti ke mode gelap",
+  themeLabel: "Tema",
+  themeSystem: "Sesuai perangkat",
+  themeLight: "Terang",
+  themeDark: "Gelap",
 
   heroBadge: "Terjemahan Inggris, Indonesia & Jepang",
   heroTitle: "Baca Al-Qur'an dengan tenang, kapan saja.",
@@ -764,7 +770,7 @@ const id: UIStrings = {
   backupTitle: "Cadangkan & Pindahkan Data",
   backupDesc:
     "Ekspor semua data aplikasi ke satu file .ldquran, lalu impor di perangkat atau browser lain — tanpa perlu akun.",
-  backupItems: "Isi: pengaturan (bahasa, tema, ukuran font, terjemahan), bookmark, dan terakhir dibaca.",
+  backupItems: "Isi: pengaturan (bahasa, tema, ukuran font, terjemahan), bookmark, terakhir dibaca, dan lokasi tersimpan.",
   backupExport: "Ekspor .ldquran",
   backupImport: "Impor .ldquran",
   backupImportHint: "Impor akan mengganti data di perangkat ini.",
@@ -775,7 +781,7 @@ const id: UIStrings = {
     "File .ldquran ini dibuat oleh versi aplikasi yang lebih baru sehingga belum bisa diimpor.",
   homeBackupTitle: "Cadangkan pengaturanmu",
   homeBackupDesc:
-    "Kamu bisa mengekspor dan mengimpor semua data — pengaturan, bookmark, dan terakhir dibaca — dalam satu file .ldquran di halaman Pengaturan.",
+    "Kamu bisa mengekspor dan mengimpor semua data — pengaturan, bookmark, terakhir dibaca, dan lokasi tersimpan — dalam satu file .ldquran di halaman Pengaturan.",
   homeBackupCta: "Buka Pengaturan",
   homeDataSource:
     "Sumber data: teks & terjemahan Al-Qur'an dari API terbuka QuranEnc via portal Islamic Content",
@@ -912,8 +918,10 @@ const ja: UIStrings = {
     performance: "性能",
   },
   brandSubtitle: "Lucid Dreamworks Dev 作",
-  themeToLight: "ライトモードに切り替え",
-  themeToDark: "ダークモードに切り替え",
+  themeLabel: "テーマ",
+  themeSystem: "端末に合わせる",
+  themeLight: "ライト",
+  themeDark: "ダーク",
 
   heroBadge: "英語・インドネシア語・日本語の翻訳",
   heroTitle: "いつでも落ち着いてクルアーンを読めます。",
@@ -1044,7 +1052,7 @@ const ja: UIStrings = {
   backupTitle: "データのバックアップと移行",
   backupDesc:
     "すべてのアプリデータを .ldquran ファイル1つにエクスポートし、別の端末やブラウザでインポートできます — アカウント不要。",
-  backupItems: "内容: 設定（言語・テーマ・フォントサイズ・翻訳）、ブックマーク、最後に読んだ箇所。",
+  backupItems: "内容: 設定（言語・テーマ・フォントサイズ・翻訳）、ブックマーク、最後に読んだ箇所、保存した場所。",
   backupExport: ".ldquran をエクスポート",
   backupImport: ".ldquran をインポート",
   backupImportHint: "インポートするとこの端末のデータは置き換えられます。",
@@ -1055,7 +1063,7 @@ const ja: UIStrings = {
     "この .ldquran ファイルは新しいバージョンのアプリで作成されたため、まだインポートできません。",
   homeBackupTitle: "設定をバックアップ",
   homeBackupDesc:
-    "設定・ブックマーク・最後に読んだ箇所のすべてのデータを、設定ページで .ldquran ファイル1つにエクスポート／インポートできます。",
+    "設定・ブックマーク・最後に読んだ箇所・保存した場所のすべてのデータを、設定ページで .ldquran ファイル1つにエクスポート／インポートできます。",
   homeBackupCta: "設定を開く",
   homeDataSource:
     "データ提供: クルアーン本文と翻訳は Islamic Content ポータル経由のオープン API「QuranEnc」",
