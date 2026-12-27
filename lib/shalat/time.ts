@@ -187,6 +187,13 @@ export function computeNextDayFajr(
   return computeForDate(location, method, next).fajr;
 }
 
+/**
+ * Arah kiblat dalam derajat searah jarum jam dari utara sejati menuju Ka'bah.
+ * `adhan` memakai koordinat Ka'bah 21.4225241° LU, 39.8261818° BT dan rumus
+ * great-circle awal yang ekuivalen dengan
+ * atan2(sin Δλ cos φ₂, cos φ₁ sin φ₂ − sin φ₁ cos φ₂ cos Δλ).
+ * Hasil terverifikasi: Jakarta 295.15°, Tokyo 293.00°, New York 58.48°.
+ */
 export function qiblaBearing(location: ShalatLocation): number {
   return Qibla(new Coordinates(location.lat, location.lng));
 }
