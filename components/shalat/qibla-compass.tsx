@@ -15,6 +15,32 @@ interface DeviceOrientationEventWithPermission {
   requestPermission?: () => Promise<"granted" | "denied">;
 }
 
+/** Ilustrasi Ka'bah untuk penanda arah kiblat pada kompas. */
+function KaabaIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 32 32"
+      className={className}
+      aria-hidden="true"
+      focusable="false"
+    >
+      {/* Badan Ka'bah */}
+      <path d="M6 10.5 16 6l10 4.5v15L16 30 6 25.5v-15Z" fill="#171717" />
+      {/* Atap */}
+      <path d="M6 10.5 16 6l10 4.5-10 4.5-10-4.5Z" fill="#292524" />
+      {/* Sabuk kiswah emas */}
+      <path
+        d="M6.5 13.7 16 18l9.5-4.3v2.5L16 20.5l-9.5-4.3v-2.5Z"
+        fill="#d4a017"
+      />
+      {/* Pintu emas */}
+      <path d="M19.8 18.8h3.2v5.5h-3.2z" fill="#f0c54d" />
+      {/* Garis sisi kubus */}
+      <path d="M16 6v24" stroke="#44403c" strokeWidth="0.5" />
+    </svg>
+  );
+}
+
 export default function QiblaCompass({
   location,
   strings,
@@ -25,6 +51,7 @@ export default function QiblaCompass({
   const [status, setStatus] = useState<CompassStatus>("idle");
   const [heading, setHeading] = useState<number | null>(null);
   const bearing = qiblaBearing(location);
+  const displayBearing = ((Math.round(bearing) % 360) + 360) % 360;
 
   const enableCompass = async () => {
     if (typeof window === "undefined" || !("DeviceOrientationEvent" in window)) {
@@ -97,9 +124,9 @@ export default function QiblaCompass({
       <div className="mt-6 flex flex-col items-center gap-6 sm:flex-row sm:items-center sm:gap-8">
         <div
           role="img"
-          aria-label={strings.shalatQiblaFromNorth(
-            String(Math.round(bearing)),
-          )}
+          aria-label={`${strings.shalatQiblaFromNorth(
+            String(displayBearing),
+          )}. ${strings.shalatQiblaKaaba}`}
           className="relative h-44 w-44 shrink-0 rounded-full border-2 border-green-200 bg-green-50 dark:border-white/10 dark:bg-neutral-800"
         >
           {/* Dial kompas: huruf N/E/S/W berputar sesuai arah perangkat. */}
@@ -121,29 +148,37 @@ export default function QiblaCompass({
               W
             </span>
           </div>
-          {/* Penunjuk arah kiblat (dari utara sejati). */}
+          {/* Penunjuk arah kiblat (dari utara sejati): ikon Ka'bah
+              ditempatkan di ujung penunjuk dan selalu tegak. */}
           <div
             className="absolute inset-0 transition-transform duration-200 motion-reduce:transition-none"
             style={{ transform: `rotate(${pointerRotation}deg)` }}
             aria-hidden="true"
           >
-            <span className="absolute top-1 left-1/2 flex -translate-x-1/2 flex-col items-center">
-              <span className="text-lg leading-none text-green-700 dark:text-green-300">
-                ▲
+            <span className="absolute top-2 left-1/2 flex -translate-x-1/2 flex-col items-center">
+              <span
+                className="flex h-8 w-8 items-center justify-center rounded-xl bg-white shadow-sm ring-1 ring-green-900/10 transition-transform duration-200 motion-reduce:transition-none dark:bg-neutral-900 dark:ring-white/15"
+                style={{ transform: `rotate(${-pointerRotation}deg)` }}
+              >
+                <KaabaIcon className="h-5 w-5" />
               </span>
-              <span className="mt-0.5 h-14 w-0.5 rounded-full bg-green-700/70 dark:bg-green-300/70" />
+              <span className="mt-0.5 h-8 w-0.5 rounded-full bg-green-700/70 dark:bg-green-300/70" />
             </span>
           </div>
           <div className="absolute inset-0 flex items-center justify-center">
             <span className="rounded-full bg-white px-2.5 py-1 text-xs font-bold text-green-900 shadow-sm dark:bg-neutral-900 dark:text-green-200">
-              {Math.round(bearing)}°
+              {displayBearing}°
             </span>
           </div>
         </div>
 
         <div className="text-center sm:text-left">
           <p className="text-sm font-semibold text-green-950 dark:text-white">
-            {strings.shalatQiblaFromNorth(String(Math.round(bearing)))}
+            {strings.shalatQiblaFromNorth(String(displayBearing))}
+          </p>
+          <p className="mt-1.5 flex items-center justify-center gap-1.5 text-xs text-neutral-500 sm:justify-start dark:text-neutral-400">
+            <KaabaIcon className="h-4 w-4" />
+            {strings.shalatQiblaKaaba}
           </p>
           {heading !== null ? (
             <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">

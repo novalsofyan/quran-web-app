@@ -66,6 +66,7 @@ export interface UIStrings {
   shalatQiblaTitle: string;
   shalatQiblaDesc: string;
   shalatQiblaFromNorth: (deg: string) => string;
+  shalatQiblaKaaba: string;
   shalatMagneticNote: string;
   shalatCompassEnable: string;
   shalatCompassEnabled: string;
@@ -307,6 +308,7 @@ const en: UIStrings = {
   shalatQiblaDesc:
     "The qibla bearing is calculated from the Kaaba in Makkah using your current location.",
   shalatQiblaFromNorth: (deg) => `${deg}° from true north`,
+  shalatQiblaKaaba: "Kaaba = qibla direction",
   shalatMagneticNote:
     "The device compass uses magnetic north, while the qibla bearing is calculated from true north. The difference (magnetic declination) varies by region, so calibrate your compass and follow the degree value.",
   shalatCompassEnable: "Enable compass",
@@ -317,7 +319,8 @@ const en: UIStrings = {
     "Move the device in a figure-eight pattern to calibrate the compass.",
   shalatCompassFallback:
     "Compass sensor is off. Enable it, or use the degree value above as a fallback.",
-  shalatCompassActive: "Compass active — follow the pointer.",
+  shalatCompassActive:
+    "Compass active — align the Kaaba marker with the top of the compass.",
   shalatLocationDialogTitle: "Change location",
   shalatClose: "Close",
   shalatSearchLabel: "Search city",
@@ -586,6 +589,7 @@ const id: UIStrings = {
   shalatQiblaDesc:
     "Arah kiblat dihitung dari Ka'bah di Makkah berdasarkan lokasi saat ini.",
   shalatQiblaFromNorth: (deg) => `${deg}° dari utara sejati`,
+  shalatQiblaKaaba: "Ka'bah = arah kiblat",
   shalatMagneticNote:
     "Kompas perangkat memakai utara magnetik, sedangkan arah kiblat dihitung dari utara sejati. Selisihnya (deklinasi magnetik) berbeda per daerah, jadi kalibrasi kompas dan ikuti angka derajatnya.",
   shalatCompassEnable: "Aktifkan kompas",
@@ -596,7 +600,8 @@ const id: UIStrings = {
     "Gerakkan perangkat membentuk pola angka 8 untuk mengalibrasi kompas.",
   shalatCompassFallback:
     "Sensor kompas belum aktif. Aktifkan, atau gunakan angka derajat di atas.",
-  shalatCompassActive: "Kompas aktif — ikuti penunjuk arah.",
+  shalatCompassActive:
+    "Kompas aktif — sejajarkan penanda Ka'bah dengan bagian atas kompas.",
   shalatLocationDialogTitle: "Ganti lokasi",
   shalatClose: "Tutup",
   shalatSearchLabel: "Cari kota",
@@ -865,6 +870,7 @@ const ja: UIStrings = {
   shalatQiblaDesc:
     "キブラの方位は、現在地からメッカのカアバ神殿をもとに計算されます。",
   shalatQiblaFromNorth: (deg) => `真北から ${deg}°`,
+  shalatQiblaKaaba: "カアバ = キブラの方向",
   shalatMagneticNote:
     "端末のコンパスは磁北を使い、キブラの方位は真北から計算されます。両者の差（磁気偏角）は地域ごとに異なるため、コンパスを調整し、角度の数値を目安にしてください。",
   shalatCompassEnable: "コンパスを有効にする",
@@ -875,7 +881,8 @@ const ja: UIStrings = {
     "端末を8の字に動かしてコンパスを調整してください。",
   shalatCompassFallback:
     "コンパスセンサーは未使用です。有効にするか、上の角度の数値を使ってください。",
-  shalatCompassActive: "コンパス有効 — 矢印に従ってください。",
+  shalatCompassActive:
+    "コンパス有効 — カアバのマークをコンパスの上端に合わせてください。",
   shalatLocationDialogTitle: "場所を変更",
   shalatClose: "閉じる",
   shalatSearchLabel: "都市を検索",
