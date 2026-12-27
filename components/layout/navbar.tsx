@@ -111,8 +111,14 @@ export default function Navbar() {
   return (
     <>
       {/* Header fixed agar tidak ikut bergeser/ter-scroll di mobile; ruang
-          atasnya disediakan oleh spacer `h-16` di app/layout.tsx. */}
-      <header className="fixed inset-x-0 top-0 z-40 bg-green-900 shadow-md">
+          atasnya disediakan oleh spacer `h-16` di app/layout.tsx.
+          Saat menu mobile fullscreen terbuka, header disembunyikan di mobile
+          agar menu benar-benar menutupi seluruh layar. */}
+      <header
+        className={`fixed inset-x-0 top-0 z-40 bg-green-900 shadow-md ${
+          isMenuOpen ? "max-md:invisible" : ""
+        }`}
+      >
         <nav
           aria-label="Navigasi utama"
           className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-4 sm:px-6"
@@ -171,67 +177,59 @@ export default function Navbar() {
         aria-label={strings.menuTitle}
         aria-hidden={!isMenuOpen}
         inert={!isMenuOpen}
-        className={`fixed inset-0 z-50 flex flex-col bg-green-950/95 text-white backdrop-blur-md transition-all duration-300 md:hidden ${
+        className={`fixed inset-0 z-[100] overflow-y-auto bg-green-950/95 text-white backdrop-blur-md transition-all duration-300 md:hidden ${
           isMenuOpen
             ? "visible opacity-100"
             : "pointer-events-none invisible opacity-0"
         }`}
       >
-        <div className="flex h-16 shrink-0 items-center gap-3 px-5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-green-50 text-green-900">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="h-5 w-5"
-              aria-hidden="true"
-            >
-              <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
-              <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
-            </svg>
-          </span>
-          <span className="text-base font-bold text-white">
-            Qur&apos;an Web
-          </span>
-        </div>
-
-        <nav
-          aria-label={strings.menuTitle}
-          className="flex flex-1 flex-col justify-center gap-3 overflow-y-auto px-5 pt-2 pb-28"
-        >
-          {navLinks.map((link) => {
-            const active = isActive(pathname, link.href);
-            return (
-              <Link
-                key={link.href}
-                href={link.href}
-                onClick={() => setIsMenuOpen(false)}
-                aria-current={active ? "page" : undefined}
-                className={`flex items-center gap-4 rounded-3xl px-5 py-4 text-base font-semibold transition-all duration-300 focus-visible:ring-2 focus-visible:ring-green-300 focus-visible:outline-none ${
-                  active
-                    ? "bg-white text-green-900 shadow-lg"
-                    : "bg-white/5 text-green-50 hover:bg-white/10 active:scale-[0.98]"
-                }`}
-              >
-                <span
-                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl ${
-                    active ? "bg-green-700 text-white" : "bg-white/10 text-green-100"
+        {/*
+          Menu fullscreen: tanpa baris brand/header duplikat. Kontainer
+          `min-h-full` + `my-auto` pada <nav> membuat menu terpusat saat muat,
+          tapi tetap bisa di-scroll dari atas (tidak terpotong) di layar pendek.
+          `pb-28` menjaga item terakhir tidak tertutup tombol hamburger.
+        */}
+        <div className="mx-auto flex min-h-full w-full max-w-md flex-col px-5 pt-6 pb-28">
+          <p className="text-xs font-semibold tracking-widest text-green-300 uppercase">
+            {strings.menuTitle}
+          </p>
+          <nav
+            aria-label={strings.menuTitle}
+            className="my-auto flex flex-col gap-3 py-6"
+          >
+            {navLinks.map((link) => {
+              const active = isActive(pathname, link.href);
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setIsMenuOpen(false)}
+                  aria-current={active ? "page" : undefined}
+                  className={`flex items-center gap-4 rounded-3xl px-5 py-3.5 text-base font-semibold transition-all duration-300 focus-visible:ring-2 focus-visible:ring-green-300 focus-visible:outline-none ${
+                    active
+                      ? "bg-white text-green-900 shadow-lg"
+                      : "bg-white/5 text-green-50 hover:bg-white/10 active:scale-[0.98]"
                   }`}
                 >
-                  <NavIcon name={link.icon} />
-                </span>
-                <span>{link.label}</span>
-              </Link>
-            );
-          })}
-        </nav>
+                  <span
+                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl ${
+                      active
+                        ? "bg-green-700 text-white"
+                        : "bg-white/10 text-green-100"
+                    }`}
+                  >
+                    <NavIcon name={link.icon} />
+                  </span>
+                  <span>{link.label}</span>
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
       </div>
 
       {/* Tombol hamburger melayang di kanan bawah; berubah jadi X saat menu
-          terbuka dan selalu di atas menu fullscreen (z-60). Tidak menutupi
+          terbuka dan selalu di atas menu fullscreen (z-[110]). Tidak menutupi
           item menu (menu punya pb-28) maupun teks footer (footer punya
           pb-24 di mobile). */}
       <button
@@ -240,7 +238,7 @@ export default function Navbar() {
         aria-expanded={isMenuOpen}
         aria-controls="mobile-menu"
         aria-label={isMenuOpen ? strings.closeMenu : strings.openMenu}
-        className={`fixed right-4 bottom-4 z-[60] flex h-14 w-14 items-center justify-center rounded-full text-white shadow-xl shadow-green-950/40 transition-all duration-300 hover:scale-105 active:scale-95 focus-visible:ring-2 focus-visible:ring-green-300 focus-visible:ring-offset-2 focus-visible:outline-none md:hidden ${
+        className={`fixed right-4 bottom-4 z-[110] flex h-14 w-14 items-center justify-center rounded-full text-white shadow-xl shadow-green-950/40 transition-all duration-300 hover:scale-105 active:scale-95 focus-visible:ring-2 focus-visible:ring-green-300 focus-visible:ring-offset-2 focus-visible:outline-none md:hidden ${
           isMenuOpen
             ? "bg-green-950 hover:bg-green-900"
             : "bg-green-700 hover:bg-green-800"
