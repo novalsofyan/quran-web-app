@@ -1,6 +1,6 @@
-// Export/import semua data pengguna (pengaturan, bookmark, terakhir dibaca)
-// dalam satu file `.ldquran` (JSON ber-format). Aman di-import Client
-// Component; semua akses window/localStorage dibungkus try/catch.
+// Export/import semua data pengguna (pengaturan, bookmark, terakhir dibaca,
+// dan lokasi tersimpan) dalam satu file `.ldquran` (JSON ber-format). Aman
+// di-import Client Component; semua akses window/localStorage dibungkus try/catch.
 
 import {
   readSettings,
@@ -25,6 +25,12 @@ import {
   LOCALE_COOKIE,
 } from "./i18n/dictionaries";
 import { TRANSLATION_COOKIE } from "./quran/translation";
+import {
+  clearSavedLocation,
+  readSavedLocation,
+  writeSavedLocation,
+  type SavedLocation,
+} from "./shalat/location-storage";
 
 export const BACKUP_FORMAT = "ldquran";
 export const BACKUP_VERSION = 1;
@@ -40,6 +46,8 @@ export interface LdQuranBackup {
     settings: Settings;
     bookmarks: AyatBookmark[];
     lastRead: LastRead | null;
+    /** Lokasi kota pilihan / hasil GPS; null bila tidak ada. */
+    location: SavedLocation | null;
   };
 }
 
@@ -108,6 +116,26 @@ function isValidLastRead(value: unknown): value is LastRead {
   );
 }
 
+function isValidSavedLocation(value: unknown): value is SavedLocation {
+  if (!isRecord(value)) return false;
+  return (
+    isFiniteNumber(value.lat) &&
+    value.lat >= -90 &&
+    value.lat <= 90 &&
+    isFiniteNumber(value.lng) &&
+    value.lng >= -180 &&
+    value.lng <= 180 &&
+    typeof value.city === "string" &&
+    typeof value.country === "string" &&
+    (value.countryCode === undefined ||
+      typeof value.countryCode === "string") &&
+    (value.locality === undefined || typeof value.locality === "string") &&
+    (value.subdivision === undefined ||
+      typeof value.subdivision === "string") &&
+    (value.source === "manual" || value.source === "gps")
+  );
+}
+
 /** Susun objek backup dari localStorage saat ini. */
 export function createBackup(): LdQuranBackup {
   return {
@@ -119,6 +147,7 @@ export function createBackup(): LdQuranBackup {
       settings: readSettings(),
       bookmarks: readBookmarks(),
       lastRead: readLastRead(),
+      location: readSavedLocation(),
     },
   };
 }
@@ -171,6 +200,12 @@ export function parseBackup(raw: string): BackupParseResult {
     return { ok: false, reason: "invalid" };
   }
 
+  // Kompatibel dengan backup lama yang belum punya field location.
+  const location = data.location === undefined ? null : data.location;
+  if (location !== null && !isValidSavedLocation(location)) {
+    return { ok: false, reason: "invalid" };
+  }
+
   return {
     ok: true,
     backup: {
@@ -185,6 +220,7 @@ export function parseBackup(raw: string): BackupParseResult {
         settings: settings as Settings,
         bookmarks: bookmarks as AyatBookmark[],
         lastRead: lastRead as LastRead | null,
+        location: location as SavedLocation | null,
       },
     },
   };
@@ -201,7 +237,7 @@ function tulisCookie(nama: string, nilai: string): void {
  */
 export function applyBackup(backup: LdQuranBackup): void {
   try {
-    const { settings, bookmarks, lastRead } = backup.data;
+    const { settings, bookmarks, lastRead, location } = backup.data;
     window.localStorage.setItem(
       SETTINGS_STORAGE_KEY,
       JSON.stringify(settings),
@@ -217,6 +253,11 @@ export function applyBackup(backup: LdQuranBackup): void {
       );
     } else {
       window.localStorage.removeItem(LAST_READ_STORAGE_KEY);
+    }
+    if (location) {
+      writeSavedLocation(location);
+    } else {
+      clearSavedLocation();
     }
 
     if (isLocale(settings.locale)) {

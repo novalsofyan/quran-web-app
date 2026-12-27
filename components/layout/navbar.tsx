@@ -210,7 +210,7 @@ export default function Navbar() {
                 </li>
               ))}
               <li>
-                <div ref={moreRef} className="relative">
+                <div ref={moreRef} className="relative flex h-16 items-center">
                 <button
                   type="button"
                   onClick={() => setIsMoreOpen((open) => !open)}
@@ -241,8 +241,18 @@ export default function Navbar() {
                 </button>
                 <ul
                   id="nav-more-menu"
-                  hidden={!isMoreOpen}
-                  className="absolute right-0 top-full mt-2 w-52 space-y-1 rounded-2xl bg-green-900 p-2 shadow-xl ring-1 ring-white/10"
+                  aria-hidden={!isMoreOpen}
+                  inert={!isMoreOpen}
+                  style={{
+                    transform: isMoreOpen
+                      ? "translate3d(0, 0, 0)"
+                      : "translate3d(0, -8px, 0)",
+                  }}
+                  className={`absolute top-full right-0 w-52 space-y-1 rounded-b-2xl border-x border-b border-white/10 bg-green-900 p-2 shadow-[0_18px_30px_-18px_rgba(0,0,0,0.55)] transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[transform,opacity] motion-reduce:transition-none ${
+                    isMoreOpen
+                      ? "pointer-events-auto opacity-100"
+                      : "pointer-events-none opacity-0"
+                  }`}
                 >
                   {moreLinks.map((link) => (
                     <li key={link.href}>
@@ -267,6 +277,10 @@ export default function Navbar() {
               </div>
               </li>
             </ul>
+            <span
+              aria-hidden="true"
+              className="mx-2 hidden h-6 w-px shrink-0 bg-white/15 md:block"
+            />
             <ThemeToggle />
           </div>
         </nav>
@@ -280,7 +294,7 @@ export default function Navbar() {
         aria-label={strings.menuTitle}
         aria-hidden={!isMenuOpen}
         inert={!isMenuOpen}
-        className={`fixed inset-0 z-[100] overflow-y-auto bg-green-950/95 text-white backdrop-blur-md transition-all duration-300 motion-reduce:transition-none md:hidden ${
+        className={`fixed inset-0 z-[100] overflow-y-auto bg-green-950/95 text-white backdrop-blur-sm transition-[opacity,visibility] duration-300 ease-out motion-reduce:transition-none md:hidden ${
           isMenuOpen
             ? "visible opacity-100"
             : "pointer-events-none invisible opacity-0"

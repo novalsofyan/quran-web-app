@@ -1,6 +1,6 @@
-// Tema mengikuti perangkat secara default; pengguna bisa memilih terang
-// atau gelap lewat switcher. Disimpan di pengaturan lokal dan diterapkan
-// sebagai kelas `.dark` pada <html> (lihat app/layout.tsx).
+// Tema mengikuti perangkat secara default; pengguna bisa memilih ikut
+// perangkat, terang, atau gelap lewat switcher. Disimpan di pengaturan lokal
+// dan diterapkan sebagai kelas `.dark` pada <html> (lihat app/layout.tsx).
 
 "use client";
 
@@ -39,9 +39,12 @@ export function applyThemeToDocument(theme: Theme): void {
   root.style.colorScheme = theme;
 }
 
-export function setTheme(theme: Theme): void {
-  writeSettings({ theme });
-  applyThemeToDocument(theme);
+/** Simpan preferensi tema (termasuk "system") dan langsung terapkan. */
+export function setThemePreference(preference: ThemePreference): void {
+  writeSettings({ theme: preference });
+  applyThemeToDocument(
+    preference === "system" ? systemTheme() : preference,
+  );
 }
 
 /** Subscribe untuk perubahan pengaturan tema atau tema perangkat. */
@@ -64,4 +67,17 @@ function getServerTheme(): Theme {
 
 export function useTheme(): Theme {
   return useSyncExternalStore(subscribeTheme, getThemeSnapshot, getServerTheme);
+}
+
+function getServerThemePreference(): ThemePreference {
+  return "system";
+}
+
+/** Preferensi aktif: "system" (ikuti perangkat), "light", atau "dark". */
+export function useThemePreference(): ThemePreference {
+  return useSyncExternalStore(
+    subscribeTheme,
+    getThemePreference,
+    getServerThemePreference,
+  );
 }
