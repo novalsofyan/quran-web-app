@@ -7,6 +7,7 @@ import { dictionaries } from "@/lib/i18n/dictionaries";
 import { getLocale } from "@/lib/i18n/server";
 import LastReadCard from "@/components/quran/last-read-card";
 import Pagination from "@/components/ui/pagination";
+import { matchesSurahQuery } from "@/lib/quran/search-normalize";
 
 export function generateMetadata(): Metadata {
   return { title: dictionaries.en.listTitle };
@@ -45,16 +46,11 @@ async function SuratList({
   const [daftarSurat, locale] = await Promise.all([getSuratList(), getLocale()]);
   const strings = dictionaries[locale];
 
-  // Pencarian sura (?q=): cocokkan nama Latin/Arab atau nomor surat.
+  // Pencarian sura (?q=) longgar: nama Latin/Arab ternormalisasi (tanpa
+  // harakat/diakritik/apostrof/tanda hubung, artikel opsional) atau nomor.
   const query = (typeof q === "string" ? q.trim() : "").slice(0, 100);
-  const isNumericQuery = /^\d+$/.test(query);
   const hasilPencarian = query
-    ? daftarSurat.filter(
-        (surat) =>
-          surat.namaLatin.toLocaleLowerCase().includes(query.toLocaleLowerCase()) ||
-          surat.namaArab.includes(query) ||
-          (isNumericQuery && String(surat.nomor).includes(query)),
-      )
+    ? daftarSurat.filter((surat) => matchesSurahQuery(query, surat))
     : daftarSurat;
 
   const totalPage = Math.max(1, Math.ceil(hasilPencarian.length / PAGE_SIZE));
