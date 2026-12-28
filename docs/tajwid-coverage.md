@@ -7,16 +7,18 @@ Aturan needsReview dan disputed TIDAK ditampilkan. Semua hukum di bawah **belum 
 
 | Hukum Kemenag | Warna | Segmen tampil | Contoh ayat |
 |---|---|---:|---|
-| idgham-bilaghunnah | 0 | 1035 | 2:2 «ٗى ل»; 2:5 «ن ر»; 2:12 «ن ل» |
-| idgham-bighunnah | 1 | 3926 | 2:5 «ٗى م»; 2:7 «ٞۖ و»; 2:8 «ن ي» |
-| mutamathilain | 0 | 2698 | 1:1 «لل»; 2:7 «لل»; 2:8 «لل» |
-| mutajanisain | 0 | 4 | 5:28 «طت»; 12:80 «طت»; 27:22 «طت» |
-| mutaqaribain | 0 | 13 | 4:158 «ل رَّ»; 6:147 «ل رَّ»; 17:24 «ل رَّ» |
-| idgham-mimi | 1 | 832 | 2:10 «م م»; 2:19 «م م»; 2:20 «م م» |
-| ghunnah | 1 | 7258 | 2:3 «مَّ»; 2:5 «ِّ»; 2:6 «نَّ» |
-| iqlab | 2 | 561 | 2:10 «ُۢ»; 2:18 «ُّۢ»; 2:19 «ُۢ» |
-| ikhfa-haqiqi | 3 | 5298 | 2:3 «ن»; 2:4 «ن»; 2:4 «ن» |
-| ikhfa-syafawi | 3 | 496 | 2:8 «م»; 2:33 «م»; 2:33 «م» |
+| idgham-bilaghunnah | merah | 1038 | 2:2 «ٗى ل»; 2:5 «ن ر»; 2:12 «ن ل» |
+| idgham-bighunnah | magenta | 5437 | 2:5 «ٗى »; 2:5 «م»; 2:7 «ٞۖ و» |
+| mutamathilain | merah | 2698 | 1:1 «لل»; 2:7 «لل»; 2:8 «لل» |
+| mutajanisain | merah | 4 | 5:28 «طت»; 12:80 «طت»; 27:22 «طت» |
+| mutaqaribain | merah | 13 | 4:158 «ل رَّ»; 6:147 «ل رَّ»; 17:24 «ل رَّ» |
+| idgham-mimi | magenta | 1664 | 2:10 «م »; 2:10 «م»; 2:19 «م » |
+| ghunnah | magenta | 7258 | 2:3 «مَّ»; 2:5 «ِّ»; 2:6 «نَّ» |
+| iqlab | cyan | 561 | 2:10 «ُۢ»; 2:18 «ُّۢ»; 2:19 «ُۢ» |
+| ikhfa-haqiqi | hijau | 5298 | 2:3 «ن»; 2:4 «ن»; 2:4 «ن» |
+| ikhfa-syafawi | hijau | 496 | 2:8 «م»; 2:33 «م»; 2:33 «م» |
+
+Catatan: satu huruf bisa memuat lebih dari satu hukum (mis. idgham bighunnah + ghunnah); data menyimpan SEMUA hukum per segmen dan panel detail menampilkannya semua. Kolom 'Segmen tampil' dihitung saat hukum menjadi penentu warna segmen.
 
 ## Hukum Kemenag yang TIDAK tercakup setelah needsReview/disputed dikeluarkan
 
@@ -88,5 +90,6 @@ Aturan needsReview dan disputed TIDAK ditampilkan. Semua hukum di bawah **belum 
 - 20:1 (Ṭā Hā) tidak punya anotasi di sumber (6.235 dari 6.236 ayat) — bukan error, dicatat untuk diperiksa guru.
 - Pedoman Kemenag Bab I.E tampak tertukar pada idgham bighunnah (merah) vs bilaghunnah (magenta); Bab II yang rinci menetapkan merah untuk idgham tanpa ghunnah dan magenta untuk yang berghunnah — pemetaan mengikuti Bab II.
 - Pengecualian Bab II (ba bertemu mim = magenta) tidak tercakup karena aturannya disputed.
-- Idgham simetris مْ+ب dipetakan sebagai ikhfa syafawi (hijau); مْ+م sebagai idgham mimi (magenta); نْ/تنوين ke م sebagai idgham bighunnah (magenta); مْ+م dan نْ+ن pada mutamatsilain sebagai idgham mimi/bighunnah (magenta). Perlu konfirmasi guru.
+- Idgham مْ+ب dipetakan sebagai ikhfa syafawi (hijau); مْ+م sebagai idgham mimi (magenta); نْ/تنوين ke م atau ن sebagai idgham bighunnah (magenta), ke ل/ر sebagai idgham bilaghunnah (merah); مْ+م dan نْ+ن pada mutamatsilain sebagai idgham mimi/bighunnah (magenta). Perlu konfirmasi guru.
+- Warna iqlab: cyan (berbeda dari biru untuk qalqalah, yang saat ini belum aktif). Aturan `mutajanisain-ikhfa-shafawi` (مْ + ب) ditampilkan hijau sebagai ikhfa syafawi.
 - Cek huruf independen hanya membuktikan posisi huruf cocok dengan bunyi hukumnya, bukan akurasi bacaan. Semua hukum berstatus: belum diperiksa guru.

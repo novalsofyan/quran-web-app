@@ -33,7 +33,7 @@ export default function Hero({
   const stats = [
     { value: "114", label: strings.statSurah },
     { value: "6.236", label: strings.statAyat },
-    { value: "Hafs 20", label: strings.statUthmani },
+    { value: "3", label: strings.statUthmani },
   ];
 
   return (

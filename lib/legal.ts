@@ -27,24 +27,24 @@ export const LEGAL: Record<Locale, { privacy: LegalDocument; terms: LegalDocumen
     privacy: {
       eyebrow: "Privacy",
       title: "Privacy Policy",
-      effectiveDate: "Effective date: 28 December 2026",
+      effectiveDate: "Effective date: 29 December 2026",
       intro: [
-        "This Privacy Policy explains what data the Qur'an Web app processes, why, where it is stored, how long it is kept, to whom it is sent, and how you can delete it. The app has no accounts, ads, analytics, or trackers. Some data stays in your browser on this device, and some is sent to other services only when you use a feature that needs it (for example searching for a city, using GPS, or sending a verse correction). We do not claim that no data is processed at all.",
+        "This Privacy Policy explains what data the Qur'an Web app processes, why, where it is stored, how long it is kept, to whom it is sent, and how you can delete it. The app has no accounts, ads, analytics, or trackers. Some data stays in your browser on this device, and some is sent to other services only when you use a feature that needs it (for example searching for a city, using GPS, sending a verse correction, or reporting a tajwid color error). We do not claim that no data is processed at all.",
       ],
       sections: [
         {
           heading: "1. Data stored on your device",
           paragraphs: [
-            "Except for the two cookies below, the data in this list stays in your browser on this device and is not sent to our servers. You can delete it by clearing site data in your browser settings.",
+            "Except for the cookies below, the data in this list stays in your browser on this device and is not sent to our servers. You can delete it by clearing site data in your browser settings.",
           ],
           bullets: [
-            "App settings (`localStorage` key `quran-web:settings`) — app language, theme choice (follow device, light, or dark), website text size, Qur'an verse text size, and translation choice. Kept until you change it or clear site data.",
-            "Cookies `quran-locale` and `quran-translation` — your language and translation choice, used so pages rendered on the server appear in the correct language. These cookies are sent to our server with each page request (they only contain a language code and a translation key, for example `id` and `indonesian_affairs`). They expire after 1 year and can be deleted in your browser settings.",
+            "App settings (`localStorage` key `quran-web:settings`) — app language, theme choice (follow device, light, or dark), website text size, Qur'an verse text size, translation choice, Qur'an text choice, bookmark group order, reading tab (Surah/Juz), and tajwid color setting including whether the ALPHA warning was accepted. Kept until you change it or clear site data.",
+            "Cookies `quran-locale`, `quran-translation`, `quran-text`, `quran-tajwid`, and `quran-read-mode` — your language, translation choice, Qur'an text choice, whether tajwid colors are on (set only when the toggle is on and the ALPHA warning was accepted), and the chosen reading tab (Surah or Juz). They are used so pages rendered on the server appear in the correct language and settings. These cookies are sent to our server with each page request (they only contain short codes, for example `id`, `indonesian_affairs`, `uthmani`, `1`). They expire after 1 year and can be deleted in your browser settings.",
             "Verse bookmarks (`localStorage` key `quran-web:bookmarks`) — surah number, Latin surah name, verse number, a translation snippet of at most 180 characters, and the time the bookmark was created. Kept until you remove the bookmark or clear site data.",
             "Last read (`localStorage` key `quran-web:last-read`) — surah number, Latin surah name, verse number, and the time it was saved. It is saved only when you press the “Save last read” button, never automatically. Kept until you clear it (the remove button on the Last Read card) or clear site data.",
             "Saved location (`localStorage` key `quran-web:location`) — filled only when you choose a city manually or use GPS. For a manual city: coordinates (latitude/longitude), city name, country, country code, and source “manual”. For GPS: coordinates, place/city/region names, country, country code, and source “gps” when the names were obtained from BigDataCloud. The IP estimate and the default Jakarta location are never stored. Delete it with “Change location”, then “Remove city choice”, or by clearing site data.",
             "Service worker cache (Cache Storage, current cache name `quran-app-v6`) — a copy of pages and app assets you have opened so the app can still open offline. QuranEnc data is fetched through the server, so this browser cache contains only pages and assets from this site. It is removed when you clear site data or unregister the service worker.",
-            "Backup file `.ldquran` — created only when you press the export button. It contains settings, bookmarks, last read, and the saved location (chosen city or GPS result). The file is downloaded to the place you choose on your device (for example `quran-web-backup-YYYY-MM-DD.ldquran`) and is not uploaded to our servers. When you import it, the app reads the file in your browser and replaces the settings, bookmarks, last read, and saved location on this device.",
+            "Backup file `.ldquran` — created only when you press the export button. It contains all app settings (including Qur'an text choice, reading tab, and tajwid setting), bookmarks, last read, and the saved location (chosen city or GPS result). The file is downloaded to the place you choose on your device (for example `quran-web-backup-YYYY-MM-DD.ldquran`) and is not uploaded to our servers. When you import it, the app reads the file in your browser and replaces all settings, bookmarks, last read, and saved location on this device.",
           ],
         },
         {
@@ -59,17 +59,18 @@ export const LEGAL: Record<Locale, { privacy: LegalDocument; terms: LegalDocumen
           ],
         },
         {
-          heading: "3. QuranEnc and verse corrections",
+          heading: "3. Qur'an text sources, QuranEnc, and corrections",
           paragraphs: [
-            "Qur'an text, translations, footnotes, and the verse of the day are fetched by this app's server from the QuranEnc API at quranenc.com (documented through dev.islamiccontent.org). Your browser does not contact quranenc.com directly; the server does, so the IP address QuranEnc receives is the server's IP address, not yours. Like any web request, QuranEnc still receives the server's IP address and standard request headers. QuranEnc responses are cached temporarily in server-side storage (Cloudflare KV through OpenNext, binding `NEXT_INC_CACHE_KV`), refreshed about every 7 days and kept for at most 30 days. This cache contains only public Qur'an text and translations, not personal data.",
-            "The “Suggest a correction” form sends your correction note (required, up to 2000 characters), suggested translation (optional, up to 2000 characters), name (optional, up to 100 characters), email (optional, up to 200 characters, format-validated), surah number, verse number, and translation key through a server action on this app to QuranEnc (`POST https://quranenc.com/api/v1/translations/note`), along with the fixed source label `quran-web-app (Lucid Dreamworks Dev)`. Data is sent only when you press the submit button. The app server does not store the form content; it forwards it to QuranEnc, which processes it under its own policies.",
+            "The Qur'an text in the Uthmani Madinah, Indonesian Standard (MSI), and IndoPak editions, together with their fonts, is bundled with the app and served from this app's server; reading them does not contact any external text provider. Translations, footnotes, surah names, and the verse of the day are fetched by this app's server from the QuranEnc API at quranenc.com (documented through dev.islamiccontent.org). Your browser does not contact quranenc.com directly; the server does, so the IP address QuranEnc receives is the server's IP address, not yours. Like any web request, QuranEnc still receives the server's IP address and standard request headers. QuranEnc responses are cached temporarily in server-side storage (Cloudflare KV through OpenNext, binding `NEXT_INC_CACHE_KV`), refreshed about every 7 days and kept for at most 30 days. This cache contains only public Qur'an text and translations, not personal data.",
+            "The “Suggest a verse/translation correction” form sends your correction note about a verse or its translation (required, up to 2000 characters), suggested text or translation (optional, up to 2000 characters), name (optional, up to 100 characters), email (optional, up to 200 characters, format-validated), surah number, verse number, and translation key through a server action on this app to QuranEnc, a third party (not the app developer) (`POST https://quranenc.com/api/v1/translations/note`), along with the fixed source label `quran-web-app (Lucid Dreamworks Dev)`. Data is sent only when you press the submit button. The app server does not store the form content; it forwards it to QuranEnc, which processes it under its own policies.",
           ],
         },
         {
-          heading: "4. Feedback form and email",
+          heading: "4. Feedback form, email, and tajwid color reports",
           paragraphs: [
             "The suggestion form on the About page only prepares a `mailto:` link to novalsofyan.business@gmail.com containing your name (if filled), your message, and the address of the page you are on; pressing submit opens your email app. Nothing is sent to our server or to anyone else until you press send in your email app. After that, the email content is processed by your email provider and by the developer's email provider. External links (such as GitHub Code, open-meteo.com, bigdatacloud.com, and dev.islamiccontent.org) only navigate to those sites when you click them.",
             "The copy and share buttons on each verse only use your browser or device clipboard or share sheet. The verse text is not sent to our server.",
+            "The “Report a tajwid color error to the developer” button (under a verse and inside the tajwid color panel) only prepares a `mailto:` link to novalsofyan.business@gmail.com containing the surah, verse, and the tajwid law names for that verse; nothing is sent until you press send in your email app. This report goes to the app developer, not to QuranEnc.",
           ],
         },
         {
@@ -83,7 +84,7 @@ export const LEGAL: Record<Locale, { privacy: LegalDocument; terms: LegalDocumen
         {
           heading: "6. Your choices and deletion",
           paragraphs: [
-            "Change language, translation, font sizes, and theme on the Settings page; all are stored only on your device.",
+            "Change language, translation, Qur'an text, font sizes, theme, and tajwid colors on the Settings page, and the reading tab (Surah/Juz) on the Read Qur'an page; all are stored only on your device.",
             "Remove bookmarks on the Bookmarks page. Remove last read with the remove button on the Last Read card. Remove the saved location with “Change location”, then “Remove city choice”.",
             "Clear all local data (localStorage, cookies, and Cache Storage) from your browser's site data settings. You can also unregister the service worker there.",
             "Revoke location or motion/orientation permission in your browser or device settings.",
@@ -106,7 +107,7 @@ export const LEGAL: Record<Locale, { privacy: LegalDocument; terms: LegalDocumen
     terms: {
       eyebrow: "Terms",
       title: "Terms of Service",
-      effectiveDate: "Effective date: 28 December 2026",
+      effectiveDate: "Effective date: 29 December 2026",
       intro: [
         "By using Qur'an Web, you agree to these Terms. If you do not agree, do not use the app.",
       ],
@@ -121,13 +122,13 @@ export const LEGAL: Record<Locale, { privacy: LegalDocument; terms: LegalDocumen
         {
           heading: "2. Location and third-party services",
           paragraphs: [
-            "Location features use the hosting provider's IP geolocation headers, browser GPS, the Open-Meteo Geocoding API (open-meteo.com) for city search, and the BigDataCloud reverse geocode service (bigdatacloud.net) for GPS place names. Open-Meteo and BigDataCloud process requests under their own terms and privacy policies. Qur'an text and translations come from the QuranEnc API. The site is hosted on Vercel and Cloudflare Workers. See the Privacy Policy for details on what is processed.",
+            "Location features use the hosting provider's IP geolocation headers, browser GPS, the Open-Meteo Geocoding API (open-meteo.com) for city search, and the BigDataCloud reverse geocode service (bigdatacloud.net) for GPS place names. Open-Meteo and BigDataCloud process requests under their own terms and privacy policies. Translations come from the QuranEnc API; the Qur'an texts are bundled from their official sources (Uthmani Madinah/KFGQPC, Kemenag/LPMQ for MSI, QUL/Quran.com for IndoPak). The site is hosted on Vercel and Cloudflare Workers. See the Privacy Policy for details on what is processed.",
           ],
         },
         {
           heading: "3. Content and intellectual property",
           paragraphs: [
-            "Qur'an text, the Uthmani font, and translations belong to their respective providers (including QuranEnc, the King Fahd Glorious Qur'an Printing Complex, and translation publishers). The app's source code is published on GitHub under its repository license. You may not claim ownership of third-party content.",
+            "Qur'an text, fonts, tajwid color data, and translations belong to their respective providers (including QuranEnc, the King Fahd Glorious Qur'an Printing Complex, Kemenag/LPMQ, QUL/Quran.com, QuranWBW, quran-ws/quran-tajweed under CC BY 4.0, and translation publishers). The app's source code is published on GitHub under its repository license. You may not claim ownership of third-party content.",
           ],
         },
         {
@@ -158,24 +159,24 @@ export const LEGAL: Record<Locale, { privacy: LegalDocument; terms: LegalDocumen
     privacy: {
       eyebrow: "Privasi",
       title: "Kebijakan Privasi",
-      effectiveDate: "Tanggal berlaku: 28 Desember 2026",
+      effectiveDate: "Tanggal berlaku: 29 Desember 2026",
       intro: [
-        "Kebijakan Privasi ini menjelaskan data apa yang diproses aplikasi Qur'an Web, untuk apa, di mana disimpan, berapa lama, dikirim ke siapa, dan cara menghapusnya. Aplikasi ini tidak punya akun, iklan, analitik, atau pelacak. Sebagian data hanya tersimpan di browser perangkatmu, dan sebagian dikirim ke layanan lain hanya saat kamu memakai fitur yang membutuhkannya (misalnya mencari kota, memakai GPS, atau mengirim koreksi ayat). Kami tidak mengklaim bahwa tidak ada data yang diproses sama sekali.",
+        "Kebijakan Privasi ini menjelaskan data apa yang diproses aplikasi Qur'an Web, untuk apa, di mana disimpan, berapa lama, dikirim ke siapa, dan cara menghapusnya. Aplikasi ini tidak punya akun, iklan, analitik, atau pelacak. Sebagian data hanya tersimpan di browser perangkatmu, dan sebagian dikirim ke layanan lain hanya saat kamu memakai fitur yang membutuhkannya (misalnya mencari kota, memakai GPS, mengirim koreksi ayat, atau melaporkan warna tajwid). Kami tidak mengklaim bahwa tidak ada data yang diproses sama sekali.",
       ],
       sections: [
         {
           heading: "1. Data yang tersimpan di perangkatmu",
           paragraphs: [
-            "Kecuali dua cookie di bawah, data dalam daftar ini tersimpan di browser pada perangkat ini dan tidak dikirim ke server kami. Kamu bisa menghapusnya dengan menghapus data situs di pengaturan browser.",
+            "Kecuali cookie di bawah, data dalam daftar ini tersimpan di browser pada perangkat ini dan tidak dikirim ke server kami. Kamu bisa menghapusnya dengan menghapus data situs di pengaturan browser.",
           ],
           bullets: [
-            "Pengaturan aplikasi (`localStorage` kunci `quran-web:settings`) — bahasa aplikasi, pilihan tema (ikut perangkat, terang, atau gelap), ukuran teks website, ukuran teks ayat Qur'an, dan pilihan terjemahan. Tetap tersimpan sampai kamu mengubahnya atau menghapus data situs.",
-            "Cookie `quran-locale` dan `quran-translation` — bahasa dan pilihan terjemahanmu, dipakai agar halaman yang dibuat server tampil dalam bahasa yang benar. Cookie ini dikirim ke server kami setiap kali kamu membuka halaman (isinya hanya kode bahasa dan kunci terjemahan, misalnya `id` dan `indonesian_affairs`). Berlaku 1 tahun dan bisa dihapus lewat pengaturan browser.",
+            "Pengaturan aplikasi (`localStorage` kunci `quran-web:settings`) — bahasa aplikasi, pilihan tema (ikut perangkat, terang, atau gelap), ukuran teks website, ukuran teks ayat Qur'an, pilihan terjemahan, pilihan teks Al-Qur'an, urutan kelompok bookmark, tab baca (Surah/Juz), serta pengaturan tajwid warna termasuk apakah peringatan ALPHA sudah disetujui. Tetap tersimpan sampai kamu mengubahnya atau menghapus data situs.",
+            "Cookie `quran-locale`, `quran-translation`, `quran-text`, `quran-tajwid`, dan `quran-read-mode` — bahasa, pilihan terjemahan, pilihan teks Al-Qur'an, status tajwid warna (hanya bernilai aktif bila toggle menyala dan peringatan ALPHA sudah disetujui), dan tab baca yang dipilih (Surah atau Juz). Dipakai agar halaman yang dibuat server tampil dalam bahasa dan pengaturan yang benar. Cookie ini dikirim ke server kami setiap kali kamu membuka halaman (isinya hanya kode pendek, misalnya `id`, `indonesian_affairs`, `uthmani`, `1`). Berlaku 1 tahun dan bisa dihapus lewat pengaturan browser.",
             "Bookmark ayat (`localStorage` kunci `quran-web:bookmarks`) — nomor surat, nama surat Latin, nomor ayat, cuplikan terjemahan maksimal 180 karakter, dan waktu bookmark dibuat. Tetap tersimpan sampai kamu menghapus bookmark atau data situs.",
             "Terakhir dibaca (`localStorage` kunci `quran-web:last-read`) — nomor surat, nama surat Latin, nomor ayat, dan waktu penyimpanan. Hanya disimpan saat kamu menekan tombol “Simpan terakhir baca”, tidak pernah otomatis. Tetap tersimpan sampai kamu menghapusnya (tombol hapus di kartu Terakhir Dibaca) atau menghapus data situs.",
             "Lokasi tersimpan (`localStorage` kunci `quran-web:location`) — hanya diisi saat kamu memilih kota manual atau memakai GPS. Untuk kota manual: koordinat (lintang/bujur), nama kota, negara, kode negara, dan sumber “manual”. Untuk GPS: koordinat, nama tempat/kota/daerah, negara, kode negara, dan sumber “gps” bila nama didapat dari BigDataCloud. Lokasi dari IP dan lokasi default Jakarta tidak pernah disimpan. Hapus lewat “Ganti lokasi”, lalu “Hapus pilihan kota”, atau dengan menghapus data situs.",
             "Cache service worker (Cache Storage, nama cache saat ini `quran-app-v6`) — salinan halaman dan aset aplikasi yang pernah kamu buka agar aplikasi tetap bisa dibuka saat offline. Data QuranEnc diambil lewat server, jadi cache browser ini hanya berisi halaman dan aset dari situs ini. Terhapus saat kamu menghapus data situs atau melepas service worker.",
-            "File cadangan `.ldquran` — hanya dibuat saat kamu menekan tombol ekspor. Isinya pengaturan, bookmark, terakhir dibaca, dan lokasi tersimpan (kota pilihan atau hasil GPS). File diunduh ke tempat yang kamu pilih di perangkatmu (contoh nama: `quran-web-backup-YYYY-MM-DD.ldquran`) dan tidak diunggah ke server kami. Saat diimpor, aplikasi membaca file itu di browser lalu mengganti pengaturan, bookmark, terakhir dibaca, dan lokasi tersimpan di perangkat ini.",
+            "File cadangan `.ldquran` — hanya dibuat saat kamu menekan tombol ekspor. Isinya semua pengaturan (termasuk pilihan teks Al-Qur'an, tab baca, dan pengaturan tajwid), bookmark, terakhir dibaca, dan lokasi tersimpan (kota pilihan atau hasil GPS). File diunduh ke tempat yang kamu pilih di perangkatmu (contoh nama: `quran-web-backup-YYYY-MM-DD.ldquran`) dan tidak diunggah ke server kami. Saat diimpor, aplikasi membaca file itu di browser lalu mengganti semua pengaturan, bookmark, terakhir dibaca, dan lokasi tersimpan di perangkat ini.",
           ],
         },
         {
@@ -190,17 +191,18 @@ export const LEGAL: Record<Locale, { privacy: LegalDocument; terms: LegalDocumen
           ],
         },
         {
-          heading: "3. QuranEnc dan koreksi ayat",
+          heading: "3. Sumber teks Al-Qur'an, QuranEnc, dan koreksi",
           paragraphs: [
-            "Teks Al-Qur'an, terjemahan, catatan kaki, dan Ayat Hari Ini diambil oleh server aplikasi ini dari API QuranEnc di quranenc.com (didokumentasikan lewat dev.islamiccontent.org). Browser-mu tidak menghubungi quranenc.com secara langsung; yang menghubungi adalah server aplikasi, jadi alamat IP yang diterima QuranEnc adalah alamat IP server, bukan alamat IP-mu. Seperti permintaan web biasa, QuranEnc tetap menerima alamat IP server dan header permintaan standar. Respons QuranEnc disimpan sementara di cache server (Cloudflare KV lewat OpenNext, binding `NEXT_INC_CACHE_KV`), diperbarui sekitar tiap 7 hari dan disimpan paling lama 30 hari. Cache ini hanya berisi teks Al-Qur'an dan terjemahan publik, bukan data pribadi.",
-            "Form “Usulkan koreksi” mengirim catatan koreksi (wajib, maksimal 2000 karakter), usulan terjemahan (opsional, maksimal 2000 karakter), nama (opsional, maksimal 100 karakter), email (opsional, maksimal 200 karakter, divalidasi formatnya), nomor surat, nomor ayat, dan kunci terjemahan lewat server action aplikasi ini ke QuranEnc (`POST https://quranenc.com/api/v1/translations/note`), ditambah label sumber tetap `quran-web-app (Lucid Dreamworks Dev)`. Data dikirim hanya saat kamu menekan tombol kirim. Server aplikasi tidak menyimpan isi form ini; isinya diteruskan ke QuranEnc yang memprosesnya sesuai kebijakannya sendiri.",
+            "Teks Al-Qur'an edisi Utsmani Madinah, Standar Indonesia (MSI), dan IndoPak beserta fontnya sudah dibundel di aplikasi dan disajikan oleh server aplikasi ini; membacanya tidak menghubungi penyedia teks luar. Terjemahan, catatan kaki, nama surat, dan Ayat Hari Ini diambil oleh server aplikasi ini dari API QuranEnc di quranenc.com (didokumentasikan lewat dev.islamiccontent.org). Browser-mu tidak menghubungi quranenc.com secara langsung; yang menghubungi adalah server aplikasi, jadi alamat IP yang diterima QuranEnc adalah alamat IP server, bukan alamat IP-mu. Seperti permintaan web biasa, QuranEnc tetap menerima alamat IP server dan header permintaan standar. Respons QuranEnc disimpan sementara di cache server (Cloudflare KV lewat OpenNext, binding `NEXT_INC_CACHE_KV`), diperbarui sekitar tiap 7 hari dan disimpan paling lama 30 hari. Cache ini hanya berisi teks Al-Qur'an dan terjemahan publik, bukan data pribadi.",
+            "Form “Usulkan koreksi ayat/terjemahan” mengirim catatan koreksi ayat atau terjemahan (wajib, maksimal 2000 karakter), usulan teks atau terjemahan (opsional, maksimal 2000 karakter), nama (opsional, maksimal 100 karakter), email (opsional, maksimal 200 karakter, divalidasi formatnya), nomor surat, nomor ayat, dan kunci terjemahan lewat server action aplikasi ini ke QuranEnc sebagai pihak ketiga (bukan pengembang aplikasi) (`POST https://quranenc.com/api/v1/translations/note`), ditambah label sumber tetap `quran-web-app (Lucid Dreamworks Dev)`. Data dikirim hanya saat kamu menekan tombol kirim. Server aplikasi tidak menyimpan isi form ini; isinya diteruskan ke QuranEnc yang memprosesnya sesuai kebijakannya sendiri.",
           ],
         },
         {
-          heading: "4. Form saran dan email",
+          heading: "4. Form saran, email, dan laporan warna tajwid",
           paragraphs: [
             "Form saran di halaman Tentang hanya menyusun tautan `mailto:` ke novalsofyan.business@gmail.com berisi nama (bila diisi), pesan, dan alamat halaman yang sedang dibuka; tombol kirim akan membuka aplikasi emailmu. Tidak ada yang dikirim ke server kami atau ke siapa pun sebelum kamu menekan kirim di aplikasi email. Setelah itu, isi email diproses oleh penyedia emailmu dan penyedia email pengembang. Tautan luar (seperti GitHub Code, open-meteo.com, bigdatacloud.com, dan dev.islamiccontent.org) hanya membuka situs tersebut saat kamu mengkliknya.",
             "Tombol salin dan bagikan ayat hanya memakai clipboard atau menu bagikan bawaan browser/perangkatmu. Teks ayat tidak dikirim ke server kami.",
+            "Tombol “Laporkan warna salah ke pengembang” (di bawah ayat dan di panel warna tajwid) hanya menyusun tautan `mailto:` ke novalsofyan.business@gmail.com berisi surah, ayat, dan nama hukum tajwid pada ayat itu; tidak ada yang dikirim sebelum kamu menekan kirim di aplikasi email. Laporan ini dikirim ke pengembang aplikasi, bukan ke QuranEnc.",
           ],
         },
         {
@@ -214,7 +216,7 @@ export const LEGAL: Record<Locale, { privacy: LegalDocument; terms: LegalDocumen
         {
           heading: "6. Pilihan dan penghapusan",
           paragraphs: [
-            "Ubah bahasa, terjemahan, ukuran teks, dan tema di halaman Pengaturan; semuanya hanya tersimpan di perangkatmu.",
+            "Ubah bahasa, terjemahan, teks Al-Qur'an, ukuran teks, tema, dan tajwid warna di halaman Pengaturan, serta tab baca (Surah/Juz) di halaman Baca Qur'an; semuanya hanya tersimpan di perangkatmu.",
             "Hapus bookmark di halaman Bookmark. Hapus terakhir dibaca lewat tombol hapus di kartu Terakhir Dibaca. Hapus lokasi tersimpan lewat “Ganti lokasi”, lalu “Hapus pilihan kota”.",
             "Hapus semua data lokal (localStorage, cookie, dan Cache Storage) lewat pengaturan data situs di browser. Kamu juga bisa melepas service worker di sana.",
             "Cabut izin lokasi atau sensor gerakan/arah di pengaturan browser atau perangkat.",
@@ -237,7 +239,7 @@ export const LEGAL: Record<Locale, { privacy: LegalDocument; terms: LegalDocumen
     terms: {
       eyebrow: "Ketentuan",
       title: "Ketentuan Layanan",
-      effectiveDate: "Tanggal berlaku: 28 Desember 2026",
+      effectiveDate: "Tanggal berlaku: 29 Desember 2026",
       intro: [
         "Dengan memakai Qur'an Web, kamu setuju dengan Ketentuan ini. Jika tidak setuju, jangan gunakan aplikasi.",
       ],
@@ -252,13 +254,13 @@ export const LEGAL: Record<Locale, { privacy: LegalDocument; terms: LegalDocumen
         {
           heading: "2. Lokasi dan layanan pihak ketiga",
           paragraphs: [
-            "Fitur lokasi memakai header geolokasi IP dari hosting, GPS browser, Open-Meteo Geocoding API (open-meteo.com) untuk pencarian kota, dan layanan reverse geocode BigDataCloud (bigdatacloud.net) untuk nama tempat GPS. Open-Meteo dan BigDataCloud memproses permintaan sesuai ketentuan dan kebijakan privasinya masing-masing. Teks dan terjemahan Al-Qur'an berasal dari API QuranEnc. Situs di-hosting di Vercel dan Cloudflare Workers. Lihat Kebijakan Privasi untuk rincian data yang diproses.",
+            "Fitur lokasi memakai header geolokasi IP dari hosting, GPS browser, Open-Meteo Geocoding API (open-meteo.com) untuk pencarian kota, dan layanan reverse geocode BigDataCloud (bigdatacloud.net) untuk nama tempat GPS. Open-Meteo dan BigDataCloud memproses permintaan sesuai ketentuan dan kebijakan privasinya masing-masing. Terjemahan berasal dari API QuranEnc; teks Al-Qur'an dibundel dari sumber resminya (Utsmani Madinah/KFGQPC, Kemenag/LPMQ untuk MSI, QUL/Quran.com untuk IndoPak). Situs di-hosting di Vercel dan Cloudflare Workers. Lihat Kebijakan Privasi untuk rincian data yang diproses.",
           ],
         },
         {
           heading: "3. Konten dan hak kekayaan intelektual",
           paragraphs: [
-            "Teks Al-Qur'an, font Uthmani, dan terjemahan milik penyedia masing-masing (termasuk QuranEnc, King Fahd Glorious Qur'an Printing Complex, dan penerbit terjemahan). Kode sumber aplikasi dipublikasikan di GitHub sesuai lisensi repositorinya. Kamu tidak boleh mengklaim kepemilikan konten pihak ketiga.",
+            "Teks Al-Qur'an, font, data warna tajwid, dan terjemahan milik penyedia masing-masing (termasuk QuranEnc, King Fahd Glorious Qur'an Printing Complex, Kemenag/LPMQ, QUL/Quran.com, QuranWBW, quran-ws/quran-tajweed dengan lisensi CC BY 4.0, dan penerbit terjemahan). Kode sumber aplikasi dipublikasikan di GitHub sesuai lisensi repositorinya. Kamu tidak boleh mengklaim kepemilikan konten pihak ketiga.",
           ],
         },
         {
@@ -289,24 +291,24 @@ export const LEGAL: Record<Locale, { privacy: LegalDocument; terms: LegalDocumen
     privacy: {
       eyebrow: "プライバシー",
       title: "プライバシーポリシー",
-      effectiveDate: "施行日: 2026年12月28日",
+      effectiveDate: "施行日: 2026年12月29日",
       intro: [
-        "このプライバシーポリシーは、Qur'an Web アプリがどのようなデータを、どのような目的で処理し、どこに保存し、いつまで保持し、誰に送信し、どう削除できるかを説明します。アカウント、広告、解析ツール、トラッカーはありません。一部のデータはこの端末のブラウザ内に残り、一部は必要な機能を使ったときだけ他のサービスに送信されます（都市検索、GPS、節の修正の送信など）。一切のデータを処理しないとは主張しません。",
+        "このプライバシーポリシーは、Qur'an Web アプリがどのようなデータを、どのような目的で処理し、どこに保存し、いつまで保持し、誰に送信し、どう削除できるかを説明します。アカウント、広告、解析ツール、トラッカーはありません。一部のデータはこの端末のブラウザ内に残り、一部は必要な機能を使ったときだけ他のサービスに送信されます（都市検索、GPS、節の修正の送信、タジュウィードの色の報告など）。一切のデータを処理しないとは主張しません。",
       ],
       sections: [
         {
           heading: "1. 端末に保存されるデータ",
           paragraphs: [
-            "下記の2つの Cookie を除き、この一覧のデータはこの端末のブラウザ内に残り、当方のサーバーには送信されません。ブラウザ設定でサイトデータを消去すると削除できます。",
+            "下記の Cookie を除き、この一覧のデータはこの端末のブラウザ内に残り、当方のサーバーには送信されません。ブラウザ設定でサイトデータを消去すると削除できます。",
           ],
           bullets: [
-            "アプリ設定（`localStorage` キー `quran-web:settings`）— アプリの言語、テーマの選択（端末に合わせる・ライト・ダーク）、ウェブサイトの文字サイズ、クルアーン本文の文字サイズ、翻訳の選択。変更するかサイトデータを消去するまで保持されます。",
-            "Cookie `quran-locale` と `quran-translation` — 言語と翻訳の選択。サーバーで描画するページを正しい言語で表示するために使います。この Cookie はページを開くたびに当方のサーバーへ送信されます（内容は言語コードと翻訳キーのみで、例: `id`、`indonesian_affairs`）。有効期限は1年で、ブラウザ設定から削除できます。",
+            "アプリ設定（`localStorage` キー `quran-web:settings`）— アプリの言語、テーマの選択（端末に合わせる・ライト・ダーク）、ウェブサイトの文字サイズ、クルアーン本文の文字サイズ、翻訳の選択、クルアーン本文の選択、ブックマークのグループ順、読むタブ（スーラ／ジュズ）、タジュウィードの色付け設定（ALPHA の警告に同意したかどうかを含む）。変更するかサイトデータを消去するまで保持されます。",
+            "Cookie `quran-locale`、`quran-translation`、`quran-text`、`quran-tajwid`、`quran-read-mode` — 言語、翻訳の選択、クルアーン本文の選択、タジュウィードの色付けの状態（トグルがオンで ALPHA の警告に同意したときだけ有効）、選んだ読むタブ（スーラ／ジュズ）。サーバーで描画するページを正しい言語と設定で表示するために使います。この Cookie はページを開くたびに当方のサーバーへ送信されます（内容は `id`、`indonesian_affairs`、`uthmani`、`1` などの短いコードのみ）。有効期限は1年で、ブラウザ設定から削除できます。",
             "節のブックマーク（`localStorage` キー `quran-web:bookmarks`）— スーラ番号、スーラのラテン名、節番号、最大180文字の翻訳抜粋、ブックマークを作成した時刻。ブックマークを外すかサイトデータを消去するまで保持されます。",
             "最後に読んだ箇所（`localStorage` キー `quran-web:last-read`）— スーラ番号、スーラのラテン名、節番号、保存時刻。「最後に読んだ箇所に保存」ボタンを押したときだけ保存され、自動保存はしません。削除する（「最後に読んだ箇所」カードの削除ボタン）かサイトデータを消去するまで保持されます。",
             "保存した場所（`localStorage` キー `quran-web:location`）— 都市を手動で選んだとき、または GPS を使ったときだけ保存されます。手動の都市の場合: 座標（緯度・経度）、都市名、国、国コード、取得元「manual」。GPS の場合: 座標、地名・都市・地域名、国、国コード、BigDataCloud から取得できた場合は取得元「gps」。IP からの推定とデフォルトのジャカルタの位置は保存されません。「場所を変更」から「都市の選択を削除」を選ぶか、サイトデータを消去してください。",
             "サービスワーカーのキャッシュ（Cache Storage、現在のキャッシュ名 `quran-app-v6`）— オフラインでもアプリを開けるように、閲覧したページとアプリの資産のコピーを保存します。QuranEnc のデータはサーバー経由で取得するため、このブラウザキャッシュにはこのサイトのページと資産のみが入ります。サイトデータの消去またはサービスワーカーの解除で削除されます。",
-            "バックアップファイル `.ldquran` — エクスポートボタンを押したときだけ作成されます。内容は設定、ブックマーク、最後に読んだ箇所、保存した場所（選択した都市または GPS の結果）です。ファイルは端末内の選択した場所にダウンロードされ（ファイル名の例: `quran-web-backup-YYYY-MM-DD.ldquran`）、当方のサーバーにはアップロードされません。インポートすると、アプリはブラウザ内でファイルを読み込み、この端末の設定・ブックマーク・最後に読んだ箇所・保存した場所を置き換えます。",
+            "バックアップファイル `.ldquran` — エクスポートボタンを押したときだけ作成されます。内容はすべての設定（クルアーン本文の選択、読むタブ、タジュウィード設定を含む）、ブックマーク、最後に読んだ箇所、保存した場所（選択した都市または GPS の結果）です。ファイルは端末内の選択した場所にダウンロードされ（ファイル名の例: `quran-web-backup-YYYY-MM-DD.ldquran`）、当方のサーバーにはアップロードされません。インポートすると、アプリはブラウザ内でファイルを読み込み、この端末のすべての設定・ブックマーク・最後に読んだ箇所・保存した場所を置き換えます。",
           ],
         },
         {
@@ -321,17 +323,18 @@ export const LEGAL: Record<Locale, { privacy: LegalDocument; terms: LegalDocumen
           ],
         },
         {
-          heading: "3. QuranEnc と節の修正",
+          heading: "3. クルアーン本文の出典、QuranEnc、修正",
           paragraphs: [
-            "クルアーン本文、翻訳、脚注、今日の節は、このアプリのサーバーが quranenc.com の QuranEnc API（dev.islamiccontent.org で文書化）から取得します。あなたのブラウザは quranenc.com に直接接続せず、サーバーが接続するため、QuranEnc が受け取る IP アドレスはサーバーのもので、あなたの IP アドレスではありません。通常のウェブリクエストと同様、QuranEnc はサーバーの IP アドレスと標準的なリクエストヘッダーを受け取ります。QuranEnc のレスポンスはサーバー側のキャッシュ（OpenNext 経由の Cloudflare KV、バインディング `NEXT_INC_CACHE_KV`）に一時保存され、約7日ごとに更新され、最大30日間保持されます。このキャッシュには公開のクルアーン本文と翻訳のみが含まれ、個人データは含まれません。",
-            "「修正を提案」フォームは、修正メモ（必須、最大2000文字）、提案する翻訳（任意、最大2000文字）、名前（任意、最大100文字）、メール（任意、最大200文字、形式を検証）、スーラ番号、節番号、翻訳キーを、このアプリのサーバーアクションを通じて QuranEnc（`POST https://quranenc.com/api/v1/translations/note`）へ送信し、固定の送信元ラベル `quran-web-app (Lucid Dreamworks Dev)` も付けます。データは送信ボタンを押したときだけ送られます。アプリのサーバーはフォームの内容を保存せず、QuranEnc へ転送します。QuranEnc は独自のポリシーに従ってそのデータを処理します。",
+            "クルアーン本文（ウスマーニー・マディーナ版、インドネシア標準（MSI）版、インドパーク版）とそれぞれのフォントはアプリに同梱され、このアプリのサーバーから配信されます。本文を読むだけで外部の本文提供者へ接続することはありません。翻訳、脚注、スーラ名、今日の節は、このアプリのサーバーが quranenc.com の QuranEnc API（dev.islamiccontent.org で文書化）から取得します。あなたのブラウザは quranenc.com に直接接続せず、サーバーが接続するため、QuranEnc が受け取る IP アドレスはサーバーのもので、あなたの IP アドレスではありません。通常のウェブリクエストと同様、QuranEnc はサーバーの IP アドレスと標準的なリクエストヘッダーを受け取ります。QuranEnc のレスポンスはサーバー側のキャッシュ（OpenNext 経由の Cloudflare KV、バインディング `NEXT_INC_CACHE_KV`）に一時保存され、約7日ごとに更新され、最大30日間保持されます。このキャッシュには公開のクルアーン本文と翻訳のみが含まれ、個人データは含まれません。",
+            "「節・翻訳の修正を提案」フォームは、節または翻訳の修正メモ（必須、最大2000文字）、修正後の本文または翻訳（任意、最大2000文字）、名前（任意、最大100文字）、メール（任意、最大200文字、形式を検証）、スーラ番号、節番号、翻訳キーを、このアプリのサーバーアクションを通じて、第三者である QuranEnc（アプリ開発者ではありません）（`POST https://quranenc.com/api/v1/translations/note`）へ送信し、固定の送信元ラベル `quran-web-app (Lucid Dreamworks Dev)` も付けます。データは送信ボタンを押したときだけ送られます。アプリのサーバーはフォームの内容を保存せず、QuranEnc へ転送します。QuranEnc は独自のポリシーに従ってそのデータを処理します。",
           ],
         },
         {
-          heading: "4. ご意見フォームとメール",
+          heading: "4. ご意見フォーム、メール、タジュウィードの色の報告",
           paragraphs: [
             "概要ページのご意見フォームは、入力した名前（ある場合）、メッセージ、現在のページのアドレスを含む `mailto:` リンクを novalsofyan.business@gmail.com 宛てに作成し、送信ボタンを押すとメールアプリを開きます。メールアプリで送信ボタンを押すまで、当方のサーバーにも誰にも何も送信されません。その後、メールの内容はあなたのメール事業者と開発者のメール事業者により処理されます。外部リンク（GitHub Code、open-meteo.com、bigdatacloud.com、dev.islamiccontent.org など）は、クリックしたときにだけそのサイトへ移動します。",
             "各節のコピーと共有ボタンは、ブラウザまたは端末のクリップボードや共有メニューを使うだけです。節の本文が当方のサーバーへ送信されることはありません。",
+            "「タジュウィードの色の誤りを開発者に報告」ボタン（節の下とタジュウィードの色のパネル内）は、スーラ、節、その節のタジュウィード規則名を含む `mailto:` リンクを novalsofyan.business@gmail.com 宛てに作成するだけです。メールアプリで送信を押すまでは何も送信されません。この報告はアプリ開発者へ送られ、QuranEnc には送信されません。",
           ],
         },
         {
@@ -345,7 +348,7 @@ export const LEGAL: Record<Locale, { privacy: LegalDocument; terms: LegalDocumen
         {
           heading: "6. 選択と削除",
           paragraphs: [
-            "言語、翻訳、文字サイズ、テーマは設定ページで変更できます。いずれも端末にのみ保存されます。",
+            "言語、翻訳、クルアーン本文、文字サイズ、テーマ、タジュウィードの色付けは設定ページで、読むタブ（スーラ／ジュズ）は「クルアーンを読む」ページで変更できます。いずれも端末にのみ保存されます。",
             "ブックマークはブックマークページで削除できます。最後に読んだ箇所は「最後に読んだ箇所」カードの削除ボタンで削除できます。保存した場所は「場所を変更」から「都市の選択を削除」で削除できます。",
             "すべてのローカルデータ（localStorage、Cookie、Cache Storage）はブラウザのサイトデータ設定から消去できます。サービスワーカーもそこで解除できます。",
             "位置情報やモーション/向きセンサーの許可は、ブラウザまたは端末の設定で取り消せます。",
@@ -368,7 +371,7 @@ export const LEGAL: Record<Locale, { privacy: LegalDocument; terms: LegalDocumen
     terms: {
       eyebrow: "利用規約",
       title: "利用規約",
-      effectiveDate: "施行日: 2026年12月28日",
+      effectiveDate: "施行日: 2026年12月29日",
       intro: [
         "Qur'an Web を利用すると、本規約に同意したものとみなされます。同意できない場合は利用しないでください。",
       ],
@@ -383,13 +386,13 @@ export const LEGAL: Record<Locale, { privacy: LegalDocument; terms: LegalDocumen
         {
           heading: "2. 位置情報と第三者サービス",
           paragraphs: [
-            "位置情報機能は、ホスティング事業者の IP 位置情報ヘッダー、ブラウザの GPS、都市検索の Open-Meteo Geocoding API（open-meteo.com）、GPS の地名用の BigDataCloud 逆ジオコーディングサービス（bigdatacloud.net）を使います。Open-Meteo と BigDataCloud は独自の利用規約とプライバシーポリシーに従ってリクエストを処理します。クルアーン本文と翻訳は QuranEnc API から取得します。サイトは Vercel と Cloudflare Workers でホストされます。処理されるデータの詳細はプライバシーポリシーを参照してください。",
+            "位置情報機能は、ホスティング事業者の IP 位置情報ヘッダー、ブラウザの GPS、都市検索の Open-Meteo Geocoding API（open-meteo.com）、GPS の地名用の BigDataCloud 逆ジオコーディングサービス（bigdatacloud.net）を使います。Open-Meteo と BigDataCloud は独自の利用規約とプライバシーポリシーに従ってリクエストを処理します。翻訳は QuranEnc API から取得し、クルアーン本文は各公式出典（ウスマーニー・マディーナ/KFGQPC、MSI は Kemenag/LPMQ、インドパークは QUL/Quran.com）から同梱しています。サイトは Vercel と Cloudflare Workers でホストされます。処理されるデータの詳細はプライバシーポリシーを参照してください。",
           ],
         },
         {
           heading: "3. コンテンツと知的財産権",
           paragraphs: [
-            "クルアーン本文、ウスマーニー・フォント、翻訳は各提供者（QuranEnc、King Fahd Glorious Qur'an Printing Complex、翻訳の出版社を含む）に帰属します。アプリのソースコードはリポジトリのライセンスに従って GitHub で公開されています。第三者のコンテンツの所有権を主張してはいけません。",
+            "クルアーン本文、フォント、タジュウィードの色データ、翻訳は各提供者（QuranEnc、King Fahd Glorious Qur'an Printing Complex、Kemenag/LPMQ、QUL/Quran.com、QuranWBW、CC BY 4.0 の quran-ws/quran-tajweed、翻訳の出版社を含む）に帰属します。アプリのソースコードはリポジトリのライセンスに従って GitHub で公開されています。第三者のコンテンツの所有権を主張してはいけません。",
           ],
         },
         {

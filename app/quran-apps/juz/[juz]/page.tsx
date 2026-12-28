@@ -71,7 +71,16 @@ function JuzFallback() {
   );
 }
 
-async function JuzContent({ juz }: { juz: number }) {
+async function JuzContent({
+  params,
+}: {
+  params: PageProps<"/quran-apps/juz/[juz]">["params"];
+}) {
+  // `params` dibaca DI DALAM <Suspense> agar tidak memicu insight
+  // "URL data outside of Suspense" (instant-shell-url-data).
+  const juz = parseJuz((await params).juz);
+  if (juz === null) notFound();
+
   const [daftarSurat, locale] = await Promise.all([
     getSuratList(),
     getLocale(),
@@ -116,12 +125,6 @@ async function JuzContent({ juz }: { juz: number }) {
         <div className="mt-6 flex flex-wrap items-center justify-center gap-2 text-xs font-medium">
           <span className="rounded-full bg-white/10 px-3 py-1.5 ring-1 ring-white/20">
             {strings.versesLabel(totalAyat)}
-          </span>
-          <span className="rounded-full bg-white/10 px-3 py-1.5 ring-1 ring-white/20">
-            {strings.translationChip}
-          </span>
-          <span className="rounded-full bg-white/10 px-3 py-1.5 ring-1 ring-white/20">
-            {strings.uthmaniChip}
           </span>
         </div>
       </header>
@@ -173,18 +176,16 @@ async function JuzContent({ juz }: { juz: number }) {
   );
 }
 
-export default async function BacaJuz({
+export default function BacaJuz({
   params,
 }: PageProps<"/quran-apps/juz/[juz]">) {
-  const juz = parseJuz((await params).juz);
-  if (juz === null) notFound();
-
   return (
     <main className="mx-auto w-full max-w-4xl grow px-4 pt-8 pb-16 sm:px-6">
-      {/* Locale & pilihan terjemahan dari cookie adalah runtime API:
-          seluruh konten juz dibungkus <Suspense> (Cache Components). */}
+      {/* `params`, locale & pilihan terjemahan/teks dari cookie adalah
+          runtime API: seluruh konten juz dibungkus <Suspense> (Cache
+          Components) dan `params` baru dibaca di dalam JuzContent. */}
       <Suspense fallback={<JuzFallback />}>
-        <JuzContent juz={juz} />
+        <JuzContent params={params} />
       </Suspense>
     </main>
   );

@@ -8,7 +8,6 @@
 import uthmaniText from "./uthmani-text.json";
 import msiText from "./texts/msi.json";
 import indopakText from "./texts/indopak.json";
-import type { QuranTextKind } from "./juz";
 import type { QuranTextId } from "./text-choice";
 
 const TEXT_BY_ID: Record<QuranTextId, Record<string, string[]>> = {
@@ -17,10 +16,7 @@ const TEXT_BY_ID: Record<QuranTextId, Record<string, string[]>> = {
   indopak: indopakText as Record<string, string[]>,
 };
 
-/** Jenis batas juz yang dipakai untuk teks ini. */
-export function juzKindForText(textId: QuranTextId): QuranTextKind {
-  return textId === "uthmani" ? "madinah" : textId;
-}
+export { juzKindForText } from "./text-choice";
 
 export function getJumlahAyatForText(
   textId: QuranTextId,

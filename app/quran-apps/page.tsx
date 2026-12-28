@@ -18,6 +18,12 @@ import {
   parseQuranTextId,
   QURAN_TEXT_COOKIE,
 } from "@/lib/quran/text-choice";
+import {
+  parseReadingMode,
+  READING_MODE_COOKIE,
+  type ReadingMode,
+} from "@/lib/quran/reading-mode";
+import ReadingTabs from "@/components/quran/reading-tabs";
 
 export function generateMetadata(): Metadata {
   return { title: dictionaries.en.listTitle };
@@ -57,10 +63,16 @@ async function SuratList({
   }>;
 }) {
   const { page, q, tab } = await searchParams;
-  // Tab hanya "juz" | "surah" (default). Parameter q/page hanya dipakai
-  // tab Surah; tab Juz tidak membawa keduanya.
-  const activeTab = tab === "juz" ? "juz" : "surah";
+  // Tab hanya "juz" | "surah". Bila ?tab= tidak ada, pakai preferensi terakhir
+  // pengguna (default Surah — tidak pernah di-set otomatis). Parameter q/page
+  // hanya dipakai tab Surah; tab Juz tidak membawa keduanya.
   const cookieStore = await cookies();
+  const explicitTab: ReadingMode | null =
+    tab === "juz" || tab === "surah" ? tab : null;
+  const preferredTab = parseReadingMode(
+    cookieStore.get(READING_MODE_COOKIE)?.value,
+  );
+  const activeTab: ReadingMode = explicitTab ?? preferredTab;
   const textId = parseQuranTextId(cookieStore.get(QURAN_TEXT_COOKIE)?.value);
   const juzKind = juzKindForText(textId);
   const [daftarSurat, locale] = await Promise.all([getSuratList(), getLocale()]);
@@ -108,34 +120,7 @@ async function SuratList({
         <LastReadCard />
       </div>
 
-      <nav
-        aria-label={strings.listTitle}
-        className="animate-fade-up mt-8 inline-flex rounded-full border border-green-900/15 bg-white p-1 shadow-sm dark:border-white/15 dark:bg-neutral-900"
-        style={{ animationDelay: "60ms" }}
-      >
-        <Link
-          href="/quran-apps?tab=surah"
-          aria-current={activeTab === "surah" ? "page" : undefined}
-          className={`rounded-full px-5 py-2 text-sm font-semibold transition-all duration-300 focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:outline-none ${
-            activeTab === "surah"
-              ? "bg-green-700 text-white shadow-sm"
-              : "text-green-900 hover:bg-green-50 dark:text-green-200 dark:hover:bg-neutral-800"
-          }`}
-        >
-          {strings.tabSurah}
-        </Link>
-        <Link
-          href="/quran-apps?tab=juz"
-          aria-current={activeTab === "juz" ? "page" : undefined}
-          className={`rounded-full px-5 py-2 text-sm font-semibold transition-all duration-300 focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:outline-none ${
-            activeTab === "juz"
-              ? "bg-green-700 text-white shadow-sm"
-              : "text-green-900 hover:bg-green-50 dark:text-green-200 dark:hover:bg-neutral-800"
-          }`}
-        >
-          {strings.tabJuz}
-        </Link>
-      </nav>
+      <ReadingTabs activeTab={activeTab} explicitTab={explicitTab} />
 
       {activeTab === "juz" ? (
         <>

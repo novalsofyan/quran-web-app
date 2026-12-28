@@ -5,7 +5,7 @@ const cardClassName =
 
 export default function LegalPage({ doc }: { doc: LegalDocument }) {
   return (
-    <main className="mx-auto w-full max-w-3xl grow px-4 pt-10 pb-16 sm:px-6">
+    <main className="mx-auto w-full max-w-3xl grow px-4 pt-10 pb-16 [overflow-wrap:anywhere] sm:px-6">
       <header className="animate-fade-up max-w-2xl">
         <p className="text-xs font-semibold tracking-widest text-green-700 uppercase dark:text-green-400">
           {doc.eyebrow}
