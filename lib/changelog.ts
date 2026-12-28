@@ -49,6 +49,22 @@ export function isChangelogTag(value: string | undefined): value is ChangelogTag
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: "search-bookmarks-juz-texts-2026-12-29",
+    version: "1.2",
+    date: "2026-12-29",
+    tag: "feature",
+    title: {
+      en: "Easier search, grouped bookmarks, read by juz & more Qur'an texts",
+      id: "Pencarian lebih mudah, bookmark per surat, baca per juz & pilihan teks",
+      ja: "検索の改善、スーラ別ブックマーク、ジュズ読み、本文の選択",
+    },
+    description: {
+      en: "Surah search now ignores capital letters, accents, apostrophes, hyphens and spaces, so typing “annisa”, “an nisa” or “nisa” finds An-Nisa, and Arabic names can be searched without diacritics. Bookmarks are grouped per surah (expand/collapse with the saved verse count), verses are sorted by number, and you can choose the group order (surah name A–Z or number 1–114), plus search by surah name, number, “2:255”, or a word in the translation. The Read Qur'an page now has Surah and Juz tabs with a Juz page (juz 1–30) that keeps translations, footnotes, copy, share, bookmark and last read working. In Settings you can choose the Qur'an text: Uthmani Madinah, Indonesian Standard (MSI) with the LPMQ Isep Misbah font, or IndoPak with a matching font; the choice applies to surah pages, juz pages, and Verse of the Day. An ALPHA Tajwid Colors option is off by default, needs your approval of its warning before turning on, only works with the Uthmani Madinah text, and has not been reviewed by a teacher — do not use it as a recitation reference.",
+      id: "Pencarian surat kini mengabaikan huruf besar/kecil, diakritik, apostrof, tanda hubung, dan spasi — ketik “annisa”, “an nisa”, atau “nisa” untuk menemukan An-Nisa, dan nama Arab bisa dicari tanpa harakat. Bookmark dikelompokkan per surat (bisa dibuka/tutup dengan jumlah ayat tersimpan), ayat urut dari kecil ke besar, urutan kelompok bisa dipilih (nama surat A–Z atau nomor 1–114), dan bisa dicari lewat nama/nomor surat, “2:255”, atau kata di terjemahan. Halaman Baca Qur'an kini punya tab Surah dan Juz dengan halaman Juz 1–30 yang tetap mendukung terjemahan, catatan kaki, salin, bagikan, bookmark, dan terakhir dibaca. Di Pengaturan kamu bisa memilih teks Al-Qur'an: Utsmani Madinah, Standar Indonesia (MSI) dengan font LPMQ Isep Misbah, atau IndoPak dengan font yang cocok; pilihan berlaku di halaman surat, juz, dan Ayat Hari Ini. Fitur Tajwid Warna berlabel ALPHA, mati secara default, baru menyala setelah kamu menyetujui peringatannya, hanya untuk teks Utsmani Madinah, dan belum diperiksa guru tajwid — jangan dijadikan acuan bacaan.",
+      ja: "スーラ検索が大文字・小文字、ダイアクリティック、アポストロフィ、ハイフン、空白を無視するようになり、“annisa”“an nisa”“nisa”でアン・ニサーを見つけられ、アラビア語名もハラカートなしで検索できます。ブックマークはスーラごとにまとめて表示され（保存した節の数付きで開閉可能）、節は番号順に並び、グループの並び順（スーラ名 A–Z または番号 1–114）を選べ、スーラ名・番号・“2:255”・訳文の言葉で検索できます。「クルアーンを読む」ページに「スーラ」と「ジュズ」のタブが付き、ジュズ1〜30のページでも翻訳・脚注・コピー・共有・ブックマーク・最後に読んだ箇所が使えます。設定でクルアーンの本文を選べるようになりました：ウスマーニー・マディーナ、インドネシア標準（MSI）と LPMQ Isep Misbah フォント、インドパークと対応フォント。選択はスーラ、ジュズ、「今日の一節」に反映されます。タジュウィードの色付けは ALPHA 版で、既定ではオフ、警告に同意すると有効になり、ウスマーニー・マディーナ本文のみ対応で、教師による確認はまだありません。読誦の基準にはしないでください。",
+    },
+  },
+  {
     id: "shalat-qibla-2026-12-28",
     version: "1.1",
     date: "2026-12-28",
