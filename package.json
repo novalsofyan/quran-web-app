@@ -11,9 +11,10 @@
     "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "upload": "opennextjs-cloudflare build && opennextjs-cloudflare upload",
     "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
-    "test": "tsx --test lib/quran/search-normalize.test.ts lib/quran/bookmarks.test.ts lib/quran/juz.test.ts lib/quran/quran-text.test.ts",
+    "test": "tsx --test lib/quran/search-normalize.test.ts lib/quran/bookmarks.test.ts lib/quran/juz.test.ts lib/quran/quran-text.test.ts lib/quran/tajwid.test.ts",
     "text:indopak": "node scripts/fetch-indopak.mjs",
-    "text:msi": "node scripts/fetch-msi.mjs"
+    "text:msi": "node scripts/fetch-msi.mjs",
+    "tajweed:build": "node scripts/build-tajweed.mjs"
   },
   "dependencies": {
     "@opennextjs/cloudflare": "^1.21.2",

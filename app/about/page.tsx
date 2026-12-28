@@ -76,6 +76,17 @@ async function AboutContent() {
             <li>{strings.aboutFontLine}</li>
             <li>{strings.aboutTextSources}</li>
             <li>
+              {strings.aboutTajwidAttribution}{" "}
+              <Link
+                href="https://github.com/quran-ws/quran-tajweed"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="link-text"
+              >
+                github.com/quran-ws/quran-tajweed
+              </Link>
+            </li>
+            <li>
               API:{" "}
               <Link href="https://dev.islamiccontent.org/docs" target="_blank" rel="noopener noreferrer" className="link-text">
                 https://dev.islamiccontent.org/docs

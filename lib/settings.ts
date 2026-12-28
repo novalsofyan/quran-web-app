@@ -26,6 +26,10 @@ export interface Settings {
   bookmarkGroupSort?: BookmarkGroupSort;
   /** Jenis teks mushaf: uthmani (Madina), msi, atau indopak. */
   quranTextId?: QuranTextId;
+  /** Tajwid warna ALPHA menyala (default mati). */
+  tajwidColors?: boolean;
+  /** Pengguna sudah menyetujui peringatan ALPHA di /settings. */
+  tajwidWarningAccepted?: boolean;
 }
 
 export type BookmarkGroupSort = "name" | "number";

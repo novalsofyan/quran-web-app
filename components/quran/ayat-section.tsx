@@ -18,6 +18,21 @@ import {
 import { getLocale } from "@/lib/i18n/server";
 import AyatCard from "./ayat-card";
 import AyatActions from "./ayat-actions";
+import TajwidLegend from "./tajwid-legend";
+import {
+  isTajwidActive,
+  TAJWID_COOKIE,
+  TAJWID_COOKIE_ON,
+} from "@/lib/quran/tajwid-feature";
+import {
+  getAyatTajwidLawIndexes,
+  getAyatTajwidSegments,
+  getTajwidLaw,
+} from "@/lib/quran/tajwid";
+import {
+  TAJWID_COLOR_CLASSES,
+  tajwidLawLabelKeys,
+} from "@/lib/quran/tajwid-colors";
 import type { JuzSegment } from "@/lib/quran/juz";
 
 interface AyatSectionProps {
@@ -49,6 +64,24 @@ export default async function AyatSection({
     cookieStore.get(QURAN_TEXT_COOKIE)?.value,
   );
   const ayatFont = QURAN_TEXT_FONTS[textId];
+  // Cookie tajwid=1 hanya ditulis bila toggle menyala DAN peringatan ALPHA
+  // sudah disetujui (panel settings / import backup).
+  const tajwidCookieOn =
+    cookieStore.get(TAJWID_COOKIE)?.value === TAJWID_COOKIE_ON;
+  const tajwidOn = isTajwidActive({
+    settingOn: tajwidCookieOn,
+    warningAccepted: tajwidCookieOn,
+    textId,
+  });
+  const tajwidUnavailableNote =
+    !tajwidOn &&
+    tajwidCookieOn &&
+    textId !== "uthmani" &&
+    isTajwidActive({
+      settingOn: true,
+      warningAccepted: true,
+      textId: "uthmani",
+    });
   const inLocale = translations.filter(
     (translation) => translation.languageIsoCode === locale,
   );
@@ -85,6 +118,35 @@ export default async function AyatSection({
     }),
   );
 
+  const renderAyatText = (nomorSurat: number, ayat: { nomorAyat: number; teksArab: string }) => {
+    if (!tajwidOn) return ayat.teksArab;
+    return getAyatTajwidSegments(nomorSurat, ayat.nomorAyat, ayat.teksArab).map(
+      (segment, i) => {
+        if (segment.lawIndex === null) return <span key={i}>{segment.text}</span>;
+        const law = getTajwidLaw(segment.lawIndex);
+        const keys = law ? tajwidLawLabelKeys(law.id) : undefined;
+        return (
+          <span
+            key={i}
+            title={keys ? strings[keys.name] : undefined}
+            className={law ? TAJWID_COLOR_CLASSES[law.color] : undefined}
+          >
+            {segment.text}
+          </span>
+        );
+      },
+    );
+  };
+
+  const tajwidLawNamesFor = (nomorSurat: number, nomorAyat: number): string[] =>
+    getAyatTajwidLawIndexes(nomorSurat, nomorAyat)
+      .map((lawIndex) => {
+        const law = getTajwidLaw(lawIndex);
+        const keys = law ? tajwidLawLabelKeys(law.id) : undefined;
+        return keys ? strings[keys.name] : "";
+      })
+      .filter(Boolean);
+
   return (
     <>
       <p className="animate-fade-up mt-4 text-sm text-neutral-500 dark:text-neutral-400">
@@ -95,6 +157,19 @@ export default async function AyatSection({
         </span>{" "}
         — {strings.changeTranslationHint}
       </p>
+
+      {tajwidOn && <TajwidLegend strings={strings} />}
+      {tajwidUnavailableNote && (
+        <p
+          role="note"
+          className="animate-fade-up mt-6 rounded-2xl border border-dashed border-green-900/20 bg-green-50/60 px-5 py-4 text-sm text-neutral-700 dark:border-white/15 dark:bg-neutral-800/60 dark:text-neutral-200"
+        >
+          <span className="mr-2 rounded-full bg-amber-600 px-2 py-0.5 text-xs font-bold text-white">
+            {strings.tajwidAlphaBadge}
+          </span>
+          {strings.tajwidUnavailable}
+        </p>
+      )}
 
       {details.map((detail, detailIndex) => (
         <section
@@ -151,7 +226,7 @@ export default async function AyatSection({
                     dir="rtl"
                     lang="ar"
                   >
-                    {ayat.teksArab}
+                    {renderAyatText(detail.surat.nomor, ayat)}
                   </p>
                 </div>
                 <div
@@ -181,6 +256,11 @@ export default async function AyatSection({
                   teksArab={ayat.teksArab}
                   teksIndonesia={ayat.teksIndonesia}
                   translationKey={selected.key}
+                  tajwidLawNames={
+                    tajwidOn
+                      ? tajwidLawNamesFor(detail.surat.nomor, ayat.nomorAyat)
+                      : []
+                  }
                 />
               </AyatCard>
             ))}
