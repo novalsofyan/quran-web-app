@@ -2,8 +2,16 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { cookies } from "next/headers";
 import { getSuratList } from "@/lib/quran/api";
-import { getJumlahAyat } from "@/lib/quran/uthmani";
+import {
+  getJumlahAyatForText,
+  juzKindForText,
+} from "@/lib/quran/quran-text";
+import {
+  parseQuranTextId,
+  QURAN_TEXT_COOKIE,
+} from "@/lib/quran/text-choice";
 import {
   countJuzAyat,
   getJuzSegments,
@@ -69,7 +77,11 @@ async function JuzContent({ juz }: { juz: number }) {
     getLocale(),
   ]);
   const strings = dictionaries[locale];
-  const segments = getJuzSegments("madinah", juz, getJumlahAyat);
+  const cookieStore = await cookies();
+  const textId = parseQuranTextId(cookieStore.get(QURAN_TEXT_COOKIE)?.value);
+  const segments = getJuzSegments(juzKindForText(textId), juz, (n) =>
+    getJumlahAyatForText(textId, n),
+  );
   if (segments.length === 0) notFound();
 
   const first = daftarSurat[segments[0].nomorSurat - 1];

@@ -1,5 +1,7 @@
 import { cacheLife } from "next/cache";
-import { getJumlahAyat, getUthmaniText } from "./uthmani";
+import { getJumlahAyat } from "./uthmani";
+import { getAyatText } from "./quran-text";
+import type { QuranTextId } from "./text-choice";
 import { SUPPORTED_LANGUAGES, type TranslationOption } from "./translation";
 import { DEFAULT_TRANSLATION_BY_LOCALE } from "@/lib/i18n/dictionaries";
 import type {
@@ -134,6 +136,7 @@ export async function getSuratList(): Promise<SuratListItem[]> {
 export async function getSuratDetail(
   nomorSurat: number,
   translationKey: string = DEFAULT_TRANSLATION_BY_LOCALE.en,
+  textId: QuranTextId = "uthmani",
 ): Promise<SuratDetailView | null> {
   const [terjemahan, metas] = await Promise.all([
     getSuraTranslation(translationKey, nomorSurat),
@@ -149,7 +152,7 @@ export async function getSuratDetail(
       const nomorAyat = Number.parseInt(row.aya, 10);
       return {
         nomorAyat,
-        teksArab: getUthmaniText(nomorSurat, nomorAyat) ?? row.arabic_text,
+        teksArab: getAyatText(textId, nomorSurat, nomorAyat) ?? row.arabic_text,
         teksIndonesia: row.translation,
         footnotes: row.footnotes,
       };

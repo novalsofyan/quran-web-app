@@ -20,6 +20,12 @@ import {
   TRANSLATION_COOKIE,
   type TranslationOption,
 } from "@/lib/quran/translation";
+import {
+  parseQuranTextId,
+  QURAN_TEXT_COOKIE,
+  QURAN_TEXT_IDS,
+  type QuranTextId,
+} from "@/lib/quran/text-choice";
 import TranslationPicker from "@/components/quran/translation-picker";
 import DataBackup from "@/components/settings/data-backup";
 
@@ -32,6 +38,10 @@ function getFontScaleSnapshot(): number {
 
 function getAyatFontScaleSnapshot(): number {
   return readSettings().ayatFontScale ?? 1;
+}
+
+function getQuranTextSnapshot(): QuranTextId {
+  return parseQuranTextId(readSettings().quranTextId);
 }
 
 function fontScaleLabel(scale: number, strings: UIStrings): string {
@@ -168,6 +178,11 @@ export default function SettingsPanel({
     getAyatFontScaleSnapshot,
     () => 1,
   );
+  const quranTextId = useSyncExternalStore(
+    subscribeSettings,
+    getQuranTextSnapshot,
+    () => parseQuranTextId(undefined),
+  );
   const locale = useLocale();
   const strings = dictionaries[locale];
 
@@ -218,6 +233,12 @@ export default function SettingsPanel({
     ubahSkala(ayatFontScale, delta, (next) =>
       writeSettings({ ayatFontScale: next }),
     );
+
+  const gantiTeks = (textId: QuranTextId) => {
+    tulisCookie(QURAN_TEXT_COOKIE, textId);
+    writeSettings({ quranTextId: textId });
+    router.refresh();
+  };
 
   const gantiBahasa = (code: Locale) => {
     const defaultTranslation = DEFAULT_TRANSLATION_BY_LOCALE[code];
@@ -288,6 +309,48 @@ export default function SettingsPanel({
             onReset={() => writeSettings({ ayatFontScale: 1 })}
           />
         </div>
+      </section>
+
+      <section
+        aria-label={strings.quranTextLabel}
+        className={`animate-fade-up ${cardClassName}`}
+        style={{ animationDelay: "110ms" }}
+      >
+        <h2 className={headingClassName}>{strings.quranTextLabel}</h2>
+        <div
+          role="radiogroup"
+          aria-label={strings.quranTextLabel}
+          className="mt-4 flex flex-wrap gap-2"
+        >
+          {QURAN_TEXT_IDS.map((textId) => {
+            const active = textId === quranTextId;
+            const label =
+              textId === "uthmani"
+                ? strings.quranTextUthmani
+                : textId === "msi"
+                  ? strings.quranTextMsi
+                  : strings.quranTextIndopak;
+            return (
+              <button
+                key={textId}
+                type="button"
+                role="radio"
+                aria-checked={active}
+                onClick={() => gantiTeks(textId)}
+                className={`rounded-full px-5 py-2.5 text-sm font-medium transition-all duration-300 focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:outline-none active:scale-[0.97] ${
+                  active
+                    ? "bg-green-700 text-white shadow-md hover:bg-green-800"
+                    : "bg-white text-neutral-700 ring-1 ring-green-900/15 hover:-translate-y-0.5 hover:border-green-600/50 hover:bg-green-50 hover:text-green-800 hover:shadow-sm dark:bg-neutral-800 dark:text-neutral-200 dark:ring-white/15 dark:hover:bg-neutral-700"
+                }`}
+              >
+                {label}
+              </button>
+            );
+          })}
+        </div>
+        <p className="mt-3 text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">
+          {strings.quranTextHint}
+        </p>
       </section>
 
       <section
