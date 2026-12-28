@@ -90,9 +90,9 @@ export default function Navbar() {
     { label: strings.navHome, href: "/", icon: "home" },
     { label: strings.navRead, href: "/quran-apps?page=1", icon: "book" },
     { label: strings.navShalat, href: "/shalat", icon: "shalat" },
+    { label: strings.navBookmarks, href: "/bookmarks", icon: "bookmark" },
   ];
   const moreLinks: { label: string; href: string; icon: NavIconName }[] = [
-    { label: strings.navBookmarks, href: "/bookmarks", icon: "bookmark" },
     { label: strings.navChangelog, href: "/changelog", icon: "changelog" },
     { label: strings.navAbout, href: "/about", icon: "info" },
     { label: strings.navSettings, href: "/settings", icon: "settings" },
@@ -133,10 +133,10 @@ export default function Navbar() {
     };
   }, [isMoreOpen]);
 
-  // Tutup menu mobile saat viewport melebar ke ukuran desktop.
+  // Tutup menu mobile saat viewport melebar ke ukuran desktop (lg = 1024px).
   useEffect(() => {
     const handleResize = () => {
-      if (window.innerWidth >= 768) setIsMenuOpen(false);
+      if (window.innerWidth >= 1024) setIsMenuOpen(false);
     };
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
@@ -159,7 +159,7 @@ export default function Navbar() {
           agar menu benar-benar menutupi seluruh layar. */}
       <header
         className={`fixed inset-x-0 top-0 z-40 bg-green-900 shadow-md ${
-          isMenuOpen ? "max-md:invisible" : ""
+          isMenuOpen ? "max-lg:invisible" : ""
         }`}
       >
         <nav
@@ -197,7 +197,7 @@ export default function Navbar() {
           </Link>
 
           <div className="flex items-center gap-1">
-            <ul className="hidden items-center gap-1 md:flex">
+            <ul className="hidden items-center gap-1 lg:flex">
               {primaryLinks.map((link) => (
                 <li key={link.href}>
                   <Link
@@ -279,7 +279,7 @@ export default function Navbar() {
             </ul>
             <span
               aria-hidden="true"
-              className="mx-2 hidden h-6 w-px shrink-0 bg-white/15 md:block"
+              className="mx-2 hidden h-6 w-px shrink-0 bg-white/15 lg:block"
             />
             <ThemeToggle />
           </div>
@@ -294,7 +294,7 @@ export default function Navbar() {
         aria-label={strings.menuTitle}
         aria-hidden={!isMenuOpen}
         inert={!isMenuOpen}
-        className={`fixed inset-0 z-[100] overflow-y-auto bg-green-950/95 text-white backdrop-blur-sm transition-[opacity,visibility] duration-300 ease-out motion-reduce:transition-none md:hidden ${
+        className={`fixed inset-0 z-[100] overflow-y-auto bg-green-950/95 text-white backdrop-blur-sm transition-[opacity,visibility] duration-300 ease-out motion-reduce:transition-none lg:hidden ${
           isMenuOpen
             ? "visible opacity-100"
             : "pointer-events-none invisible opacity-0"
@@ -354,7 +354,7 @@ export default function Navbar() {
         aria-expanded={isMenuOpen}
         aria-controls="mobile-menu"
         aria-label={isMenuOpen ? strings.closeMenu : strings.openMenu}
-        className={`fixed right-4 bottom-4 z-[110] flex h-12 min-w-24 items-center justify-center rounded-full px-5 text-sm font-semibold text-white shadow-xl shadow-green-950/40 transition-all duration-300 hover:scale-105 active:scale-95 focus-visible:ring-2 focus-visible:ring-green-300 focus-visible:ring-offset-2 focus-visible:outline-none motion-reduce:transition-none motion-reduce:hover:scale-100 motion-reduce:active:scale-100 md:hidden ${
+        className={`fixed right-4 bottom-4 z-[110] flex h-12 min-w-24 items-center justify-center rounded-full px-5 text-sm font-semibold text-white shadow-xl shadow-green-950/40 transition-all duration-300 hover:scale-105 active:scale-95 focus-visible:ring-2 focus-visible:ring-green-300 focus-visible:ring-offset-2 focus-visible:outline-none motion-reduce:transition-none motion-reduce:hover:scale-100 motion-reduce:active:scale-100 lg:hidden ${
           isMenuOpen
             ? "bg-green-950 hover:bg-green-900"
             : "bg-green-700 hover:bg-green-800"

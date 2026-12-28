@@ -7,6 +7,7 @@ import {
   toggleBookmark,
 } from "@/lib/quran/bookmarks";
 import { submitAyaNote, type NoteActionState } from "@/lib/quran/note-action";
+import { buildTajwidReportMailto } from "@/lib/quran/tajwid-report";
 import {
   LAST_READ_EVENT,
   readLastRead,
@@ -98,17 +99,13 @@ export default function AyatActions({
 
   // Laporan warna tajwid ALPHA ke email pengembang (bukan QuranEnc),
   // pola mailto seperti form saran di halaman About.
-  const tajwidReportUrl = () => {
-    const subject = `Tajwid ALPHA: QS ${namaLatin} (${nomorSurat}):${nomorAyat}`;
-    const body = [
-      `Surah: ${namaLatin} (${nomorSurat})`,
-      `Ayat: ${nomorAyat}`,
-      `Hukum: ${tajwidLawNames.join(", ")}`,
-      "",
-      "Keterangan:",
-    ].join("\n");
-    return `mailto:novalsofyan.business@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-  };
+  const tajwidReportUrl = () =>
+    buildTajwidReportMailto({
+      nomorSurat,
+      namaLatin,
+      nomorAyat,
+      lawNames: tajwidLawNames,
+    });
 
   const handleCopy = async () => {
     try {
@@ -215,17 +212,28 @@ export default function AyatActions({
           {strings.correctionToggle}
         </button>
         {tajwidLawNames.length > 0 && (
-          <a href={tajwidReportUrl()} className={buttonClassName}>
+          <a
+            href={tajwidReportUrl()}
+            title={strings.tajwidReportNote}
+            className={buttonClassName}
+          >
             {strings.tajwidReportWrong} ({strings.tajwidAlphaBadge})
           </a>
         )}
       </div>
 
       {showCorrection && (
-        <form action={noteAction} className="mt-4 rounded-2xl bg-green-50 p-4 dark:bg-neutral-800/60">
+        <form action={noteAction} className="mt-4 rounded-2xl bg-green-50 p-4 dark:bg-neutral-800">
           <input type="hidden" name="translation_key" value={translationKey} />
           <input type="hidden" name="sura" value={nomorSurat} />
           <input type="hidden" name="aya" value={nomorAyat} />
+
+          <p
+            id={`correction-intro-${nomorSurat}-${nomorAyat}`}
+            className="mb-3 rounded-xl bg-white px-3 py-2 text-xs leading-relaxed font-medium text-green-900 ring-1 ring-green-700/15 dark:bg-neutral-900 dark:text-green-200 dark:ring-white/10"
+          >
+            {strings.correctionIntro}
+          </p>
 
           <label htmlFor={`note-${nomorSurat}-${nomorAyat}`} className={`${labelClassName} mt-0`}>
             {strings.correctionNoteLabel}
@@ -237,6 +245,7 @@ export default function AyatActions({
             rows={3}
             maxLength={2000}
             placeholder={strings.correctionNotePlaceholder}
+            aria-describedby={`correction-intro-${nomorSurat}-${nomorAyat}`}
             className={inputClassName}
           />
 

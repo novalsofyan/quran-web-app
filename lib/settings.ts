@@ -3,6 +3,7 @@
 
 import type { Locale } from "./i18n/dictionaries";
 import type { QuranTextId } from "./quran/text-choice";
+import type { ReadingMode } from "./quran/reading-mode";
 
 export interface Settings {
   /**
@@ -26,6 +27,8 @@ export interface Settings {
   bookmarkGroupSort?: BookmarkGroupSort;
   /** Jenis teks mushaf: uthmani (Madina), msi, atau indopak. */
   quranTextId?: QuranTextId;
+  /** Tab terakhir dipilih di /quran-apps: "surah" (default) atau "juz". */
+  readingMode?: ReadingMode;
   /** Tajwid warna ALPHA menyala (default mati). */
   tajwidColors?: boolean;
   /** Pengguna sudah menyetujui peringatan ALPHA di /settings. */

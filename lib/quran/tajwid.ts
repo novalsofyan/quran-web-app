@@ -5,13 +5,17 @@
 import segmentsJson from "./tajweed-segments.json";
 import { TAJWID_LAWS, type TajwidColorIndex } from "./tajwid-colors";
 
-type RawSegment = [number, number, TajwidColorIndex, number];
+// Format segmen: [start, end, colorIndex, ...lawIndexes (semua hukum yang
+// aktif pada rentang ini; bisa lebih dari satu)].
+type RawSegment = [number, number, TajwidColorIndex, ...number[]];
 const SEGMENTS = segmentsJson as unknown as Record<string, RawSegment[]>;
 
 export interface AyatTextSegment {
   text: string;
-  /** null = teks biasa (hitam), selain itu hukum Kemenag aktif. */
-  lawIndex: number | null;
+  /** null = teks biasa (hitam), selain itu kelompok warna Kemenag. */
+  color: TajwidColorIndex | null;
+  /** Semua hukum aktif pada segmen ini (kosong untuk teks biasa). */
+  lawIndexes: number[];
 }
 
 /**
@@ -26,30 +30,48 @@ export function getAyatTajwidSegments(
 ): AyatTextSegment[] {
   const chars = [...plainText];
   const raw = SEGMENTS[`${nomorSurat}:${nomorAyat}`];
-  if (!raw?.length) return [{ text: plainText, lawIndex: null }];
+  if (!raw?.length)
+    return [{ text: plainText, color: null, lawIndexes: [] }];
 
   const segments: AyatTextSegment[] = [];
   let cursor = 0;
-  for (const [start, end, , lawIndex] of raw) {
+  for (const segment of raw) {
+    const [start, end, color, ...lawIndexes] = segment;
     if (start > cursor) {
-      segments.push({ text: chars.slice(cursor, start).join(""), lawIndex: null });
+      segments.push({
+        text: chars.slice(cursor, start).join(""),
+        color: null,
+        lawIndexes: [],
+      });
     }
-    segments.push({ text: chars.slice(start, end).join(""), lawIndex });
+    segments.push({
+      text: chars.slice(start, end).join(""),
+      color,
+      lawIndexes,
+    });
     cursor = end;
   }
   if (cursor < chars.length) {
-    segments.push({ text: chars.slice(cursor).join(""), lawIndex: null });
+    segments.push({
+      text: chars.slice(cursor).join(""),
+      color: null,
+      lawIndexes: [],
+    });
   }
   return segments.filter((s) => s.text.length > 0);
 }
 
-/** Indeks hukum aktif yang muncul pada satu ayat (untuk tombol lapor). */
+/** Semua indeks hukum aktif yang muncul pada satu ayat (untuk tombol lapor). */
 export function getAyatTajwidLawIndexes(
   nomorSurat: number,
   nomorAyat: number,
 ): number[] {
   const raw = SEGMENTS[`${nomorSurat}:${nomorAyat}`] ?? [];
-  return [...new Set(raw.map((seg) => seg[3]))];
+  const all = new Set<number>();
+  for (const segment of raw) {
+    for (const lawIndex of segment.slice(3)) all.add(lawIndex);
+  }
+  return [...all].sort((a, b) => a - b);
 }
 
 export function getTajwidLaw(lawIndex: number) {

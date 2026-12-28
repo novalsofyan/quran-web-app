@@ -64,7 +64,16 @@ function SurahContentFallback() {
   );
 }
 
-async function SurahContent({ nomorSurat }: { nomorSurat: number }) {
+async function SurahContent({
+  params,
+}: {
+  params: PageProps<"/quran-apps/[nomorSurat]">["params"];
+}) {
+  // `params` dibaca DI DALAM <Suspense> agar tidak memicu insight
+  // "URL data outside of Suspense" (instant-shell-url-data).
+  const nomorSurat = parseNomorSurat((await params).nomorSurat);
+  if (nomorSurat === null) notFound();
+
   const [daftarSurat, locale] = await Promise.all([
     getSuratList(),
     getLocale(),
@@ -103,12 +112,6 @@ async function SurahContent({ nomorSurat }: { nomorSurat: number }) {
         <div className="mt-6 flex flex-wrap items-center justify-center gap-2 text-xs font-medium">
           <span className="rounded-full bg-white/10 px-3 py-1.5 ring-1 ring-white/20">
             {strings.versesLabel(surat.jumlahAyat)}
-          </span>
-          <span className="rounded-full bg-white/10 px-3 py-1.5 ring-1 ring-white/20">
-            {strings.translationChip}
-          </span>
-          <span className="rounded-full bg-white/10 px-3 py-1.5 ring-1 ring-white/20">
-            {strings.uthmaniChip}
           </span>
         </div>
       </header>
@@ -163,19 +166,17 @@ async function SurahContent({ nomorSurat }: { nomorSurat: number }) {
   );
 }
 
-export default async function BacaSurat({
+export default function BacaSurat({
   params,
 }: PageProps<"/quran-apps/[nomorSurat]">) {
-  const nomor = parseNomorSurat((await params).nomorSurat);
-  if (nomor === null) notFound();
-
   return (
     <main className="mx-auto w-full max-w-4xl grow px-4 pt-8 pb-16 sm:px-6">
-      {/* Locale & pilihan terjemahan dari cookie adalah runtime API:
-          seluruh konten surat dibungkus <Suspense> agar shell halaman
-          tetap ter-prerender (Cache Components). */}
+      {/* `params`, locale & pilihan terjemahan/teks dari cookie adalah
+          runtime API: seluruh konten surat dibungkus <Suspense> agar shell
+          halaman tetap ter-prerender (Cache Components), dan `params` baru
+          dibaca di dalam SurahContent. */}
       <Suspense fallback={<SurahContentFallback />}>
-        <SurahContent nomorSurat={nomor} />
+        <SurahContent params={params} />
       </Suspense>
     </main>
   );

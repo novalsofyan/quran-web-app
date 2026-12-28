@@ -119,8 +119,6 @@ export interface UIStrings {
 
   detailBack: string;
   surahNumber: (n: number) => string;
-  translationChip: string;
-  uthmaniChip: string;
   activeTranslation: string;
   changeTranslationHint: string;
   notesLabel: string;
@@ -174,26 +172,14 @@ export interface UIStrings {
   tajwidLegendTitle: string;
   tajwidNotTeacherChecked: string;
   tajwidReportWrong: string;
-  tajwidLawBilaghunnah: string;
-  tajwidLawBilaghunnahDesc: string;
-  tajwidLawBighunnah: string;
-  tajwidLawBighunnahDesc: string;
-  tajwidLawMutamathilain: string;
-  tajwidLawMutamathilainDesc: string;
-  tajwidLawMutajanisain: string;
-  tajwidLawMutajanisainDesc: string;
-  tajwidLawMutaqaribain: string;
-  tajwidLawMutaqaribainDesc: string;
-  tajwidLawIdghamMimi: string;
-  tajwidLawIdghamMimiDesc: string;
-  tajwidLawGhunnah: string;
-  tajwidLawGhunnahDesc: string;
-  tajwidLawIqlab: string;
-  tajwidLawIqlabDesc: string;
-  tajwidLawIkhfaHaqiqi: string;
-  tajwidLawIkhfaHaqiqiDesc: string;
-  tajwidLawIkhfaSyafawi: string;
-  tajwidLawIkhfaSyafawiDesc: string;
+  tajwidReportNote: string;
+  tajwidLegendHint: string;
+  tajwidDefinitionLabel: string;
+  tajwidHowToReadLabel: string;
+  tajwidExampleLabel: string;
+  tajwidPanelTitle: string;
+  tajwidPanelClose: string;
+  tajwidTapHint: string;
   aboutTajwidAttribution: string;
   translationLanguage: string;
   installApp: string;
@@ -242,6 +228,7 @@ export interface UIStrings {
   bookmarksNoResults: (q: string) => string;
   bookmarksGroupCount: (count: number) => string;
   correctionToggle: string;
+  correctionIntro: string;
   correctionNoteLabel: string;
   correctionNotePlaceholder: string;
   correctionSuggestionLabel: string;
@@ -418,13 +405,13 @@ const en: UIStrings = {
   heroCtaAbout: "About the App",
   statSurah: "Surahs",
   statAyat: "Verses",
-  statUthmani: "Uthmani Text",
+  statUthmani: "Qur'an Texts",
   logoCreditBy: "Logo “Quran Kareem” by",
   features: [
     {
-      title: "Uthmani Hafs v20 Text",
+      title: "Uthmani Madinah, MSI & IndoPak Texts",
       description:
-        "Verses are displayed in the Uthmani Hafs font from the King Fahd Glorious Qur'an Printing Complex.",
+        "Read verses in Uthmani Hafs v20 (Madinah, default), Indonesian Standard (MSI) with the LPMQ Isep Misbah font, or IndoPak with a matching font. The text can be changed on the Settings page.",
     },
     {
       title: "English, Indonesian & Japanese Translations",
@@ -441,14 +428,12 @@ const en: UIStrings = {
   listEyebrow: "Digital Qur'an",
   listTitle: "List of Surahs",
   listSubtitle:
-    "Explore all 114 surahs with Uthmani Hafs v20 text and your choice of English, Indonesian, or Japanese translation. Pick a surah to start reading.",
+    "Explore all 114 surahs with a choice of Qur'an text (Uthmani Madinah, Indonesian Standard/MSI, or IndoPak) and English, Indonesian, or Japanese translation. Pick a surah to start reading.",
   versesLabel: (n) => `${n} verses`,
   readSurah: "Read Surah",
 
   detailBack: "Back to Surah List",
   surahNumber: (n) => `Surah ${n}`,
-  translationChip: "Translation options",
-  uthmaniChip: "Uthmani Hafs v20 text",
   activeTranslation: "Active translation",
   changeTranslationHint: "change it on the Settings page.",
   notesLabel: "Note",
@@ -465,7 +450,7 @@ const en: UIStrings = {
     "Besides learning, the developer wants to create a product that benefits people, especially those who share the developer's faith (Islam).",
   aboutTeamTitle: "☕ Lucid Dreamworks Dev",
   aboutTechTitle: "🚀 Technologies Used",
-  aboutFontLine: "Qur'an verse font: Uthmani Hafs v20 (KFGQPC) from QuranEnc",
+  aboutFontLine: "Qur'an verse font: Uthmani Hafs v20 (KFGQPC) from QuranEnc (default)",
   aboutApiLine: "API: QuranEnc service via the Islamic Content developer portal — dev.islamiccontent.org (English, Indonesian & Japanese translations)",
   aboutLocationLine:
     "Location: city search by Open-Meteo Geocoding; GPS place names by BigDataCloud",
@@ -473,7 +458,7 @@ const en: UIStrings = {
     "Additional Qur'an texts & fonts: Indonesian Standard (MSI) text and LPMQ Isep Misbah font from Kemenag/LPMQ; IndoPak text from QUL/Quran.com with the IndoPak Nastaleeq font by QuranWBW.",
 
   footerTagline:
-    "Read the Qur'an with Uthmani Hafs v20 text & English, Indonesian, or Japanese translations.",
+    "Read the Qur'an with a choice of Qur'an text (Uthmani Madinah, MSI, IndoPak) & English, Indonesian, or Japanese translations.",
 
   settingsTitle: "Settings",
   settingsEyebrow: "Preferences",
@@ -504,27 +489,16 @@ const en: UIStrings = {
   tajwidUnavailable: "Tajwid colors are not yet available for this text.",
   tajwidLegendTitle: "Tajwid color legend",
   tajwidNotTeacherChecked: "Not yet checked by a teacher",
-  tajwidReportWrong: "Report wrong color",
-  tajwidLawBilaghunnah: "Idgham bilaghunnah",
-  tajwidLawBilaghunnahDesc: "Nun/tanwin merges into the next letter without ghunnah.",
-  tajwidLawBighunnah: "Idgham bighunnah",
-  tajwidLawBighunnahDesc: "Nun/tanwin merges into the next letter with ghunnah.",
-  tajwidLawMutamathilain: "Idgham mutamathilain",
-  tajwidLawMutamathilainDesc: "Two identical letters merge into one sound.",
-  tajwidLawMutajanisain: "Idgham mutajanisain",
-  tajwidLawMutajanisainDesc: "Same articulation point, different letters, merge.",
-  tajwidLawMutaqaribain: "Idgham mutaqaribain",
-  tajwidLawMutaqaribainDesc: "Lam meets ra, or qaf meets kaf, and merges.",
-  tajwidLawIdghamMimi: "Idgham mimi",
-  tajwidLawIdghamMimiDesc: "Sukun mim meets mim and merges with ghunnah.",
-  tajwidLawGhunnah: "Ghunnah",
-  tajwidLawGhunnahDesc: "Dengung on a doubled nun or mim.",
-  tajwidLawIqlab: "Iqlab",
-  tajwidLawIqlabDesc: "Nun/tanwin before ba' is pronounced like mim.",
-  tajwidLawIkhfaHaqiqi: "Ikhfa' haqiqi",
-  tajwidLawIkhfaHaqiqiDesc: "Nun/tanwin pronounced faintly before the next letter.",
-  tajwidLawIkhfaSyafawi: "Ikhfa' syafawi",
-  tajwidLawIkhfaSyafawiDesc: "Sukun mim before ba' is pronounced faintly.",
+  tajwidReportWrong: "Report a tajwid color error to the developer",
+  tajwidReportNote:
+    "Opens your email app to send the report to the developer's email: novalsofyan.business@gmail.com",
+  tajwidLegendHint: "Show/hide legend",
+  tajwidDefinitionLabel: "Meaning",
+  tajwidHowToReadLabel: "How to read",
+  tajwidExampleLabel: "Example",
+  tajwidPanelTitle: "Tajwid color details",
+  tajwidPanelClose: "Close",
+  tajwidTapHint: "Tap a colored letter to see the tajwid rule.",
   aboutTajwidAttribution:
     "Tajwid color data (ALPHA, not yet reviewed by a teacher): quran-ws/quran-tajweed, licensed CC BY 4.0.",
   translationLanguage: "Translation Language",
@@ -575,13 +549,16 @@ const en: UIStrings = {
   bookmarksSortByNumber: "Surah number 1–114",
   bookmarksNoResults: (q) => `No bookmarks match “${q}”.`,
   bookmarksGroupCount: (n) => `${n} saved verse${n === 1 ? "" : "s"}`,
-  correctionToggle: "Suggest a correction",
-  correctionNoteLabel: "Correction note",
-  correctionNotePlaceholder: "Describe the issue with this translation…",
-  correctionSuggestionLabel: "Suggested translation (optional)",
+  correctionToggle: "Suggest a verse/translation correction",
+  correctionIntro:
+    "This form is sent to QuranEnc (a third party), not to this app's developer. Use it for any error in the verse or the translation.",
+  correctionNoteLabel: "Verse/translation correction note",
+  correctionNotePlaceholder:
+    "Describe the error in the verse or translation, e.g. a missing mark or a meaning that is not quite right…",
+  correctionSuggestionLabel: "Suggested text or translation (optional)",
   correctionNameLabel: "Name (optional)",
   correctionEmailLabel: "Email (optional)",
-  correctionSubmit: "Send to QuranEnc",
+  correctionSubmit: "Send correction to QuranEnc",
   correctionSending: "Sending…",
   correctionSuccess: "Thank you — your correction was sent to QuranEnc.",
   correctionErrorMissing: "Please fill in the correction note.",
@@ -612,7 +589,7 @@ const en: UIStrings = {
     "You can export and import all your data — settings, bookmarks, last read, and saved location — as one .ldquran file on the Settings page.",
   homeBackupCta: "Open Settings",
   homeDataSource:
-    "Data source: Qur'an text & translations from the open QuranEnc API via the Islamic Content portal",
+    "Data sources: Qur'an texts from their official sources (KFGQPC/QuranEnc, Kemenag/LPMQ, QUL/Quran.com) & translations from the open QuranEnc API via the Islamic Content portal",
 
   notFoundTitle: "Page Not Found",
   notFoundDesc: "The page or surah you are looking for is not available.",
@@ -635,7 +612,7 @@ const en: UIStrings = {
   paginationLast: "Last page",
 
   metadataSurahDescription: (name, verses) =>
-    `${name} (${verses} verses) — Qur'an in Uthmani Hafs v20 text with your chosen translation`,
+    `${name} (${verses} verses) — Qur'an in Uthmani Madinah, MSI, or IndoPak text with your chosen translation`,
 };
 
 const id: UIStrings = {
@@ -759,13 +736,13 @@ const id: UIStrings = {
   heroCtaAbout: "Tentang Aplikasi",
   statSurah: "Surah",
   statAyat: "Ayat",
-  statUthmani: "Teks Uthmani",
+  statUthmani: "Teks Al-Qur'an",
   logoCreditBy: "Logo “Quran Kareem” oleh",
   features: [
     {
-      title: "Teks Uthmani Hafs v20",
+      title: "Teks Utsmani Madinah, MSI & IndoPak",
       description:
-        "Ayat ditampilkan dengan font Uthmani Hafs dari King Fahd Glorious Qur'an Printing Complex.",
+        "Ayat ditampilkan dengan teks Utsmani Hafs v20 (Madinah, bawaan), Standar Indonesia (MSI) dengan font LPMQ Isep Misbah, atau IndoPak dengan font yang cocok. Teks bisa diganti di halaman Pengaturan.",
     },
     {
       title: "Terjemahan Inggris, Indonesia & Jepang",
@@ -782,14 +759,12 @@ const id: UIStrings = {
   listEyebrow: "Al-Qur'an Digital",
   listTitle: "Daftar Surat",
   listSubtitle:
-    "Jelajahi 114 surat dengan teks Uthmani Hafs v20 dan pilihan terjemahan Bahasa Inggris, Indonesia & Jepang. Pilih surat untuk mulai membaca.",
+    "Jelajahi 114 surat dengan pilihan teks Al-Qur'an (Utsmani Madinah, Standar Indonesia/MSI, atau IndoPak) dan terjemahan Bahasa Inggris, Indonesia & Jepang. Pilih surat untuk mulai membaca.",
   versesLabel: (n) => `${n} ayat`,
   readSurah: "Baca Surat",
 
   detailBack: "Kembali ke Daftar Surat",
   surahNumber: (n) => `Surat ke-${n}`,
-  translationChip: "Pilihan Bahasa Terjemahan",
-  uthmaniChip: "Teks Uthmani Hafs v20",
   activeTranslation: "Terjemahan aktif",
   changeTranslationHint: "ganti di halaman Pengaturan.",
   notesLabel: "Catatan",
@@ -806,7 +781,7 @@ const id: UIStrings = {
     "Selain dijadikan pembelajaran, developer ingin membuat produk yang berguna untuk manusia, khususnya yang satu kepercayaan dengan developer (Islam).",
   aboutTeamTitle: "☕ Lucid Dreamworks Dev",
   aboutTechTitle: "🚀 Teknologi yang digunakan",
-  aboutFontLine: "Font ayat Qur'an: Uthmani Hafs v20 (KFGQPC) dari QuranEnc",
+  aboutFontLine: "Font ayat Qur'an: Uthmani Hafs v20 (KFGQPC) dari QuranEnc (bawaan)",
   aboutApiLine: "API: layanan QuranEnc via portal pengembang Islamic Content — dev.islamiccontent.org (terjemahan Inggris, Indonesia & Jepang)",
   aboutLocationLine:
     "Lokasi: pencarian kota oleh Open-Meteo Geocoding; nama tempat GPS oleh BigDataCloud",
@@ -814,7 +789,7 @@ const id: UIStrings = {
     "Teks & font Al-Qur'an tambahan: teks Standar Indonesia (MSI) dan font LPMQ Isep Misbah dari Kemenag/LPMQ; teks IndoPak dari QUL/Quran.com dengan font IndoPak Nastaleeq oleh QuranWBW.",
 
   footerTagline:
-    "Baca Al-Qur'an dengan teks Uthmani Hafs v20 & terjemahan Inggris, Indonesia & Jepang.",
+    "Baca Al-Qur'an dengan pilihan teks (Utsmani Madinah, MSI, IndoPak) & terjemahan Inggris, Indonesia & Jepang.",
 
   settingsTitle: "Pengaturan",
   settingsEyebrow: "Preferensi",
@@ -845,27 +820,16 @@ const id: UIStrings = {
   tajwidUnavailable: "Tajwid warna belum tersedia untuk teks ini.",
   tajwidLegendTitle: "Legenda warna tajwid",
   tajwidNotTeacherChecked: "Belum diperiksa guru",
-  tajwidReportWrong: "Laporkan warna salah",
-  tajwidLawBilaghunnah: "Idgham bilaghunnah",
-  tajwidLawBilaghunnahDesc: "Nun/tanwin menyatu ke huruf berikutnya tanpa ghunnah.",
-  tajwidLawBighunnah: "Idgham bighunnah",
-  tajwidLawBighunnahDesc: "Nun/tanwin menyatu ke huruf berikutnya dengan ghunnah.",
-  tajwidLawMutamathilain: "Idgham mutamatsilain",
-  tajwidLawMutamathilainDesc: "Dua huruf yang sama menyatu menjadi satu bunyi.",
-  tajwidLawMutajanisain: "Idgham mutajanisain",
-  tajwidLawMutajanisainDesc: "Huruf lain makhraj menyatu (ṭā bertemu tā).",
-  tajwidLawMutaqaribain: "Idgham mutaqaribain",
-  tajwidLawMutaqaribainDesc: "Lam bertemu ra, atau qaf bertemu kaf, menyatu.",
-  tajwidLawIdghamMimi: "Idgham mimi",
-  tajwidLawIdghamMimiDesc: "Mim sukun bertemu mim, menyatu dengan ghunnah.",
-  tajwidLawGhunnah: "Ghunnah",
-  tajwidLawGhunnahDesc: "Dengung pada nun atau mim bertasydid.",
-  tajwidLawIqlab: "Iqlab",
-  tajwidLawIqlabDesc: "Nun/tanwin sebelum ba' dibaca seperti mim.",
-  tajwidLawIkhfaHaqiqi: "Ikhfa' haqiqi",
-  tajwidLawIkhfaHaqiqiDesc: "Nun/tanwin dibaca samar sebelum huruf berikutnya.",
-  tajwidLawIkhfaSyafawi: "Ikhfa' syafawi",
-  tajwidLawIkhfaSyafawiDesc: "Mim sukun sebelum ba' dibaca samar.",
+  tajwidReportWrong: "Laporkan warna salah ke pengembang",
+  tajwidReportNote:
+    "Membuka aplikasi email untuk mengirim laporan ke email pengembang: novalsofyan.business@gmail.com",
+  tajwidLegendHint: "Buka/tutup legenda",
+  tajwidDefinitionLabel: "Pengertian",
+  tajwidHowToReadLabel: "Cara baca",
+  tajwidExampleLabel: "Contoh",
+  tajwidPanelTitle: "Keterangan warna tajwid",
+  tajwidPanelClose: "Tutup",
+  tajwidTapHint: "Ketuk huruf berwarna untuk melihat hukum tajwidnya.",
   aboutTajwidAttribution:
     "Data warna tajwid (ALPHA, belum diperiksa guru): quran-ws/quran-tajweed, berlisensi CC BY 4.0.",
   translationLanguage: "Bahasa Terjemahan",
@@ -916,13 +880,16 @@ const id: UIStrings = {
   bookmarksSortByNumber: "Nomor surah 1–114",
   bookmarksNoResults: (q) => `Tidak ada bookmark yang cocok dengan “${q}”.`,
   bookmarksGroupCount: (n) => `${n} ayat tersimpan`,
-  correctionToggle: "Usulkan koreksi",
-  correctionNoteLabel: "Catatan koreksi",
-  correctionNotePlaceholder: "Jelaskan masalah pada terjemahan ini…",
-  correctionSuggestionLabel: "Usulan terjemahan (opsional)",
+  correctionToggle: "Usulkan koreksi ayat/terjemahan",
+  correctionIntro:
+    "Form ini dikirim ke QuranEnc (pihak ketiga), bukan ke pengembang aplikasi ini. Isi untuk semua kesalahan pada ayat atau terjemahan.",
+  correctionNoteLabel: "Catatan koreksi ayat/terjemahan",
+  correctionNotePlaceholder:
+    "Tulis kesalahan pada ayat atau terjemahannya, mis. harakat kurang atau arti kurang tepat…",
+  correctionSuggestionLabel: "Usulan teks atau terjemahan (opsional)",
   correctionNameLabel: "Nama (opsional)",
   correctionEmailLabel: "Email (opsional)",
-  correctionSubmit: "Kirim ke QuranEnc",
+  correctionSubmit: "Kirim koreksi ke QuranEnc",
   correctionSending: "Mengirim…",
   correctionSuccess: "Terima kasih — koreksi kamu terkirim ke QuranEnc.",
   correctionErrorMissing: "Isi catatan koreksi dulu ya.",
@@ -953,7 +920,7 @@ const id: UIStrings = {
     "Kamu bisa mengekspor dan mengimpor semua data — pengaturan, bookmark, terakhir dibaca, dan lokasi tersimpan — dalam satu file .ldquran di halaman Pengaturan.",
   homeBackupCta: "Buka Pengaturan",
   homeDataSource:
-    "Sumber data: teks & terjemahan Al-Qur'an dari API terbuka QuranEnc via portal Islamic Content",
+    "Sumber data: teks Al-Qur'an dari sumber resminya (KFGQPC/QuranEnc, Kemenag/LPMQ, QUL/Quran.com) & terjemahan dari API terbuka QuranEnc via portal Islamic Content",
 
   notFoundTitle: "Halaman Tidak Ditemukan",
   notFoundDesc: "Halaman atau surat yang kamu cari tidak tersedia.",
@@ -976,7 +943,7 @@ const id: UIStrings = {
   paginationLast: "Halaman terakhir",
 
   metadataSurahDescription: (name, verses) =>
-    `${name} (${verses} ayat) — Al-Qur'an teks Uthmani Hafs v20 dengan terjemahan pilihanmu`,
+    `${name} (${verses} ayat) — Al-Qur'an teks Utsmani Madinah, MSI, atau IndoPak dengan terjemahan pilihanmu`,
 };
 
 const ja: UIStrings = {
@@ -1100,13 +1067,13 @@ const ja: UIStrings = {
   heroCtaAbout: "アプリについて",
   statSurah: "スーラ",
   statAyat: "節",
-  statUthmani: "ウスマーニー原典",
+  statUthmani: "クルアーン本文",
   logoCreditBy: "ロゴ「Quran Kareem」作:",
   features: [
     {
-      title: "ウスマーニー版ハフス v20 原典",
+      title: "ウスマーニー・マディーナ、MSI、インドパーク本文",
       description:
-        "節は、King Fahd Glorious Qur'an Printing Complex のウスマーニー版ハフス・フォントで表示されます。",
+        "節は、ウスマーニー版ハフス v20（マディーナ、既定）、LPMQ Isep Misbah フォントのインドネシア標準（MSI）、対応フォントのインドパークで読めます。本文は設定ページで変更できます。",
     },
     {
       title: "英語・インドネシア語・日本語の翻訳",
@@ -1123,14 +1090,12 @@ const ja: UIStrings = {
   listEyebrow: "デジタル・クルアーン",
   listTitle: "スーラ一覧",
   listSubtitle:
-    "ウスマーニー版ハフス v20 の原典と、英語・インドネシア語・日本語から選べる翻訳で全114スーラを探求します。読みたいスーラを選んでください。",
+    "全114スーラを、クルアーン本文（ウスマーニー・マディーナ、インドネシア標準（MSI）、インドパーク）と英語・インドネシア語・日本語の翻訳から選んで読めます。読みたいスーラを選んでください。",
   versesLabel: (n) => `${n} 節`,
   readSurah: "スーラを読む",
 
   detailBack: "スーラ一覧に戻る",
   surahNumber: (n) => `スーラ第${n}章`,
-  translationChip: "翻訳オプション",
-  uthmaniChip: "ウスマーニー版ハフス v20",
   activeTranslation: "現在の翻訳",
   changeTranslationHint: "設定ページから変更できます。",
   notesLabel: "注釈",
@@ -1146,7 +1111,7 @@ const ja: UIStrings = {
     "学習だけでなく、開発者と同じ信仰（イスラム）を持つ人々をはじめ、人々に役立つ製品を作りたいという思いから作られました。",
   aboutTeamTitle: "☕ Lucid Dreamworks Dev",
   aboutTechTitle: "🚀 使用技術",
-  aboutFontLine: "節のフォント: QuranEnc のウスマーニー版ハフス v20（KFGQPC）",
+  aboutFontLine: "節のフォント: QuranEnc のウスマーニー版ハフス v20（KFGQPC）（既定）",
   aboutApiLine: "API: Islamic Content 開発者ポータル経由の QuranEnc サービス（dev.islamiccontent.org）（英語・インドネシア語・日本語の翻訳）",
   aboutLocationLine:
     "位置情報: 都市検索は Open-Meteo Geocoding、GPS の地名は BigDataCloud",
@@ -1154,7 +1119,7 @@ const ja: UIStrings = {
     "追加のクルアーン本文とフォント：インドネシア標準（MSI）本文と Kemenag/LPMQ の LPMQ Isep Misbah フォント、QUL/Quran.com のインドパーク本文と QuranWBW の IndoPak Nastaleeq フォント。",
 
   footerTagline:
-    "ウスマーニー版ハフス v20 の原典と、英語・インドネシア語・日本語の翻訳でクルアーンを読めます。",
+    "クルアーン本文（ウスマーニー・マディーナ、MSI、インドパーク）と英語・インドネシア語・日本語の翻訳でクルアーンを読めます。",
 
   settingsTitle: "設定",
   settingsEyebrow: "環境設定",
@@ -1185,27 +1150,16 @@ const ja: UIStrings = {
   tajwidUnavailable: "この本文ではタジュウィードの色付けはまだ利用できません。",
   tajwidLegendTitle: "タジュウィードの色付けの凡例",
   tajwidNotTeacherChecked: "教師による確認はまだありません",
-  tajwidReportWrong: "間違った色を報告",
-  tajwidLawBilaghunnah: "イドガーム・ビラーグンナ",
-  tajwidLawBilaghunnahDesc: "ヌーン／タンワインが次の文字にグンナなしで融合します。",
-  tajwidLawBighunnah: "イドガーム・ビグンナ",
-  tajwidLawBighunnahDesc: "ヌーン／タンワインが次の文字にグンナとともに融合します。",
-  tajwidLawMutamathilain: "イドガーム・ムタマースライン",
-  tajwidLawMutamathilainDesc: "同じ文字が続くと一つの音に融合します。",
-  tajwidLawMutajanisain: "イドガーム・ムタジャーニサイン",
-  tajwidLawMutajanisainDesc: "調音点が同じ別の文字同士が融合します。",
-  tajwidLawMutaqaribain: "イドガーム・ムタカーリバイン",
-  tajwidLawMutaqaribainDesc: "ラームとラー、またはカーフとカーフが融合します。",
-  tajwidLawIdghamMimi: "イドガーム・ミーミー",
-  tajwidLawIdghamMimiDesc: "スクーンのミームとミームがグンナとともに融合します。",
-  tajwidLawGhunnah: "グンナ",
-  tajwidLawGhunnahDesc: "シャッダのあるヌーンまたはミームの鼻音です。",
-  tajwidLawIqlab: "イクラーブ",
-  tajwidLawIqlabDesc: "バーの前のヌーン／タンワインはミームのように発音します。",
-  tajwidLawIkhfaHaqiqi: "イフアー・ハキーキー",
-  tajwidLawIkhfaHaqiqiDesc: "ヌーン／タンワインは次の文字の前にかすかに発音します。",
-  tajwidLawIkhfaSyafawi: "イフアー・シャファウィー",
-  tajwidLawIkhfaSyafawiDesc: "バーの前のスクーンのミームはかすかに発音します。",
+  tajwidReportWrong: "タジュウィードの色の誤りを開発者に報告",
+  tajwidReportNote:
+    "メールアプリを開き、開発者のメール（novalsofyan.business@gmail.com）へ報告を送ります",
+  tajwidLegendHint: "凡例を開く／閉じる",
+  tajwidDefinitionLabel: "意味",
+  tajwidHowToReadLabel: "読み方",
+  tajwidExampleLabel: "例",
+  tajwidPanelTitle: "タジュウィードの色の説明",
+  tajwidPanelClose: "閉じる",
+  tajwidTapHint: "色の付いた文字をタップするとタジュウィードの規則が表示されます。",
   aboutTajwidAttribution:
     "タジュウィード色付けデータ（ALPHA、教師の確認はまだ）：quran-ws/quran-tajweed、CC BY 4.0 ライセンス。",
   translationLanguage: "翻訳の言語",
@@ -1256,13 +1210,16 @@ const ja: UIStrings = {
   bookmarksSortByNumber: "スーラ番号 1–114",
   bookmarksNoResults: (q) => `「${q}」に一致するブックマークはありません。`,
   bookmarksGroupCount: (n) => `${n} 節保存済み`,
-  correctionToggle: "修正を提案",
-  correctionNoteLabel: "修正メモ",
-  correctionNotePlaceholder: "この翻訳の問題を説明してください…",
-  correctionSuggestionLabel: "提案する翻訳（任意）",
+  correctionToggle: "節・翻訳の修正を提案",
+  correctionIntro:
+    "このフォームは QuranEnc（第三者）へ送信されます。このアプリの開発者には送られません。節または翻訳の誤り全般にご利用ください。",
+  correctionNoteLabel: "節・翻訳の修正メモ",
+  correctionNotePlaceholder:
+    "節または翻訳の誤りを記入してください（例：記号が欠けている、意味が不正確…）",
+  correctionSuggestionLabel: "修正後の本文または翻訳（任意）",
   correctionNameLabel: "名前（任意）",
   correctionEmailLabel: "メール（任意）",
-  correctionSubmit: "QuranEnc へ送信",
+  correctionSubmit: "QuranEnc へ修正を送信",
   correctionSending: "送信中…",
   correctionSuccess: "ありがとうございます — 修正内容は QuranEnc へ送信されました。",
   correctionErrorMissing: "修正メモを入力してください。",
@@ -1293,7 +1250,7 @@ const ja: UIStrings = {
     "設定・ブックマーク・最後に読んだ箇所・保存した場所のすべてのデータを、設定ページで .ldquran ファイル1つにエクスポート／インポートできます。",
   homeBackupCta: "設定を開く",
   homeDataSource:
-    "データ提供: クルアーン本文と翻訳は Islamic Content ポータル経由のオープン API「QuranEnc」",
+    "データ提供：クルアーン本文は公式出典（KFGQPC/QuranEnc、Kemenag/LPMQ、QUL/Quran.com）、翻訳は Islamic Content ポータル経由のオープン API「QuranEnc」",
 
   notFoundTitle: "ページが見つかりません",
   notFoundDesc: "お探しのページやスーラは利用できません。",
@@ -1316,7 +1273,7 @@ const ja: UIStrings = {
   paginationLast: "最後のページ",
 
   metadataSurahDescription: (name, verses) =>
-    `${name}（${verses}節）— ウスマーニー版ハフス v20 のクルアーンと、お選びの翻訳`,
+    `${name}（${verses}節）— ウスマーニー・マディーナ、MSI、インドパークのクルアーンとお選びの翻訳`,
 };
 
 export const dictionaries: Record<Locale, UIStrings> = { en, id, ja };

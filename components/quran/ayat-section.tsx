@@ -19,6 +19,7 @@ import { getLocale } from "@/lib/i18n/server";
 import AyatCard from "./ayat-card";
 import AyatActions from "./ayat-actions";
 import TajwidLegend from "./tajwid-legend";
+import TajwidAyatText from "./tajwid-ayat-text";
 import {
   isTajwidActive,
   TAJWID_COOKIE,
@@ -27,12 +28,9 @@ import {
 import {
   getAyatTajwidLawIndexes,
   getAyatTajwidSegments,
-  getTajwidLaw,
 } from "@/lib/quran/tajwid";
-import {
-  TAJWID_COLOR_CLASSES,
-  tajwidLawLabelKeys,
-} from "@/lib/quran/tajwid-colors";
+import { TAJWID_LAWS } from "@/lib/quran/tajwid-colors";
+import { getTajwidLawContent } from "@/lib/quran/tajwid-content";
 import type { JuzSegment } from "@/lib/quran/juz";
 
 interface AyatSectionProps {
@@ -118,32 +116,12 @@ export default async function AyatSection({
     }),
   );
 
-  const renderAyatText = (nomorSurat: number, ayat: { nomorAyat: number; teksArab: string }) => {
-    if (!tajwidOn) return ayat.teksArab;
-    return getAyatTajwidSegments(nomorSurat, ayat.nomorAyat, ayat.teksArab).map(
-      (segment, i) => {
-        if (segment.lawIndex === null) return <span key={i}>{segment.text}</span>;
-        const law = getTajwidLaw(segment.lawIndex);
-        const keys = law ? tajwidLawLabelKeys(law.id) : undefined;
-        return (
-          <span
-            key={i}
-            title={keys ? strings[keys.name] : undefined}
-            className={law ? TAJWID_COLOR_CLASSES[law.color] : undefined}
-          >
-            {segment.text}
-          </span>
-        );
-      },
-    );
-  };
-
   const tajwidLawNamesFor = (nomorSurat: number, nomorAyat: number): string[] =>
     getAyatTajwidLawIndexes(nomorSurat, nomorAyat)
       .map((lawIndex) => {
-        const law = getTajwidLaw(lawIndex);
-        const keys = law ? tajwidLawLabelKeys(law.id) : undefined;
-        return keys ? strings[keys.name] : "";
+        const law = TAJWID_LAWS[lawIndex];
+        if (!law) return "";
+        return getTajwidLawContent(law.id)?.name[locale] ?? "";
       })
       .filter(Boolean);
 
@@ -158,16 +136,23 @@ export default async function AyatSection({
         — {strings.changeTranslationHint}
       </p>
 
-      {tajwidOn && <TajwidLegend strings={strings} />}
+      {tajwidOn && (
+        <>
+          <TajwidLegend strings={strings} locale={locale} />
+          <p className="animate-fade-up mt-3 text-xs leading-relaxed text-neutral-600 dark:text-neutral-300">
+            {strings.tajwidTapHint}
+          </p>
+        </>
+      )}
       {tajwidUnavailableNote && (
         <p
           role="note"
-          className="animate-fade-up mt-6 rounded-2xl border border-dashed border-green-900/20 bg-green-50/60 px-5 py-4 text-sm text-neutral-700 dark:border-white/15 dark:bg-neutral-800/60 dark:text-neutral-200"
+          className="animate-fade-up mt-6 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-2xl border border-green-900/20 bg-green-50 px-5 py-4 text-sm leading-relaxed text-neutral-700 dark:border-white/15 dark:bg-neutral-800 dark:text-neutral-200"
         >
-          <span className="mr-2 rounded-full bg-amber-600 px-2 py-0.5 text-xs font-bold text-white">
+          <span className="inline-flex shrink-0 items-center rounded-full bg-amber-600 px-2.5 py-1 text-xs font-bold tracking-wide text-white">
             {strings.tajwidAlphaBadge}
           </span>
-          {strings.tajwidUnavailable}
+          <span className="min-w-0">{" "}{strings.tajwidUnavailable}</span>
         </p>
       )}
 
@@ -175,11 +160,13 @@ export default async function AyatSection({
         <section
           key={detail.nomorSurat}
           aria-label={`${detail.surat.namaLatin} (${detail.nomorSurat})`}
-          className={juzMode && detailIndex > 0 ? "mt-12" : undefined}
+          className={
+            juzMode ? (detailIndex > 0 ? "mt-12" : "mt-8") : undefined
+          }
         >
           {juzMode && (
             <div className="animate-fade-up mb-4 flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-green-900 px-5 py-4 text-white shadow-sm">
-              <div>
+              <div className="min-w-0">
                 <h2 className="text-lg font-bold tracking-tight">
                   <Link
                     href={`/quran-apps/${detail.nomorSurat}`}
@@ -188,7 +175,7 @@ export default async function AyatSection({
                     {detail.nomorSurat}. {detail.surat.namaLatin}
                   </Link>
                 </h2>
-                <p className="mt-0.5 text-xs text-green-100">
+                <p className="mt-1 text-xs text-green-100">
                   {strings.juzSurahRange(detail.fromAyat, detail.toAyat)}
                 </p>
               </div>
@@ -222,11 +209,25 @@ export default async function AyatSection({
                     {ayat.nomorAyat}
                   </span>
                   <p
-                    className={`${ayatFont.className} ayat-text flex-grow text-right leading-[2.15] text-green-950 antialiased sm:leading-[2.2] dark:text-green-50`}
+                    className={`${ayatFont.className} ayat-text min-w-0 flex-grow text-right leading-[2.15] text-green-950 antialiased sm:leading-[2.2] dark:text-green-50`}
                     dir="rtl"
                     lang="ar"
                   >
-                    {renderAyatText(detail.surat.nomor, ayat)}
+                    {tajwidOn ? (
+                      <TajwidAyatText
+                        segments={getAyatTajwidSegments(
+                          detail.surat.nomor,
+                          ayat.nomorAyat,
+                          ayat.teksArab,
+                        )}
+                        nomorSurat={detail.surat.nomor}
+                        namaLatin={detail.surat.namaLatin}
+                        nomorAyat={ayat.nomorAyat}
+                        fontClassName={ayatFont.className}
+                      />
+                    ) : (
+                      ayat.teksArab
+                    )}
                   </p>
                 </div>
                 <div

@@ -19,6 +19,7 @@ import {
 } from "@/lib/settings";
 import { dictionaries } from "@/lib/i18n/dictionaries";
 import { useLocale } from "@/lib/i18n/client";
+import SelectMenu from "@/components/ui/select-menu";
 
 interface BookmarksCardProps {
   /**
@@ -153,22 +154,23 @@ export default function BookmarksCard({ asPage = false }: BookmarksCardProps) {
                   className="h-10 w-full rounded-full border border-green-900/15 bg-white px-4 py-0 text-sm text-neutral-800 shadow-sm focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:outline-none dark:border-white/15 dark:bg-neutral-900 dark:text-neutral-100"
                 />
               </div>
-              <div>
-                <label
-                  htmlFor="bookmark-sort"
+              <div className="w-full sm:w-auto">
+                <span
+                  id="bookmark-sort-label"
                   className="mb-1 block text-xs font-semibold tracking-wide text-green-900 uppercase dark:text-green-300"
                 >
                   {strings.bookmarksSortLabel}
-                </label>
-                <select
+                </span>
+                <SelectMenu
                   id="bookmark-sort"
                   value={sort}
-                  onChange={(e) => handleSortChange(e.target.value)}
-                  className="h-10 rounded-full border border-green-900/15 bg-white px-3 py-0 text-sm text-neutral-800 shadow-sm focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:outline-none dark:border-white/15 dark:bg-neutral-900 dark:text-neutral-100"
-                >
-                  <option value="name">{strings.bookmarksSortByName}</option>
-                  <option value="number">{strings.bookmarksSortByNumber}</option>
-                </select>
+                  onChange={(value) => handleSortChange(value)}
+                  options={[
+                    { value: "name", label: strings.bookmarksSortByName },
+                    { value: "number", label: strings.bookmarksSortByNumber },
+                  ]}
+                  labeledBy="bookmark-sort-label"
+                />
               </div>
             </div>
 

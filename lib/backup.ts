@@ -31,6 +31,10 @@ import {
   TAJWID_COOKIE_ON,
 } from "./quran/tajwid-feature";
 import {
+  isReadingMode,
+  READING_MODE_COOKIE,
+} from "./quran/reading-mode";
+import {
   clearSavedLocation,
   readSavedLocation,
   writeSavedLocation,
@@ -120,6 +124,13 @@ function isValidSettings(value: unknown): value is Settings {
   if (
     value.tajwidWarningAccepted !== undefined &&
     typeof value.tajwidWarningAccepted !== "boolean"
+  ) {
+    return false;
+  }
+  if (
+    value.readingMode !== undefined &&
+    value.readingMode !== "surah" &&
+    value.readingMode !== "juz"
   ) {
     return false;
   }
@@ -309,6 +320,11 @@ export function applyBackup(backup: LdQuranBackup): void {
       tulisCookie(TAJWID_COOKIE, TAJWID_COOKIE_ON);
     } else {
       document.cookie = `${TAJWID_COOKIE}=; path=/; max-age=0; samesite=lax`;
+    }
+    if (isReadingMode(settings.readingMode)) {
+      tulisCookie(READING_MODE_COOKIE, settings.readingMode);
+    } else {
+      document.cookie = `${READING_MODE_COOKIE}=; path=/; max-age=0; samesite=lax`;
     }
 
     window.dispatchEvent(new Event(SETTINGS_EVENT));

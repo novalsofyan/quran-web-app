@@ -139,8 +139,8 @@ function mapSpan(ruleId, chars, s, e) {
     return second === "ل" || second === "ر" ? lawIndex.get("idgham-bilaghunnah") : null;
   }
   if (h.startsWith("idgham-kamil")) {
-    // Kamil ke م disertai ghunnah (magenta), ke selainnya tanpa ghunnah.
-    return second === "م"
+    // Kamil ke م/ن disertai ghunnah (magenta), ke ل/ر tanpa ghunnah (merah).
+    return second === "م" || second === "ن"
       ? lawIndex.get("idgham-bighunnah")
       : lawIndex.get("idgham-bilaghunnah");
   }
@@ -230,7 +230,13 @@ for (const [key, spans] of Object.entries(ann.spans)) {
   const text = repoText[String(surah)]?.[ayat - 1];
   if (!text) throw new Error(`Ayat tidak ada di teks repo: ${key}`);
   const chars = [...text];
-  const winner = new Array(chars.length).fill(null); // per code point: [prio, lawIdx]
+  // Per code point: hukum pemenang (penentu warna) + SEMUA hukum aktif yang
+  // menutupi posisi itu (untuk panel detail saat huruf diklik).
+  const cells = Array.from({ length: chars.length }, () => ({
+    prio: Infinity,
+    winner: -1,
+    laws: new Set(),
+  }));
   for (const span of spans) {
     const [s, e, ruleIdx, fs0, fe0] = span;
     const fs = fs0 ?? s;
@@ -253,20 +259,32 @@ for (const [key, spans] of Object.entries(ann.spans)) {
     }
     const prio = priorityOf(LAWS[lawIdx].id);
     for (let i = fs; i < fe; i++) {
-      if (!winner[i] || prio < winner[i][0]) winner[i] = [prio, lawIdx];
+      const cell = cells[i];
+      if (prio < cell.prio) {
+        cell.prio = prio;
+        cell.winner = lawIdx;
+      }
+      cell.laws.add(lawIdx);
     }
   }
   const segments = [];
   let start = -1;
-  let cur = null;
+  let curSig = null;
   for (let i = 0; i <= chars.length; i++) {
-    const law = i < chars.length ? winner[i]?.[1] ?? -1 : -1;
-    if (law !== cur) {
-      if (cur !== null && cur >= 0) {
-        segments.push([start, i, LAWS[cur].color, cur]);
-        stats.displayed[cur]++;
-        if (examples[cur].length < 3) {
-          examples[cur].push({
+    const cell = i < chars.length ? cells[i] : null;
+    const sig =
+      cell && cell.winner >= 0
+        ? `${cell.winner}|${[...cell.laws].sort((a, b) => a - b).join(",")}`
+        : "";
+    if (sig !== curSig) {
+      if (start >= 0 && curSig) {
+        const prev = cells[start];
+        const laws = [...prev.laws].sort((a, b) => a - b);
+        // [start, end, warna, ...indeks hukum aktif (semua)]
+        segments.push([start, i, LAWS[prev.winner].color, ...laws]);
+        stats.displayed[prev.winner]++;
+        if (examples[prev.winner].length < 3) {
+          examples[prev.winner].push({
             ayat: key,
             teks: chars.slice(start, i).join(""),
             konteks: chars.slice(Math.max(0, start - 2), Math.min(chars.length, i + 2)).join(""),
@@ -274,7 +292,7 @@ for (const [key, spans] of Object.entries(ann.spans)) {
         }
       }
       start = i;
-      cur = law;
+      curSig = sig;
     }
   }
   if (segments.length) output[key] = segments;
@@ -301,10 +319,17 @@ lines.push("## Hukum yang ditampilkan");
 lines.push("");
 lines.push("| Hukum Kemenag | Warna | Segmen tampil | Contoh ayat |");
 lines.push("|---|---|---:|---|");
+const COLOR_NAMES = ["merah", "magenta", "cyan", "hijau", "biru", "abu-abu"];
 LAWS.forEach((law, i) => {
   const ex = examples[i].map((x) => `${x.ayat} «${x.teks}»`).join("; ") || "—";
-  lines.push(`| ${law.id} | ${law.color} | ${stats.displayed[i]} | ${ex} |`);
+  lines.push(
+    `| ${law.id} | ${COLOR_NAMES[law.color]} | ${stats.displayed[i]} | ${ex} |`,
+  );
 });
+lines.push("");
+lines.push(
+  "Catatan: satu huruf bisa memuat lebih dari satu hukum (mis. idgham bighunnah + ghunnah); data menyimpan SEMUA hukum per segmen dan panel detail menampilkannya semua. Kolom 'Segmen tampil' dihitung saat hukum menjadi penentu warna segmen.",
+);
 lines.push("");
 lines.push("## Hukum Kemenag yang TIDAK tercakup setelah needsReview/disputed dikeluarkan");
 lines.push("");
@@ -333,7 +358,8 @@ lines.push("");
 lines.push("- 20:1 (Ṭā Hā) tidak punya anotasi di sumber (6.235 dari 6.236 ayat) — bukan error, dicatat untuk diperiksa guru.");
 lines.push("- Pedoman Kemenag Bab I.E tampak tertukar pada idgham bighunnah (merah) vs bilaghunnah (magenta); Bab II yang rinci menetapkan merah untuk idgham tanpa ghunnah dan magenta untuk yang berghunnah — pemetaan mengikuti Bab II.");
 lines.push("- Pengecualian Bab II (ba bertemu mim = magenta) tidak tercakup karena aturannya disputed.");
-lines.push("- Idgham simetris مْ+ب dipetakan sebagai ikhfa syafawi (hijau); مْ+م sebagai idgham mimi (magenta); نْ/تنوين ke م sebagai idgham bighunnah (magenta); مْ+م dan نْ+ن pada mutamatsilain sebagai idgham mimi/bighunnah (magenta). Perlu konfirmasi guru.");
+lines.push("- Idgham مْ+ب dipetakan sebagai ikhfa syafawi (hijau); مْ+م sebagai idgham mimi (magenta); نْ/تنوين ke م atau ن sebagai idgham bighunnah (magenta), ke ل/ر sebagai idgham bilaghunnah (merah); مْ+م dan نْ+ن pada mutamatsilain sebagai idgham mimi/bighunnah (magenta). Perlu konfirmasi guru.");
+lines.push("- Warna iqlab: cyan (berbeda dari biru untuk qalqalah, yang saat ini belum aktif). Aturan `mutajanisain-ikhfa-shafawi` (مْ + ب) ditampilkan hijau sebagai ikhfa syafawi.");
 lines.push("- Cek huruf independen hanya membuktikan posisi huruf cocok dengan bunyi hukumnya, bukan akurasi bacaan. Semua hukum berstatus: belum diperiksa guru.");
 writeFileSync(join(root, "docs/tajwid-coverage.md"), lines.join("\n") + "\n");
 

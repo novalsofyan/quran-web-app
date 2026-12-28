@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import {
   clearLastRead,
@@ -9,8 +9,22 @@ import {
   readLastRead,
   type LastRead,
 } from "@/lib/quran/last-read";
+import { readSettings, subscribeSettings } from "@/lib/settings";
+import { parseQuranTextId } from "@/lib/quran/text-choice";
+import {
+  getLastReadHref,
+  parseReadingMode,
+} from "@/lib/quran/reading-mode";
 import { dictionaries } from "@/lib/i18n/dictionaries";
 import { useLocale } from "@/lib/i18n/client";
+
+function getReadingModeSnapshot() {
+  return parseReadingMode(readSettings().readingMode);
+}
+
+function getTextIdSnapshot() {
+  return parseQuranTextId(readSettings().quranTextId);
+}
 
 /**
  * Kartu "Terakhir Dibaca" dari localStorage. Render pertama selalu kosong
@@ -20,6 +34,16 @@ export default function LastReadCard() {
   const [lastRead, setLastRead] = useState<LastRead | null>(null);
   const locale = useLocale();
   const strings = dictionaries[locale];
+  const readingMode = useSyncExternalStore(
+    subscribeSettings,
+    getReadingModeSnapshot,
+    () => "surah" as const,
+  );
+  const textId = useSyncExternalStore(
+    subscribeSettings,
+    getTextIdSnapshot,
+    () => "uthmani" as const,
+  );
 
   useEffect(() => {
     const sync = () => setLastRead(readLastRead());
@@ -34,10 +58,15 @@ export default function LastReadCard() {
 
   if (!lastRead) return null;
 
+  // Bila mode baca pengguna adalah Juz, "Lanjut baca" membuka halaman juz
+  // yang memuat ayat terakhir dibaca (id ayat di halaman juz:
+  // `ayat-{surat}-{ayat}`). Mode Surah memakai tautan surah seperti dulu.
+  const continueHref = getLastReadHref(lastRead, readingMode, textId);
+
   return (
     <section
       aria-label={strings.lastReadTitle}
-      className="animate-fade-up mx-auto mt-8 mb-10 w-full max-w-6xl px-4 sm:px-6"
+      className="animate-fade-up mx-auto mt-6 w-full max-w-6xl px-4 sm:px-6"
     >
       <div className="flex flex-col gap-4 rounded-3xl bg-green-900 p-6 text-white shadow-lg sm:flex-row sm:items-center sm:justify-between sm:p-7">
         <div>
@@ -52,10 +81,7 @@ export default function LastReadCard() {
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          <Link
-            href={`/quran-apps/${lastRead.nomorSurat}#ayat-${lastRead.nomorAyat}`}
-            className="btn-secondary"
-          >
+          <Link href={continueHref} className="btn-secondary">
             {strings.lastReadContinue}
           </Link>
           <button
