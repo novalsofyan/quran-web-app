@@ -91,6 +91,13 @@ function isValidSettings(value: unknown): value is Settings {
   ) {
     return false;
   }
+  if (
+    value.bookmarkGroupSort !== undefined &&
+    value.bookmarkGroupSort !== "name" &&
+    value.bookmarkGroupSort !== "number"
+  ) {
+    return false;
+  }
   return true;
 }
 

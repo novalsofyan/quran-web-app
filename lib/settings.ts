@@ -21,7 +21,11 @@ export interface Settings {
   locale?: Locale;
   /** Tema tampilan: ikuti perangkat (default), terang, atau gelap. */
   theme?: "system" | "light" | "dark";
+  /** Urutan kelompok surah di halaman bookmark. */
+  bookmarkGroupSort?: BookmarkGroupSort;
 }
+
+export type BookmarkGroupSort = "name" | "number";
 
 export const SETTINGS_STORAGE_KEY = "quran-web:settings";
 const STORAGE_KEY = SETTINGS_STORAGE_KEY;

@@ -66,6 +66,88 @@ export function toggleBookmark(bookmark: Omit<AyatBookmark, "addedAt">): boolean
   return !exists;
 }
 
+export type BookmarkGroupSort = "name" | "number";
+
+export interface BookmarkGroup {
+  nomorSurat: number;
+  namaLatin: string;
+  /** Ayat dalam kelompok selalu urut nomor ayat kecil → besar. */
+  items: AyatBookmark[];
+}
+
+/**
+ * Kelompokkan bookmark per surah (Fase 2). Urutan kelompok: "number" =
+ * nomor surah 1–114, "name" = nama Latin A–Z (dibandingkan setelah
+ * dilucuti diakritiknya agar `Āli…` tidak jatuh di akhir). Murni & bisa
+ * dites, tidak membaca localStorage.
+ */
+export function groupBookmarks(
+  bookmarks: AyatBookmark[],
+  sort: BookmarkGroupSort = "number",
+): BookmarkGroup[] {
+  const bySurah = new Map<number, BookmarkGroup>();
+  for (const bookmark of bookmarks) {
+    const group =
+      bySurah.get(bookmark.nomorSurat) ??
+      ({
+        nomorSurat: bookmark.nomorSurat,
+        namaLatin: bookmark.namaLatin,
+        items: [],
+      } as BookmarkGroup);
+    group.items.push(bookmark);
+    bySurah.set(bookmark.nomorSurat, group);
+  }
+  const groups = [...bySurah.values()];
+  for (const group of groups) {
+    group.items.sort((a, b) => a.nomorAyat - b.nomorAyat);
+  }
+  groups.sort((a, b) =>
+    sort === "name"
+      ? stripMarks(a.namaLatin).localeCompare(stripMarks(b.namaLatin)) ||
+        a.nomorSurat - b.nomorSurat
+      : a.nomorSurat - b.nomorSurat,
+  );
+  return groups;
+}
+
+function stripMarks(text: string): string {
+  return text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+}
+
+/**
+ * Pencocokan kolom pencarian bookmark: pola `2:255`, nomor surah (atau
+ * nomor ayat persis), nama surah longgar (modul search-normalize), atau
+ * kata di cuplikan terjemahan tersimpan. `matchesName` disuntikkan agar
+ * modul ini tetap tidak bergantung window; pemanggil memakai
+ * `surahNameMatches` dari `search-normalize`.
+ */
+export function bookmarkMatchesQuery(
+  bookmark: AyatBookmark,
+  query: string,
+  matchesName: (query: string, namaLatin: string) => boolean,
+): boolean {
+  const q = query.trim();
+  if (!q) return true;
+  const ref = q.match(/^(\d+)\s*[:.]\s*(\d+)$/);
+  if (ref) {
+    return bookmark.nomorSurat === Number(ref[1]) && bookmark.nomorAyat === Number(ref[2]);
+  }
+  if (/^\d+$/.test(q)) {
+    return (
+      String(bookmark.nomorSurat).includes(q) ||
+      bookmark.nomorAyat === Number.parseInt(q, 10)
+    );
+  }
+  return (
+    matchesName(q, bookmark.namaLatin) ||
+    normalizeLoose(bookmark.teksIndonesia ?? "").includes(normalizeLoose(q))
+  );
+}
+
+function normalizeLoose(text: string): string {
+  return stripMarks(text).replace(/[^\p{L}\p{N}\s]/gu, " ");
+}
+
 export function removeBookmark(nomorSurat: number, nomorAyat: number): void {
   writeBookmarks(
     readBookmarks().filter(

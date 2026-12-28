@@ -188,6 +188,13 @@ export interface UIStrings {
   bookmarksEmptyDesc: string;
   bookmarksStartReading: string;
   removeBookmark: string;
+  bookmarksSearchLabel: string;
+  bookmarksSearchPlaceholder: string;
+  bookmarksSortLabel: string;
+  bookmarksSortByName: string;
+  bookmarksSortByNumber: string;
+  bookmarksNoResults: (q: string) => string;
+  bookmarksGroupCount: (count: number) => string;
   correctionToggle: string;
   correctionNoteLabel: string;
   correctionNotePlaceholder: string;
@@ -464,6 +471,14 @@ const en: UIStrings = {
     "Open any surah and tap “Bookmark verse” under a verse to save it here. Bookmarks are stored on this device.",
   bookmarksStartReading: "Start reading",
   removeBookmark: "Remove bookmark",
+  bookmarksSearchLabel: "Search bookmarks",
+  bookmarksSearchPlaceholder:
+    "Search by surah name or number, e.g. 2:255, or a word in the translation…",
+  bookmarksSortLabel: "Group order",
+  bookmarksSortByName: "Surah name A–Z",
+  bookmarksSortByNumber: "Surah number 1–114",
+  bookmarksNoResults: (q) => `No bookmarks match “${q}”.`,
+  bookmarksGroupCount: (n) => `${n} saved verse${n === 1 ? "" : "s"}`,
   correctionToggle: "Suggest a correction",
   correctionNoteLabel: "Correction note",
   correctionNotePlaceholder: "Describe the issue with this translation…",
@@ -747,6 +762,14 @@ const id: UIStrings = {
     "Buka surat mana pun lalu tekan tombol “Bookmark ayat” di bawah ayat untuk menyimpannya di sini. Bookmark tersimpan di perangkat ini.",
   bookmarksStartReading: "Mulai baca",
   removeBookmark: "Hapus bookmark",
+  bookmarksSearchLabel: "Cari bookmark",
+  bookmarksSearchPlaceholder:
+    "Cari nama/nomor surah, mis. 2:255, atau kata di terjemahan…",
+  bookmarksSortLabel: "Urutan kelompok",
+  bookmarksSortByName: "Nama surah A–Z",
+  bookmarksSortByNumber: "Nomor surah 1–114",
+  bookmarksNoResults: (q) => `Tidak ada bookmark yang cocok dengan “${q}”.`,
+  bookmarksGroupCount: (n) => `${n} ayat tersimpan`,
   correctionToggle: "Usulkan koreksi",
   correctionNoteLabel: "Catatan koreksi",
   correctionNotePlaceholder: "Jelaskan masalah pada terjemahan ini…",
@@ -1029,6 +1052,14 @@ const ja: UIStrings = {
     "好きなスーラを開き、節の下にある「節をブックマーク」ボタンを押すとここに保存されます。ブックマークはこの端末に保存されます。",
   bookmarksStartReading: "読み始める",
   removeBookmark: "ブックマークを削除",
+  bookmarksSearchLabel: "ブックマークを検索",
+  bookmarksSearchPlaceholder:
+    "スーラ名や番号（例：2:255）、または訳文の言葉で検索…",
+  bookmarksSortLabel: "グループの順序",
+  bookmarksSortByName: "スーラ名 A–Z",
+  bookmarksSortByNumber: "スーラ番号 1–114",
+  bookmarksNoResults: (q) => `「${q}」に一致するブックマークはありません。`,
+  bookmarksGroupCount: (n) => `${n} 節保存済み`,
   correctionToggle: "修正を提案",
   correctionNoteLabel: "修正メモ",
   correctionNotePlaceholder: "この翻訳の問題を説明してください…",
