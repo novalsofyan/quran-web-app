@@ -26,6 +26,11 @@ import {
   QURAN_TEXT_IDS,
   type QuranTextId,
 } from "@/lib/quran/text-choice";
+import {
+  TAJWID_COOKIE,
+  TAJWID_COOKIE_ON,
+  TAJWID_FEATURE_ENABLED,
+} from "@/lib/quran/tajwid-feature";
 import TranslationPicker from "@/components/quran/translation-picker";
 import DataBackup from "@/components/settings/data-backup";
 
@@ -44,6 +49,14 @@ function getQuranTextSnapshot(): QuranTextId {
   return parseQuranTextId(readSettings().quranTextId);
 }
 
+function getTajwidOnSnapshot(): boolean {
+  return readSettings().tajwidColors ?? false;
+}
+
+function getTajwidAcceptedSnapshot(): boolean {
+  return readSettings().tajwidWarningAccepted ?? false;
+}
+
 function fontScaleLabel(scale: number, strings: UIStrings): string {
   if (scale <= 0.875) return strings.fontSmall;
   if (scale <= 1) return strings.fontNormal;
@@ -54,6 +67,15 @@ function fontScaleLabel(scale: number, strings: UIStrings): string {
 /** Tulis cookie (dipisah dari komponen agar mutasi DOM jelas). */
 function tulisCookie(nama: string, nilai: string): void {
   document.cookie = `${nama}=${encodeURIComponent(nilai)}; path=/; max-age=31536000; samesite=lax`;
+}
+
+/** Cookie tajwid hanya bernilai 1 bila toggle menyala DAN peringatan disetujui. */
+function sinkronCookieTajwid(on: boolean, accepted: boolean): void {
+  if (on && accepted) {
+    tulisCookie(TAJWID_COOKIE, TAJWID_COOKIE_ON);
+  } else {
+    document.cookie = `${TAJWID_COOKIE}=; path=/; max-age=0; samesite=lax`;
+  }
 }
 
 /** Event instalasi aplikasi dari browser (belum ada di lib DOM standar). */
@@ -183,6 +205,16 @@ export default function SettingsPanel({
     getQuranTextSnapshot,
     () => parseQuranTextId(undefined),
   );
+  const tajwidOnSetting = useSyncExternalStore(
+    subscribeSettings,
+    getTajwidOnSnapshot,
+    () => false,
+  );
+  const tajwidAccepted = useSyncExternalStore(
+    subscribeSettings,
+    getTajwidAcceptedSnapshot,
+    () => false,
+  );
   const locale = useLocale();
   const strings = dictionaries[locale];
 
@@ -237,6 +269,16 @@ export default function SettingsPanel({
   const gantiTeks = (textId: QuranTextId) => {
     tulisCookie(QURAN_TEXT_COOKIE, textId);
     writeSettings({ quranTextId: textId });
+    router.refresh();
+  };
+
+  const setujuiTajwid = () => {
+    writeSettings({ tajwidWarningAccepted: true });
+  };
+
+  const gantiTajwid = (on: boolean) => {
+    sinkronCookieTajwid(on, tajwidAccepted);
+    writeSettings({ tajwidColors: on });
     router.refresh();
   };
 
@@ -352,6 +394,60 @@ export default function SettingsPanel({
           {strings.quranTextHint}
         </p>
       </section>
+
+      {TAJWID_FEATURE_ENABLED && (
+        <section
+          aria-label={strings.tajwidLabel}
+          className={`animate-fade-up ${cardClassName}`}
+          style={{ animationDelay: "125ms" }}
+        >
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className={headingClassName}>{strings.tajwidLabel}</h2>
+            <span className="rounded-full bg-amber-600 px-2.5 py-0.5 text-xs font-bold tracking-wider text-white">
+              {strings.tajwidAlphaBadge}
+            </span>
+          </div>
+          <p
+            role="note"
+            className="mt-4 rounded-2xl border border-amber-700/30 bg-amber-50 p-4 text-sm leading-relaxed text-amber-950 dark:border-amber-400/30 dark:bg-amber-950/30 dark:text-amber-100"
+          >
+            {strings.tajwidWarning}
+          </p>
+          {!tajwidAccepted ? (
+            <button
+              type="button"
+              onClick={setujuiTajwid}
+              className="btn-secondary mt-4"
+            >
+              {strings.tajwidAcceptWarning}
+            </button>
+          ) : (
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                role="switch"
+                aria-checked={tajwidOnSetting}
+                onClick={() => gantiTajwid(!tajwidOnSetting)}
+                className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-all duration-300 focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:outline-none active:scale-[0.97] ${
+                  tajwidOnSetting
+                    ? "bg-green-700 text-white shadow-md hover:bg-green-800"
+                    : "bg-white text-neutral-700 ring-1 ring-green-900/15 hover:-translate-y-0.5 hover:bg-green-50 dark:bg-neutral-800 dark:text-neutral-200 dark:ring-white/15 dark:hover:bg-neutral-700"
+                }`}
+              >
+                {tajwidOnSetting ? strings.tajwidToggleOn : strings.tajwidToggleOff}
+              </button>
+              <span className="text-xs font-semibold text-amber-800 dark:text-amber-200">
+                {strings.tajwidNotTeacherChecked}
+              </span>
+            </div>
+          )}
+          {tajwidAccepted && quranTextId !== "uthmani" && (
+            <p className="mt-3 text-sm text-neutral-600 dark:text-neutral-300">
+              {strings.tajwidUnavailable}
+            </p>
+          )}
+        </section>
+      )}
 
       <section
         aria-label={strings.translationLanguage}

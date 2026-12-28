@@ -22,6 +22,8 @@ interface AyatActionsProps {
   teksArab: string;
   teksIndonesia: string;
   translationKey: string;
+  /** Nama hukum tajwid ALPHA pada ayat ini (lokalisasi server); kosong = tanpa tombol lapor. */
+  tajwidLawNames?: string[];
 }
 
 const buttonClassName =
@@ -44,6 +46,7 @@ export default function AyatActions({
   teksArab,
   teksIndonesia,
   translationKey,
+  tajwidLawNames = [],
 }: AyatActionsProps) {
   const locale = useLocale();
   const strings = dictionaries[locale];
@@ -92,6 +95,20 @@ export default function AyatActions({
 
   const ayatUrl = () =>
     `${window.location.origin}/quran-apps/${nomorSurat}#ayat-${nomorAyat}`;
+
+  // Laporan warna tajwid ALPHA ke email pengembang (bukan QuranEnc),
+  // pola mailto seperti form saran di halaman About.
+  const tajwidReportUrl = () => {
+    const subject = `Tajwid ALPHA: QS ${namaLatin} (${nomorSurat}):${nomorAyat}`;
+    const body = [
+      `Surah: ${namaLatin} (${nomorSurat})`,
+      `Ayat: ${nomorAyat}`,
+      `Hukum: ${tajwidLawNames.join(", ")}`,
+      "",
+      "Keterangan:",
+    ].join("\n");
+    return `mailto:novalsofyan.business@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  };
 
   const handleCopy = async () => {
     try {
@@ -197,6 +214,11 @@ export default function AyatActions({
         >
           {strings.correctionToggle}
         </button>
+        {tajwidLawNames.length > 0 && (
+          <a href={tajwidReportUrl()} className={buttonClassName}>
+            {strings.tajwidReportWrong} ({strings.tajwidAlphaBadge})
+          </a>
+        )}
       </div>
 
       {showCorrection && (

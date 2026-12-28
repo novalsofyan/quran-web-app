@@ -164,6 +164,37 @@ export interface UIStrings {
   quranTextMsi: string;
   quranTextIndopak: string;
   quranTextHint: string;
+  tajwidLabel: string;
+  tajwidAlphaBadge: string;
+  tajwidWarning: string;
+  tajwidAcceptWarning: string;
+  tajwidToggleOn: string;
+  tajwidToggleOff: string;
+  tajwidUnavailable: string;
+  tajwidLegendTitle: string;
+  tajwidNotTeacherChecked: string;
+  tajwidReportWrong: string;
+  tajwidLawBilaghunnah: string;
+  tajwidLawBilaghunnahDesc: string;
+  tajwidLawBighunnah: string;
+  tajwidLawBighunnahDesc: string;
+  tajwidLawMutamathilain: string;
+  tajwidLawMutamathilainDesc: string;
+  tajwidLawMutajanisain: string;
+  tajwidLawMutajanisainDesc: string;
+  tajwidLawMutaqaribain: string;
+  tajwidLawMutaqaribainDesc: string;
+  tajwidLawIdghamMimi: string;
+  tajwidLawIdghamMimiDesc: string;
+  tajwidLawGhunnah: string;
+  tajwidLawGhunnahDesc: string;
+  tajwidLawIqlab: string;
+  tajwidLawIqlabDesc: string;
+  tajwidLawIkhfaHaqiqi: string;
+  tajwidLawIkhfaHaqiqiDesc: string;
+  tajwidLawIkhfaSyafawi: string;
+  tajwidLawIkhfaSyafawiDesc: string;
+  aboutTajwidAttribution: string;
   translationLanguage: string;
   installApp: string;
 
@@ -463,6 +494,39 @@ const en: UIStrings = {
   quranTextIndopak: "IndoPak",
   quranTextHint:
     "Applies to surah pages, juz pages, and Verse of the Day. Each text is paired with its matching font.",
+  tajwidLabel: "Tajwid Colors",
+  tajwidAlphaBadge: "ALPHA",
+  tajwidWarning:
+    "Tajwid colors (ALPHA). This feature is still alpha and its accuracy needs correction. The coloring has not been reviewed (tashih) and may be wrong. Do not use it as a reference for recitation. Refer to a mushaf marked with tashih and learn directly from a teacher.",
+  tajwidAcceptWarning: "I understand, turn on when ready",
+  tajwidToggleOn: "Tajwid colors on",
+  tajwidToggleOff: "Tajwid colors off",
+  tajwidUnavailable: "Tajwid colors are not yet available for this text.",
+  tajwidLegendTitle: "Tajwid color legend",
+  tajwidNotTeacherChecked: "Not yet checked by a teacher",
+  tajwidReportWrong: "Report wrong color",
+  tajwidLawBilaghunnah: "Idgham bilaghunnah",
+  tajwidLawBilaghunnahDesc: "Nun/tanwin merges into the next letter without ghunnah.",
+  tajwidLawBighunnah: "Idgham bighunnah",
+  tajwidLawBighunnahDesc: "Nun/tanwin merges into the next letter with ghunnah.",
+  tajwidLawMutamathilain: "Idgham mutamathilain",
+  tajwidLawMutamathilainDesc: "Two identical letters merge into one sound.",
+  tajwidLawMutajanisain: "Idgham mutajanisain",
+  tajwidLawMutajanisainDesc: "Same articulation point, different letters, merge.",
+  tajwidLawMutaqaribain: "Idgham mutaqaribain",
+  tajwidLawMutaqaribainDesc: "Lam meets ra, or qaf meets kaf, and merges.",
+  tajwidLawIdghamMimi: "Idgham mimi",
+  tajwidLawIdghamMimiDesc: "Sukun mim meets mim and merges with ghunnah.",
+  tajwidLawGhunnah: "Ghunnah",
+  tajwidLawGhunnahDesc: "Dengung on a doubled nun or mim.",
+  tajwidLawIqlab: "Iqlab",
+  tajwidLawIqlabDesc: "Nun/tanwin before ba' is pronounced like mim.",
+  tajwidLawIkhfaHaqiqi: "Ikhfa' haqiqi",
+  tajwidLawIkhfaHaqiqiDesc: "Nun/tanwin pronounced faintly before the next letter.",
+  tajwidLawIkhfaSyafawi: "Ikhfa' syafawi",
+  tajwidLawIkhfaSyafawiDesc: "Sukun mim before ba' is pronounced faintly.",
+  aboutTajwidAttribution:
+    "Tajwid color data (ALPHA, not yet reviewed by a teacher): quran-ws/quran-tajweed, licensed CC BY 4.0.",
   translationLanguage: "Translation Language",
   installApp: "Install App",
 
@@ -771,6 +835,39 @@ const id: UIStrings = {
   quranTextIndopak: "IndoPak",
   quranTextHint:
     "Berlaku di halaman surah, halaman juz, dan Ayat Hari Ini. Setiap teks dipasangkan dengan font yang cocok.",
+  tajwidLabel: "Tajwid Warna",
+  tajwidAlphaBadge: "ALPHA",
+  tajwidWarning:
+    "Tajwid warna (ALPHA). Fitur ini masih alpha dan keakuratannya perlu dikoreksi. Pewarnaan belum ditashih dan bisa keliru. Jangan jadikan acuan bacaan. Rujuk mushaf bertanda tashih dan belajarlah langsung kepada guru.",
+  tajwidAcceptWarning: "Saya paham, nyalakan bila siap",
+  tajwidToggleOn: "Tajwid warna menyala",
+  tajwidToggleOff: "Tajwid warna mati",
+  tajwidUnavailable: "Tajwid warna belum tersedia untuk teks ini.",
+  tajwidLegendTitle: "Legenda warna tajwid",
+  tajwidNotTeacherChecked: "Belum diperiksa guru",
+  tajwidReportWrong: "Laporkan warna salah",
+  tajwidLawBilaghunnah: "Idgham bilaghunnah",
+  tajwidLawBilaghunnahDesc: "Nun/tanwin menyatu ke huruf berikutnya tanpa ghunnah.",
+  tajwidLawBighunnah: "Idgham bighunnah",
+  tajwidLawBighunnahDesc: "Nun/tanwin menyatu ke huruf berikutnya dengan ghunnah.",
+  tajwidLawMutamathilain: "Idgham mutamatsilain",
+  tajwidLawMutamathilainDesc: "Dua huruf yang sama menyatu menjadi satu bunyi.",
+  tajwidLawMutajanisain: "Idgham mutajanisain",
+  tajwidLawMutajanisainDesc: "Huruf lain makhraj menyatu (ṭā bertemu tā).",
+  tajwidLawMutaqaribain: "Idgham mutaqaribain",
+  tajwidLawMutaqaribainDesc: "Lam bertemu ra, atau qaf bertemu kaf, menyatu.",
+  tajwidLawIdghamMimi: "Idgham mimi",
+  tajwidLawIdghamMimiDesc: "Mim sukun bertemu mim, menyatu dengan ghunnah.",
+  tajwidLawGhunnah: "Ghunnah",
+  tajwidLawGhunnahDesc: "Dengung pada nun atau mim bertasydid.",
+  tajwidLawIqlab: "Iqlab",
+  tajwidLawIqlabDesc: "Nun/tanwin sebelum ba' dibaca seperti mim.",
+  tajwidLawIkhfaHaqiqi: "Ikhfa' haqiqi",
+  tajwidLawIkhfaHaqiqiDesc: "Nun/tanwin dibaca samar sebelum huruf berikutnya.",
+  tajwidLawIkhfaSyafawi: "Ikhfa' syafawi",
+  tajwidLawIkhfaSyafawiDesc: "Mim sukun sebelum ba' dibaca samar.",
+  aboutTajwidAttribution:
+    "Data warna tajwid (ALPHA, belum diperiksa guru): quran-ws/quran-tajweed, berlisensi CC BY 4.0.",
   translationLanguage: "Bahasa Terjemahan",
   installApp: "Instal Aplikasi",
 
@@ -1078,6 +1175,39 @@ const ja: UIStrings = {
   quranTextIndopak: "インドパーク",
   quranTextHint:
     "スーラのページ、ジュズのページ、「今日の一節」に適用されます。各本文には対応するフォントが使われます。",
+  tajwidLabel: "タジュウィードの色付け",
+  tajwidAlphaBadge: "ALPHA",
+  tajwidWarning:
+    "タジュウィードの色付け（ALPHA）。この機能はまだアルファ版であり、正確さの確認が必要です。色付けはタスヒーフ（検校）されておらず、間違っている可能性があります。読誦の基準として使わないでください。タスヒーフ済みのムスハフを参照し、教師から直接学んでください。",
+  tajwidAcceptWarning: "理解しました。準備ができたら有効にします",
+  tajwidToggleOn: "タジュウィードの色付け：オン",
+  tajwidToggleOff: "タジュウィードの色付け：オフ",
+  tajwidUnavailable: "この本文ではタジュウィードの色付けはまだ利用できません。",
+  tajwidLegendTitle: "タジュウィードの色付けの凡例",
+  tajwidNotTeacherChecked: "教師による確認はまだありません",
+  tajwidReportWrong: "間違った色を報告",
+  tajwidLawBilaghunnah: "イドガーム・ビラーグンナ",
+  tajwidLawBilaghunnahDesc: "ヌーン／タンワインが次の文字にグンナなしで融合します。",
+  tajwidLawBighunnah: "イドガーム・ビグンナ",
+  tajwidLawBighunnahDesc: "ヌーン／タンワインが次の文字にグンナとともに融合します。",
+  tajwidLawMutamathilain: "イドガーム・ムタマースライン",
+  tajwidLawMutamathilainDesc: "同じ文字が続くと一つの音に融合します。",
+  tajwidLawMutajanisain: "イドガーム・ムタジャーニサイン",
+  tajwidLawMutajanisainDesc: "調音点が同じ別の文字同士が融合します。",
+  tajwidLawMutaqaribain: "イドガーム・ムタカーリバイン",
+  tajwidLawMutaqaribainDesc: "ラームとラー、またはカーフとカーフが融合します。",
+  tajwidLawIdghamMimi: "イドガーム・ミーミー",
+  tajwidLawIdghamMimiDesc: "スクーンのミームとミームがグンナとともに融合します。",
+  tajwidLawGhunnah: "グンナ",
+  tajwidLawGhunnahDesc: "シャッダのあるヌーンまたはミームの鼻音です。",
+  tajwidLawIqlab: "イクラーブ",
+  tajwidLawIqlabDesc: "バーの前のヌーン／タンワインはミームのように発音します。",
+  tajwidLawIkhfaHaqiqi: "イフアー・ハキーキー",
+  tajwidLawIkhfaHaqiqiDesc: "ヌーン／タンワインは次の文字の前にかすかに発音します。",
+  tajwidLawIkhfaSyafawi: "イフアー・シャファウィー",
+  tajwidLawIkhfaSyafawiDesc: "バーの前のスクーンのミームはかすかに発音します。",
+  aboutTajwidAttribution:
+    "タジュウィード色付けデータ（ALPHA、教師の確認はまだ）：quran-ws/quran-tajweed、CC BY 4.0 ライセンス。",
   translationLanguage: "翻訳の言語",
   installApp: "アプリをインストール",
 

@@ -27,6 +27,10 @@ import {
 import { TRANSLATION_COOKIE } from "./quran/translation";
 import { QURAN_TEXT_COOKIE } from "./quran/text-choice";
 import {
+  TAJWID_COOKIE,
+  TAJWID_COOKIE_ON,
+} from "./quran/tajwid-feature";
+import {
   clearSavedLocation,
   readSavedLocation,
   writeSavedLocation,
@@ -104,6 +108,18 @@ function isValidSettings(value: unknown): value is Settings {
     value.quranTextId !== "uthmani" &&
     value.quranTextId !== "msi" &&
     value.quranTextId !== "indopak"
+  ) {
+    return false;
+  }
+  if (
+    value.tajwidColors !== undefined &&
+    typeof value.tajwidColors !== "boolean"
+  ) {
+    return false;
+  }
+  if (
+    value.tajwidWarningAccepted !== undefined &&
+    typeof value.tajwidWarningAccepted !== "boolean"
   ) {
     return false;
   }
@@ -288,6 +304,11 @@ export function applyBackup(backup: LdQuranBackup): void {
       settings.quranTextId === "indopak"
     ) {
       tulisCookie(QURAN_TEXT_COOKIE, settings.quranTextId);
+    }
+    if (settings.tajwidColors && settings.tajwidWarningAccepted) {
+      tulisCookie(TAJWID_COOKIE, TAJWID_COOKIE_ON);
+    } else {
+      document.cookie = `${TAJWID_COOKIE}=; path=/; max-age=0; samesite=lax`;
     }
 
     window.dispatchEvent(new Event(SETTINGS_EVENT));
