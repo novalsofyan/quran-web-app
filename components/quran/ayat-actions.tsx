@@ -205,11 +205,11 @@ export default function AyatActions({
           <input type="hidden" name="sura" value={nomorSurat} />
           <input type="hidden" name="aya" value={nomorAyat} />
 
-          <label htmlFor={`note-${nomorAyat}`} className={`${labelClassName} mt-0`}>
+          <label htmlFor={`note-${nomorSurat}-${nomorAyat}`} className={`${labelClassName} mt-0`}>
             {strings.correctionNoteLabel}
           </label>
           <textarea
-            id={`note-${nomorAyat}`}
+            id={`note-${nomorSurat}-${nomorAyat}`}
             name="note"
             required
             rows={3}
@@ -218,11 +218,11 @@ export default function AyatActions({
             className={inputClassName}
           />
 
-          <label htmlFor={`suggested-${nomorAyat}`} className={labelClassName}>
+          <label htmlFor={`suggested-${nomorSurat}-${nomorAyat}`} className={labelClassName}>
             {strings.correctionSuggestionLabel}
           </label>
           <input
-            id={`suggested-${nomorAyat}`}
+            id={`suggested-${nomorSurat}-${nomorAyat}`}
             name="suggested_translation"
             type="text"
             maxLength={2000}
@@ -231,11 +231,11 @@ export default function AyatActions({
 
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label htmlFor={`name-${nomorAyat}`} className={labelClassName}>
+              <label htmlFor={`name-${nomorSurat}-${nomorAyat}`} className={labelClassName}>
                 {strings.correctionNameLabel}
               </label>
               <input
-                id={`name-${nomorAyat}`}
+                id={`name-${nomorSurat}-${nomorAyat}`}
                 name="name"
                 type="text"
                 maxLength={100}
@@ -243,11 +243,11 @@ export default function AyatActions({
               />
             </div>
             <div>
-              <label htmlFor={`email-${nomorAyat}`} className={labelClassName}>
+              <label htmlFor={`email-${nomorSurat}-${nomorAyat}`} className={labelClassName}>
                 {strings.correctionEmailLabel}
               </label>
               <input
-                id={`email-${nomorAyat}`}
+                id={`email-${nomorSurat}-${nomorAyat}`}
                 name="email"
                 type="email"
                 maxLength={200}
