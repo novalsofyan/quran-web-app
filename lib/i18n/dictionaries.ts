@@ -838,7 +838,7 @@ const id: UIStrings = {
   tajwidLabel: "Tajwid Warna",
   tajwidAlphaBadge: "ALPHA",
   tajwidWarning:
-    "Tajwid warna (ALPHA). Fitur ini masih alpha dan keakuratannya perlu dikoreksi. Pewarnaan belum ditashih dan bisa keliru. Jangan jadikan acuan bacaan. Rujuk mushaf bertanda tashih dan belajarlah langsung kepada guru.",
+    "Tajwid warna (ALPHA). Fitur ini masih alpha dan keakuratannya perlu dikoreksi. Pewarnaan belum ditashih dan bisa keliru. Jangan dijadikan acuan bacaan. Rujuk mushaf bertanda tashih dan belajarlah langsung kepada guru.",
   tajwidAcceptWarning: "Saya paham, nyalakan bila siap",
   tajwidToggleOn: "Tajwid warna menyala",
   tajwidToggleOff: "Tajwid warna mati",
