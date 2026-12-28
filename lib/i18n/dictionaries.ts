@@ -138,6 +138,7 @@ export interface UIStrings {
   aboutFontLine: string;
   aboutApiLine: string;
   aboutLocationLine: string;
+  aboutTextSources: string;
 
   footerTagline: string;
 
@@ -158,6 +159,11 @@ export interface UIStrings {
   fontXLarge: string;
   fontReset: string;
   settingsSavedNote: string;
+  quranTextLabel: string;
+  quranTextUthmani: string;
+  quranTextMsi: string;
+  quranTextIndopak: string;
+  quranTextHint: string;
   translationLanguage: string;
   installApp: string;
 
@@ -432,6 +438,8 @@ const en: UIStrings = {
   aboutApiLine: "API: QuranEnc service via the Islamic Content developer portal — dev.islamiccontent.org (English, Indonesian & Japanese translations)",
   aboutLocationLine:
     "Location: city search by Open-Meteo Geocoding; GPS place names by BigDataCloud",
+  aboutTextSources:
+    "Additional Qur'an texts & fonts: Indonesian Standard (MSI) text and LPMQ Isep Misbah font from Kemenag/LPMQ; IndoPak text from QUL/Quran.com with the IndoPak Nastaleeq font by QuranWBW.",
 
   footerTagline:
     "Read the Qur'an with Uthmani Hafs v20 text & English, Indonesian, or Japanese translations.",
@@ -449,6 +457,12 @@ const en: UIStrings = {
   fontXLarge: "Extra Large",
   fontReset: "Reset to 100%",
   settingsSavedNote: "All settings are saved automatically on this device.",
+  quranTextLabel: "Qur'an Text",
+  quranTextUthmani: "Uthmani Madinah",
+  quranTextMsi: "Indonesian Standard (MSI)",
+  quranTextIndopak: "IndoPak",
+  quranTextHint:
+    "Applies to surah pages, juz pages, and Verse of the Day. Each text is paired with its matching font.",
   translationLanguage: "Translation Language",
   installApp: "Install App",
 
@@ -732,6 +746,8 @@ const id: UIStrings = {
   aboutApiLine: "API: layanan QuranEnc via portal pengembang Islamic Content — dev.islamiccontent.org (terjemahan Inggris, Indonesia & Jepang)",
   aboutLocationLine:
     "Lokasi: pencarian kota oleh Open-Meteo Geocoding; nama tempat GPS oleh BigDataCloud",
+  aboutTextSources:
+    "Teks & font Al-Qur'an tambahan: teks Standar Indonesia (MSI) dan font LPMQ Isep Misbah dari Kemenag/LPMQ; teks IndoPak dari QUL/Quran.com dengan font IndoPak Nastaleeq oleh QuranWBW.",
 
   footerTagline:
     "Baca Al-Qur'an dengan teks Uthmani Hafs v20 & terjemahan Inggris, Indonesia & Jepang.",
@@ -749,6 +765,12 @@ const id: UIStrings = {
   fontXLarge: "Sangat Besar",
   fontReset: "Atur ulang ke 100%",
   settingsSavedNote: "Semua pengaturan tersimpan otomatis di perangkat ini.",
+  quranTextLabel: "Teks Al-Qur'an",
+  quranTextUthmani: "Utsmani Madinah",
+  quranTextMsi: "Standar Indonesia (MSI)",
+  quranTextIndopak: "IndoPak",
+  quranTextHint:
+    "Berlaku di halaman surah, halaman juz, dan Ayat Hari Ini. Setiap teks dipasangkan dengan font yang cocok.",
   translationLanguage: "Bahasa Terjemahan",
   installApp: "Instal Aplikasi",
 
@@ -1031,6 +1053,8 @@ const ja: UIStrings = {
   aboutApiLine: "API: Islamic Content 開発者ポータル経由の QuranEnc サービス（dev.islamiccontent.org）（英語・インドネシア語・日本語の翻訳）",
   aboutLocationLine:
     "位置情報: 都市検索は Open-Meteo Geocoding、GPS の地名は BigDataCloud",
+  aboutTextSources:
+    "追加のクルアーン本文とフォント：インドネシア標準（MSI）本文と Kemenag/LPMQ の LPMQ Isep Misbah フォント、QUL/Quran.com のインドパーク本文と QuranWBW の IndoPak Nastaleeq フォント。",
 
   footerTagline:
     "ウスマーニー版ハフス v20 の原典と、英語・インドネシア語・日本語の翻訳でクルアーンを読めます。",
@@ -1048,6 +1072,12 @@ const ja: UIStrings = {
   fontXLarge: "特大",
   fontReset: "100% に戻す",
   settingsSavedNote: "すべての設定はこの端末に自動的に保存されます。",
+  quranTextLabel: "クルアーンの本文",
+  quranTextUthmani: "ウスマーニー・マディーナ",
+  quranTextMsi: "インドネシア標準（MSI）",
+  quranTextIndopak: "インドパーク",
+  quranTextHint:
+    "スーラのページ、ジュズのページ、「今日の一節」に適用されます。各本文には対応するフォントが使われます。",
   translationLanguage: "翻訳の言語",
   installApp: "アプリをインストール",
 

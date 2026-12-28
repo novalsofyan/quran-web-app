@@ -74,6 +74,7 @@ async function AboutContent() {
           </ul>
           <ul className="mt-5 list-decimal space-y-2 pl-5 leading-relaxed text-neutral-700 marker:font-semibold marker:text-green-700 dark:text-neutral-200 dark:marker:text-green-400">
             <li>{strings.aboutFontLine}</li>
+            <li>{strings.aboutTextSources}</li>
             <li>
               API:{" "}
               <Link href="https://dev.islamiccontent.org/docs" target="_blank" rel="noopener noreferrer" className="link-text">

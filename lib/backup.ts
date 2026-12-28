@@ -25,6 +25,7 @@ import {
   LOCALE_COOKIE,
 } from "./i18n/dictionaries";
 import { TRANSLATION_COOKIE } from "./quran/translation";
+import { QURAN_TEXT_COOKIE } from "./quran/text-choice";
 import {
   clearSavedLocation,
   readSavedLocation,
@@ -95,6 +96,14 @@ function isValidSettings(value: unknown): value is Settings {
     value.bookmarkGroupSort !== undefined &&
     value.bookmarkGroupSort !== "name" &&
     value.bookmarkGroupSort !== "number"
+  ) {
+    return false;
+  }
+  if (
+    value.quranTextId !== undefined &&
+    value.quranTextId !== "uthmani" &&
+    value.quranTextId !== "msi" &&
+    value.quranTextId !== "indopak"
   ) {
     return false;
   }
@@ -272,6 +281,13 @@ export function applyBackup(backup: LdQuranBackup): void {
     }
     if (typeof settings.translationKey === "string" && settings.translationKey) {
       tulisCookie(TRANSLATION_COOKIE, settings.translationKey);
+    }
+    if (
+      settings.quranTextId === "uthmani" ||
+      settings.quranTextId === "msi" ||
+      settings.quranTextId === "indopak"
+    ) {
+      tulisCookie(QURAN_TEXT_COOKIE, settings.quranTextId);
     }
 
     window.dispatchEvent(new Event(SETTINGS_EVENT));

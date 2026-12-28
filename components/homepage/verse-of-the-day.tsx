@@ -1,11 +1,16 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { getAyaTranslation, getSuratList } from "@/lib/quran/api";
-import { fontQuran } from "@/lib/quran/font";
+import { cookies } from "next/headers";
+import { QURAN_TEXT_FONTS } from "@/lib/quran/font";
+import { getAyatText } from "@/lib/quran/quran-text";
+import {
+  parseQuranTextId,
+  QURAN_TEXT_COOKIE,
+} from "@/lib/quran/text-choice";
 import {
   getPositionByGlobalIndex,
   getTotalAyat,
-  getUthmaniText,
 } from "@/lib/quran/uthmani";
 import {
   DEFAULT_TRANSLATION_BY_LOCALE,
@@ -56,6 +61,9 @@ export default async function VerseOfTheDay({
   const surat = daftarSurat[nomorSurat - 1];
   if (!surat) return null;
 
+  const cookieStore = await cookies();
+  const textId = parseQuranTextId(cookieStore.get(QURAN_TEXT_COOKIE)?.value);
+
   return (
     <section
       aria-label={strings.verseOfDayTitle}
@@ -66,11 +74,11 @@ export default async function VerseOfTheDay({
           {strings.verseOfDayTitle}
         </p>
         <p
-          className={`${fontQuran.className} ayat-text-sm mt-4 text-right leading-[2.1] text-green-950 antialiased dark:text-green-50`}
+          className={`${QURAN_TEXT_FONTS[textId].className} ayat-text-sm mt-4 text-right leading-[2.1] text-green-950 antialiased dark:text-green-50`}
           dir="rtl"
           lang="ar"
         >
-          {getUthmaniText(nomorSurat, nomorAyat) ?? aya.arabic_text}
+          {getAyatText(textId, nomorSurat, nomorAyat) ?? aya.arabic_text}
         </p>
         <p className="mt-4 leading-relaxed text-neutral-700 dark:text-neutral-200">
           {aya.translation}

@@ -2,6 +2,7 @@
 // Aman di-import Client Component; semua akses window dibungkus try/catch.
 
 import type { Locale } from "./i18n/dictionaries";
+import type { QuranTextId } from "./quran/text-choice";
 
 export interface Settings {
   /**
@@ -23,6 +24,8 @@ export interface Settings {
   theme?: "system" | "light" | "dark";
   /** Urutan kelompok surah di halaman bookmark. */
   bookmarkGroupSort?: BookmarkGroupSort;
+  /** Jenis teks mushaf: uthmani (Madina), msi, atau indopak. */
+  quranTextId?: QuranTextId;
 }
 
 export type BookmarkGroupSort = "name" | "number";

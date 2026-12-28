@@ -60,10 +60,18 @@ const INDOPAK: JuzBoundary[] = MADINAH.map(
   (boundary, i) => INDOPAK_OVERRIDES[i] ?? boundary,
 );
 
+/**
+ * MSI: batas dari field `juz` per ayat API resmi Qur'an Kemenag (LPMQ),
+ * diambil `scripts/fetch-msi.mjs` 2026-12-29 — berbeda dari Madinah pada
+ * juz 4, 7, 11, 14, 20, 21, 23 (sama dengan daftar IndoPak di bawah).
+ * CATATAN: belum dicek satu per satu ke halaman mushaf cetak MSI.
+ */
+const MSI: JuzBoundary[] = INDOPAK;
+
 export const JUZ_BOUNDARIES: Partial<Record<QuranTextKind, JuzBoundary[]>> = {
   madinah: MADINAH,
   indopak: INDOPAK,
-  // msi: diisi & diverifikasi ke mushaf cetak resmi pada Fase 4.
+  msi: MSI,
 };
 
 export function getJuzBoundaries(kind: QuranTextKind): JuzBoundary[] {

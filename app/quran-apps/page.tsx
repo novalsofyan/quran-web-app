@@ -8,8 +8,16 @@ import { getLocale } from "@/lib/i18n/server";
 import LastReadCard from "@/components/quran/last-read-card";
 import Pagination from "@/components/ui/pagination";
 import { matchesSurahQuery } from "@/lib/quran/search-normalize";
+import { cookies } from "next/headers";
 import { countJuzAyat, getJuzSegments } from "@/lib/quran/juz";
-import { getJumlahAyat } from "@/lib/quran/uthmani";
+import {
+  getJumlahAyatForText,
+  juzKindForText,
+} from "@/lib/quran/quran-text";
+import {
+  parseQuranTextId,
+  QURAN_TEXT_COOKIE,
+} from "@/lib/quran/text-choice";
 
 export function generateMetadata(): Metadata {
   return { title: dictionaries.en.listTitle };
@@ -52,6 +60,9 @@ async function SuratList({
   // Tab hanya "juz" | "surah" (default). Parameter q/page hanya dipakai
   // tab Surah; tab Juz tidak membawa keduanya.
   const activeTab = tab === "juz" ? "juz" : "surah";
+  const cookieStore = await cookies();
+  const textId = parseQuranTextId(cookieStore.get(QURAN_TEXT_COOKIE)?.value);
+  const juzKind = juzKindForText(textId);
   const [daftarSurat, locale] = await Promise.all([getSuratList(), getLocale()]);
   const strings = dictionaries[locale];
 
@@ -133,7 +144,9 @@ async function SuratList({
           </p>
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {Array.from({ length: 30 }, (_, i) => i + 1).map((juz, index) => {
-              const segments = getJuzSegments("madinah", juz, getJumlahAyat);
+              const segments = getJuzSegments(juzKind, juz, (n) =>
+                getJumlahAyatForText(textId, n),
+              );
               const first = daftarSurat[segments[0].nomorSurat - 1];
               const last =
                 daftarSurat[segments[segments.length - 1].nomorSurat - 1];

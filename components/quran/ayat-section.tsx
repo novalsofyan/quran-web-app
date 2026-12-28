@@ -2,7 +2,11 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { getSuratDetail, getTranslations } from "@/lib/quran/api";
-import { fontQuran } from "@/lib/quran/font";
+import { fontQuran, QURAN_TEXT_FONTS } from "@/lib/quran/font";
+import {
+  parseQuranTextId,
+  QURAN_TEXT_COOKIE,
+} from "@/lib/quran/text-choice";
 import {
   TRANSLATION_COOKIE,
   TRANSLATION_LABELS_BY_LOCALE,
@@ -41,6 +45,10 @@ export default async function AyatSection({
 
   const cookieStore = await cookies();
   const cookieKey = cookieStore.get(TRANSLATION_COOKIE)?.value;
+  const textId = parseQuranTextId(
+    cookieStore.get(QURAN_TEXT_COOKIE)?.value,
+  );
+  const ayatFont = QURAN_TEXT_FONTS[textId];
   const inLocale = translations.filter(
     (translation) => translation.languageIsoCode === locale,
   );
@@ -60,10 +68,11 @@ export default async function AyatSection({
   const details = await Promise.all(
     ranges.map(async (range) => {
       const surat =
-        (await getSuratDetail(range.nomorSurat, selected.key)) ??
+        (await getSuratDetail(range.nomorSurat, selected.key, textId)) ??
         (await getSuratDetail(
           range.nomorSurat,
           DEFAULT_TRANSLATION_BY_LOCALE[locale],
+          textId,
         ));
       if (!surat) notFound();
       return {
@@ -138,7 +147,7 @@ export default async function AyatSection({
                     {ayat.nomorAyat}
                   </span>
                   <p
-                    className={`${fontQuran.className} ayat-text flex-grow text-right leading-[2.15] text-green-950 antialiased sm:leading-[2.2] dark:text-green-50`}
+                    className={`${ayatFont.className} ayat-text flex-grow text-right leading-[2.15] text-green-950 antialiased sm:leading-[2.2] dark:text-green-50`}
                     dir="rtl"
                     lang="ar"
                   >
