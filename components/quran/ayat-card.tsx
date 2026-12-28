@@ -11,6 +11,12 @@ import { useLocale } from "@/lib/i18n/client";
 interface AyatCardProps {
   nomorSurat: number;
   nomorAyat: number;
+  /**
+   * Id elemen ayat. Default `ayat-{nomorAyat}` (halaman surah, kompatibel
+   * link bookmark lama). Halaman juz wajib memberi `ayat-{surat}-{ayat}`
+   * agar id tidak bentrok antar-surah.
+   */
+  id?: string;
   children: ReactNode;
 }
 
@@ -22,6 +28,7 @@ interface AyatCardProps {
 export default function AyatCard({
   nomorSurat,
   nomorAyat,
+  id,
   children,
 }: AyatCardProps) {
   const locale = useLocale();
@@ -47,7 +54,7 @@ export default function AyatCard({
 
   return (
     <li
-      id={`ayat-${nomorAyat}`}
+      id={id ?? `ayat-${nomorAyat}`}
       data-ayat={nomorAyat}
       data-last-read={isLastRead ? "true" : undefined}
       tabIndex={-1}

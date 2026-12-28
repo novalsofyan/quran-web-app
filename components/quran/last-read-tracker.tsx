@@ -28,16 +28,17 @@ export default function LastReadTracker({
       history.scrollRestoration = "manual";
     }
 
-    const ayatDariHash = (): number | null => {
-      const match = window.location.hash.match(/^#ayat-(\d+)$/);
-      return match ? Number.parseInt(match[1], 10) : null;
+    const idDariHash = (): string | null => {
+      // Halaman surah: #ayat-N. Halaman juz: #ayat-{surat}-{ayat}.
+      const match = window.location.hash.match(/^#(ayat-\d+(?:-\d+)?)$/);
+      return match ? match[1] : null;
     };
 
     const scrollKePosisi = () => {
-      const nomorAyat = ayatDariHash();
-      if (nomorAyat !== null) {
+      const targetId = idDariHash();
+      if (targetId !== null) {
         document
-          .getElementById(`ayat-${nomorAyat}`)
+          .getElementById(targetId)
           ?.scrollIntoView({ behavior: "instant", block: "start" });
       } else {
         window.scrollTo({ top: 0, left: 0, behavior: "instant" });

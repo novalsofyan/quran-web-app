@@ -8,6 +8,8 @@ import { getLocale } from "@/lib/i18n/server";
 import LastReadCard from "@/components/quran/last-read-card";
 import Pagination from "@/components/ui/pagination";
 import { matchesSurahQuery } from "@/lib/quran/search-normalize";
+import { countJuzAyat, getJuzSegments } from "@/lib/quran/juz";
+import { getJumlahAyat } from "@/lib/quran/uthmani";
 
 export function generateMetadata(): Metadata {
   return { title: dictionaries.en.listTitle };
@@ -40,9 +42,16 @@ function SuratListFallback() {
 async function SuratList({
   searchParams,
 }: {
-  searchParams: Promise<{ page?: string | string[]; q?: string | string[] }>;
+  searchParams: Promise<{
+    page?: string | string[];
+    q?: string | string[];
+    tab?: string | string[];
+  }>;
 }) {
-  const { page, q } = await searchParams;
+  const { page, q, tab } = await searchParams;
+  // Tab hanya "juz" | "surah" (default). Parameter q/page hanya dipakai
+  // tab Surah; tab Juz tidak membawa keduanya.
+  const activeTab = tab === "juz" ? "juz" : "surah";
   const [daftarSurat, locale] = await Promise.all([getSuratList(), getLocale()]);
   const strings = dictionaries[locale];
 
@@ -88,6 +97,87 @@ async function SuratList({
         <LastReadCard />
       </div>
 
+      <nav
+        aria-label={strings.listTitle}
+        className="animate-fade-up mt-8 inline-flex rounded-full border border-green-900/15 bg-white p-1 shadow-sm dark:border-white/15 dark:bg-neutral-900"
+        style={{ animationDelay: "60ms" }}
+      >
+        <Link
+          href="/quran-apps?tab=surah"
+          aria-current={activeTab === "surah" ? "page" : undefined}
+          className={`rounded-full px-5 py-2 text-sm font-semibold transition-all duration-300 focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:outline-none ${
+            activeTab === "surah"
+              ? "bg-green-700 text-white shadow-sm"
+              : "text-green-900 hover:bg-green-50 dark:text-green-200 dark:hover:bg-neutral-800"
+          }`}
+        >
+          {strings.tabSurah}
+        </Link>
+        <Link
+          href="/quran-apps?tab=juz"
+          aria-current={activeTab === "juz" ? "page" : undefined}
+          className={`rounded-full px-5 py-2 text-sm font-semibold transition-all duration-300 focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:outline-none ${
+            activeTab === "juz"
+              ? "bg-green-700 text-white shadow-sm"
+              : "text-green-900 hover:bg-green-50 dark:text-green-200 dark:hover:bg-neutral-800"
+          }`}
+        >
+          {strings.tabJuz}
+        </Link>
+      </nav>
+
+      {activeTab === "juz" ? (
+        <>
+          <p className="animate-fade-up mt-6 max-w-2xl text-base leading-relaxed text-neutral-600 dark:text-neutral-300">
+            {strings.juzListSubtitle}
+          </p>
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {Array.from({ length: 30 }, (_, i) => i + 1).map((juz, index) => {
+              const segments = getJuzSegments("madinah", juz, getJumlahAyat);
+              const first = daftarSurat[segments[0].nomorSurat - 1];
+              const last =
+                daftarSurat[segments[segments.length - 1].nomorSurat - 1];
+              return (
+                <Link
+                  key={juz}
+                  href={`/quran-apps/juz/${juz}`}
+                  className="animate-fade-up group flex flex-col rounded-3xl border border-green-900/10 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-green-600/40 hover:shadow-lg focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:outline-none dark:border-white/10 dark:bg-neutral-900 dark:hover:border-green-500/50"
+                  style={{ animationDelay: `${Math.min(index, 11) * 50}ms` }}
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-green-50 text-sm font-bold text-green-800 ring-1 ring-green-700/15 transition-colors duration-300 group-hover:bg-green-700 group-hover:text-white dark:bg-green-950 dark:text-green-300 dark:ring-white/10 dark:group-hover:bg-green-700 dark:group-hover:text-white">
+                      {juz}
+                    </span>
+                    <span className="text-right text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">
+                      {segments[0].nomorSurat}:{segments[0].fromAyat} –{" "}
+                      {segments[segments.length - 1].nomorSurat}:
+                      {segments[segments.length - 1].toAyat}
+                    </span>
+                  </div>
+                  <h2 className="mt-5 text-lg font-semibold text-green-950 dark:text-white">
+                    {strings.juzTitle(juz)}
+                  </h2>
+                  <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-300">
+                    {strings.juzRangeSummary(
+                      `${first.nomor}. ${first.namaLatin}`,
+                      `${last.nomor}. ${last.namaLatin}`,
+                    )}
+                  </p>
+                  <div className="mt-auto flex items-center justify-between pt-5">
+                    <span className="rounded-full bg-green-50 px-3 py-1 text-xs font-medium text-green-800 ring-1 ring-green-700/15 dark:bg-green-950 dark:text-green-300 dark:ring-white/10">
+                      {strings.versesLabel(countJuzAyat(segments))}
+                    </span>
+                    <span className="text-sm font-semibold text-green-700 transition-all duration-300 group-hover:translate-x-1 dark:text-green-300">
+                      {strings.readSurah}
+                    </span>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </>
+      ) : (
+        <>
       <form
         method="get"
         action="/quran-apps"
@@ -157,7 +247,7 @@ async function SuratList({
         basePath="/quran-apps"
         totalPage={totalPage}
         currentPage={halamanAktif}
-        query={query ? { q: query } : undefined}
+        query={{ tab: "surah", ...(query ? { q: query } : {}) }}
         labels={{
           nav: strings.paginationNav,
           first: strings.paginationFirst,
@@ -166,6 +256,8 @@ async function SuratList({
           last: strings.paginationLast,
         }}
       />
+        </>
+      )}
     </>
   );
 }

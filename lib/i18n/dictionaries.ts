@@ -175,6 +175,15 @@ export interface UIStrings {
   clearSearch: string;
   jumpToVerseLabel: string;
   jumpToVerseButton: string;
+  tabSurah: string;
+  tabJuz: string;
+  juzTitle: (n: number) => string;
+  juzRangeSummary: (fromSurah: string, toSurah: string) => string;
+  juzSurahRange: (from: number, to: number) => string;
+  prevJuz: string;
+  nextJuz: string;
+  juzJumpSurahLabel: string;
+  juzListSubtitle: string;
   copyVerse: string;
   copiedVerse: string;
   shareVerse: string;
@@ -456,6 +465,15 @@ const en: UIStrings = {
   searchNoResults: (q) => `No surah matches “${q}”.`,
   clearSearch: "Reset",
   jumpToVerseLabel: "Go to verse",
+  tabSurah: "Surah",
+  tabJuz: "Juz",
+  juzTitle: (n) => `Juz ${n}`,
+  juzRangeSummary: (from, to) => `${from} – ${to}`,
+  juzSurahRange: (from, to) => `Verses ${from}–${to}`,
+  prevJuz: "Previous juz",
+  nextJuz: "Next juz",
+  juzJumpSurahLabel: "Surah",
+  juzListSubtitle: "Read the Qur'an in 30 parts (ajzāʾ), from Al-Fātiḥah to An-Nās.",
   jumpToVerseButton: "Go",
   copyVerse: "Copy verse",
   copiedVerse: "Copied",
@@ -747,6 +765,15 @@ const id: UIStrings = {
   searchNoResults: (q) => `Tidak ada surat yang cocok dengan “${q}”.`,
   clearSearch: "Atur Ulang",
   jumpToVerseLabel: "Lompat ke ayat",
+  tabSurah: "Surah",
+  tabJuz: "Juz",
+  juzTitle: (n) => `Juz ${n}`,
+  juzRangeSummary: (from, to) => `${from} – ${to}`,
+  juzSurahRange: (from, to) => `Ayat ${from}–${to}`,
+  prevJuz: "Juz sebelumnya",
+  nextJuz: "Juz berikutnya",
+  juzJumpSurahLabel: "Surah",
+  juzListSubtitle: "Baca Al-Qur'an dalam 30 bagian (juz), dari Al-Fatihah sampai An-Nas.",
   jumpToVerseButton: "Ke ayat",
   copyVerse: "Salin ayat",
   copiedVerse: "Tersalin",
@@ -1037,6 +1064,15 @@ const ja: UIStrings = {
   searchNoResults: (q) => `「${q}」に一致するスーラはありません。`,
   clearSearch: "リセット",
   jumpToVerseLabel: "節へ移動",
+  tabSurah: "スーラ",
+  tabJuz: "ジュズ",
+  juzTitle: (n) => `第${n}ジュズ`,
+  juzRangeSummary: (from, to) => `${from} – ${to}`,
+  juzSurahRange: (from, to) => `${from}–${to} 節`,
+  prevJuz: "前のジュズ",
+  nextJuz: "次のジュズ",
+  juzJumpSurahLabel: "スーラ",
+  juzListSubtitle: "クルアーンを30の部分（ジュズ）で読む：アル・ファーティハからアン・ナースまで。",
   jumpToVerseButton: "移動",
   copyVerse: "節をコピー",
   copiedVerse: "コピーしました",

@@ -1,22 +1,13 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
-import { getSuratDetail, getSuratList, getTranslations } from "@/lib/quran/api";
+import { getSuratList } from "@/lib/quran/api";
 import { fontQuran } from "@/lib/quran/font";
-import {
-  TRANSLATION_COOKIE,
-  TRANSLATION_LABELS_BY_LOCALE,
-} from "@/lib/quran/translation";
-import {
-  DEFAULT_TRANSLATION_BY_LOCALE,
-  dictionaries,
-} from "@/lib/i18n/dictionaries";
+import { dictionaries } from "@/lib/i18n/dictionaries";
 import { getLocale } from "@/lib/i18n/server";
 import LastReadTracker from "@/components/quran/last-read-tracker";
-import AyatCard from "@/components/quran/ayat-card";
-import AyatActions from "@/components/quran/ayat-actions";
+import AyatSection from "@/components/quran/ayat-section";
 import JumpToAyat from "@/components/quran/jump-to-ayat";
 
 /** Hanya string angka murni yang diterima sebagai nomor surat. */
@@ -50,101 +41,6 @@ export async function generateMetadata({
       surat.jumlahAyat,
     ),
   };
-}
-
-async function AyatSection({ nomorSurat }: { nomorSurat: number }) {
-  const [translations, locale] = await Promise.all([
-    getTranslations(),
-    getLocale(),
-  ]);
-  const strings = dictionaries[locale];
-
-  // Pilihan terjemahan hanya dari bahasa antarmuka yang aktif.
-  const cookieStore = await cookies();
-  const cookieKey = cookieStore.get(TRANSLATION_COOKIE)?.value;
-  const inLocale = translations.filter(
-    (translation) => translation.languageIsoCode === locale,
-  );
-  const selected =
-    inLocale.find((translation) => translation.key === cookieKey) ??
-    inLocale.find(
-      (translation) =>
-        translation.key === DEFAULT_TRANSLATION_BY_LOCALE[locale],
-    ) ??
-    inLocale[0] ??
-    translations[0];
-
-  const surat =
-    (await getSuratDetail(nomorSurat, selected.key)) ??
-    (await getSuratDetail(nomorSurat, DEFAULT_TRANSLATION_BY_LOCALE[locale]));
-  if (!surat) notFound();
-
-  return (
-    <>
-      <p className="animate-fade-up mt-4 text-sm text-neutral-500 dark:text-neutral-400">
-        {strings.activeTranslation}:{" "}
-        <span className="font-semibold text-green-800 dark:text-green-300">
-          {TRANSLATION_LABELS_BY_LOCALE[locale][selected.key] ??
-            selected.title}
-        </span>{" "}
-        — {strings.changeTranslationHint}
-      </p>
-
-      <ol
-        className="animate-fade-up mt-8 space-y-4"
-        style={{ animationDelay: "80ms" }}
-      >
-        {surat.ayat.map((ayat) => (
-          <AyatCard
-            key={ayat.nomorAyat}
-            nomorSurat={surat.nomor}
-            nomorAyat={ayat.nomorAyat}
-          >
-            <div className="flex items-start gap-4">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-green-700 text-sm font-bold text-white shadow-sm">
-                {ayat.nomorAyat}
-              </span>
-              <p
-                className={`${fontQuran.className} ayat-text flex-grow text-right leading-[2.15] text-green-950 antialiased sm:leading-[2.2] dark:text-green-50`}
-                dir="rtl"
-                lang="ar"
-              >
-                {ayat.teksArab}
-              </p>
-            </div>
-            <div
-              dir={selected.direction === "rtl" ? "rtl" : "ltr"}
-              className={`mt-5 border-green-600/70 pl-4 dark:border-green-500/70 ${
-                selected.direction === "rtl"
-                  ? "border-r-4 pr-4 pl-0 text-right"
-                  : "border-l-4"
-              }`}
-            >
-              <p className="text-base leading-relaxed text-neutral-700 sm:text-lg dark:text-neutral-200">
-                {ayat.teksIndonesia}
-              </p>
-              {ayat.footnotes.trim() && (
-                <p className="mt-3 text-sm leading-relaxed text-neutral-500 dark:text-neutral-400">
-                  <span className="font-semibold text-green-800 dark:text-green-300">
-                    {strings.notesLabel}:
-                  </span>{" "}
-                  {ayat.footnotes}
-                </p>
-              )}
-            </div>
-            <AyatActions
-              nomorSurat={surat.nomor}
-              namaLatin={surat.namaLatin}
-              nomorAyat={ayat.nomorAyat}
-              teksArab={ayat.teksArab}
-              teksIndonesia={ayat.teksIndonesia}
-              translationKey={selected.key}
-            />
-          </AyatCard>
-        ))}
-      </ol>
-    </>
-  );
 }
 
 function SurahContentFallback() {
@@ -219,7 +115,15 @@ async function SurahContent({ nomorSurat }: { nomorSurat: number }) {
 
       <JumpToAyat jumlahAyat={surat.jumlahAyat} />
 
-      <AyatSection nomorSurat={surat.nomor} />
+      <AyatSection
+          ranges={[
+            {
+              nomorSurat: surat.nomor,
+              fromAyat: 1,
+              toAyat: surat.jumlahAyat,
+            },
+          ]}
+        />
 
       <nav
         aria-label="Navigasi antar surat"
