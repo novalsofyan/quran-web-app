@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
+import AppLink from "@/components/ui/app-link";
 import {
   BOOKMARKS_EVENT,
   bookmarkMatchesQuery,
@@ -19,7 +19,6 @@ import {
 } from "@/lib/settings";
 import { dictionaries } from "@/lib/i18n/dictionaries";
 import { useLocale } from "@/lib/i18n/client";
-import { useOnline } from "@/lib/offline/client";
 import SelectMenu from "@/components/ui/select-menu";
 
 interface BookmarksCardProps {
@@ -44,7 +43,6 @@ export default function BookmarksCard({ asPage = false }: BookmarksCardProps) {
   const [sort, setSort] = useState<BookmarkGroupSort>("number");
   const [openGroups, setOpenGroups] = useState<Record<number, boolean>>({});
   const locale = useLocale();
-  const offline = !useOnline();
   const strings = dictionaries[locale];
 
   useEffect(() => {
@@ -132,18 +130,9 @@ export default function BookmarksCard({ asPage = false }: BookmarksCardProps) {
             <p className="mx-auto mt-2 max-w-xl text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">
               {strings.bookmarksEmptyDesc}
             </p>
-            {offline ? (
-              // Sengaja anchor biasa saat offline: muat dokumen dari
-              // cache service worker (navigasi RSC tidak tersedia).
-              // eslint-disable-next-line @next/next/no-html-link-for-pages
-              <a href="/quran-apps?page=1" className="btn-primary mt-4">
-                {strings.bookmarksStartReading}
-              </a>
-            ) : (
-              <Link href="/quran-apps?page=1" className="btn-primary mt-4">
-                {strings.bookmarksStartReading}
-              </Link>
-            )}
+            <AppLink href="/quran-apps?page=1" className="btn-primary mt-4">
+              {strings.bookmarksStartReading}
+            </AppLink>
           </div>
         ) : (
           <>
@@ -259,35 +248,19 @@ export default function BookmarksCard({ asPage = false }: BookmarksCardProps) {
                                 animationDelay: `${Math.min(index, 9) * 40}ms`,
                               }}
                             >
-                              {offline ? (
-                                <a
-                                  href={`/quran-apps/${bookmark.nomorSurat}#ayat-${bookmark.nomorAyat}`}
-                                  className="min-w-0 flex-1 rounded-md focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:outline-none"
-                                >
-                                  <span className="block font-semibold text-green-950 dark:text-white">
-                                    {strings.lastReadAyat(bookmark.nomorAyat)}
+                              <AppLink
+                                href={`/quran-apps/${bookmark.nomorSurat}#ayat-${bookmark.nomorAyat}`}
+                                className="min-w-0 flex-1 rounded-md focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:outline-none"
+                              >
+                                <span className="block font-semibold text-green-950 dark:text-white">
+                                  {strings.lastReadAyat(bookmark.nomorAyat)}
+                                </span>
+                                {bookmark.teksIndonesia && (
+                                  <span className="mt-1 line-clamp-2 block text-sm text-neutral-600 dark:text-neutral-300">
+                                    {bookmark.teksIndonesia}
                                   </span>
-                                  {bookmark.teksIndonesia && (
-                                    <span className="mt-1 line-clamp-2 block text-sm text-neutral-600 dark:text-neutral-300">
-                                      {bookmark.teksIndonesia}
-                                    </span>
-                                  )}
-                                </a>
-                              ) : (
-                                <Link
-                                  href={`/quran-apps/${bookmark.nomorSurat}#ayat-${bookmark.nomorAyat}`}
-                                  className="min-w-0 flex-1 rounded-md focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:outline-none"
-                                >
-                                  <span className="block font-semibold text-green-950 dark:text-white">
-                                    {strings.lastReadAyat(bookmark.nomorAyat)}
-                                  </span>
-                                  {bookmark.teksIndonesia && (
-                                    <span className="mt-1 line-clamp-2 block text-sm text-neutral-600 dark:text-neutral-300">
-                                      {bookmark.teksIndonesia}
-                                    </span>
-                                  )}
-                                </Link>
-                              )}
+                                )}
+                              </AppLink>
                               <button
                                 type="button"
                                 onClick={() =>

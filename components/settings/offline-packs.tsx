@@ -1,10 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { dictionaries, DEFAULT_TRANSLATION_BY_LOCALE, LOCALES } from "@/lib/i18n/dictionaries";
+import { dictionaries, LOCALES } from "@/lib/i18n/dictionaries";
 import { useLocale } from "@/lib/i18n/client";
 import { readSettings, subscribeSettings } from "@/lib/settings";
 import {
+  resolveTranslationKey,
   TRANSLATION_LABELS_BY_LOCALE,
   type TranslationOption,
 } from "@/lib/quran/translation";
@@ -44,6 +45,7 @@ import {
   useOfflinePacksState,
   useOnline,
 } from "@/lib/offline/client";
+import { clearOfflineJsonCache } from "@/lib/offline/local-cache";
 
 interface PackRuntime {
   status: "idle" | "downloading" | "error";
@@ -167,12 +169,11 @@ export default function OfflinePacks({
     () => parseQuranTextId(undefined),
   );
 
-  const activeTranslationKey =
-    translations.find(
-      (translation) => translation.key === initialTranslationKey,
-    )?.languageIsoCode === locale
-      ? initialTranslationKey
-      : DEFAULT_TRANSLATION_BY_LOCALE[locale];
+  const activeTranslationKey = resolveTranslationKey(
+    translations,
+    locale,
+    initialTranslationKey || undefined,
+  );
 
   const [manifest, setManifest] = useState<OfflineManifest | null>(null);
   const [runtime, setRuntime] = useState<Record<string, PackRuntime>>({});
@@ -357,6 +358,7 @@ export default function OfflinePacks({
       }
 
       await promoteStagingCache(pack.id, recordVersion, stagingName);
+      clearOfflineJsonCache();
       const downloadedAt = new Date().toISOString();
       recordPackInstalled(pack.id, {
         version: recordVersion,
@@ -479,6 +481,7 @@ export default function OfflinePacks({
       }
     }
     removePackRecord(packId);
+    clearOfflineJsonCache();
   };
 
   if (!standalone) return null;
@@ -725,8 +728,9 @@ export default function OfflinePacks({
 
   return (
     <section
+      id="offline-packs"
       aria-label={strings.offlinePacksTitle}
-      className="animate-fade-up rounded-3xl border border-green-900/10 bg-white p-6 shadow-sm sm:p-8 dark:border-white/10 dark:bg-neutral-900"
+      className="animate-fade-up scroll-mt-28 rounded-3xl border border-green-900/10 bg-white p-6 shadow-sm sm:p-8 dark:border-white/10 dark:bg-neutral-900"
       style={{ animationDelay: "190ms" }}
     >
       <h2 className="text-lg font-bold tracking-tight text-green-950 dark:text-white">

@@ -7,7 +7,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import Link from "next/link";
+import AppLink from "@/components/ui/app-link";
 import { dictionaries, type UIStrings } from "@/lib/i18n/dictionaries";
 import { useLocale } from "@/lib/i18n/client";
 import {
@@ -326,9 +326,9 @@ export default function ShalatClient({
           >
             {strings.shalatChangeLocation}
           </button>
-          <Link href="/privacy" className="link-text text-xs">
+          <AppLink href="/privacy" className="link-text text-xs">
             {strings.shalatPrivacyLink}
-          </Link>
+          </AppLink>
         </div>
         {gpsMessage && (
           <p

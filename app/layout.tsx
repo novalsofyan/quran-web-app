@@ -9,6 +9,11 @@ import ServiceWorkerRegister from "@/components/service-worker-register";
 import ThemeSync from "@/components/theme-sync";
 import LocaleSync from "@/components/locale-sync";
 import OfflineManifestCheck from "@/components/offline-manifest-check";
+import UpdateBanners from "@/components/update-banners";
+import { PwaLocalProvider } from "@/components/pwa/pwa-local-context";
+import PwaLocalShell from "@/components/pwa/pwa-local-shell";
+import { QURAN_TEXT_FONTS } from "@/lib/quran/font";
+import type { QuranTextId } from "@/lib/quran/text-choice";
 
 const poppins = Poppins({
   variable: "--font-poppins",
@@ -51,6 +56,14 @@ export const viewport: Viewport = {
   themeColor: "#14532D",
 };
 
+function fontsClassNames(): Record<QuranTextId, string> {
+  return {
+    uthmani: QURAN_TEXT_FONTS.uthmani.className,
+    msi: QURAN_TEXT_FONTS.msi.className,
+    indopak: QURAN_TEXT_FONTS.indopak.className,
+  };
+}
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -78,15 +91,20 @@ export default function RootLayout({
         <ThemeSync />
         <LocaleSync />
         <OfflineManifestCheck />
-        <div className="flex min-h-dvh flex-col">
-          <Navbar />
-          {/* Ruang untuk header fixed (h-16) agar konten tidak tertutup. */}
-          <div aria-hidden="true" className="h-16 shrink-0" />
-          {children}
-          <Suspense fallback={null}>
-            <Footer />
-          </Suspense>
-        </div>
+        <PwaLocalProvider>
+          <div className="flex min-h-dvh flex-col">
+            <Navbar />
+            {/* Ruang untuk header fixed (h-16) agar konten tidak tertutup. */}
+            <div aria-hidden="true" className="h-16 shrink-0" />
+            <UpdateBanners />
+            <PwaLocalShell fonts={fontsClassNames()}>
+              {children}
+            </PwaLocalShell>
+            <Suspense fallback={null}>
+              <Footer />
+            </Suspense>
+          </div>
+        </PwaLocalProvider>
       </body>
     </html>
   );

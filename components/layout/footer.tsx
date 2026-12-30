@@ -1,16 +1,14 @@
 "use client";
 
-import Link from "next/link";
+import AppLink from "@/components/ui/app-link";
 import FooterYear from "./footer-year";
 import { dictionaries } from "@/lib/i18n/dictionaries";
 import { useLocale } from "@/lib/i18n/client";
-import { useOnline } from "@/lib/offline/client";
 
 // Client Component agar teks footer ikut bahasa aktif dari pengaturan
 // lokal — termasuk saat offline setelah ganti bahasa (tanpa server).
 export default function Footer() {
   const strings = dictionaries[useLocale()];
-  const offline = !useOnline();
 
   return (
     <footer className="bg-green-950 text-green-100">
@@ -23,36 +21,18 @@ export default function Footer() {
           aria-label="Legal"
           className="flex items-center justify-center gap-4 text-xs font-medium text-green-200 md:justify-end"
         >
-          {offline ? (
-            <a
-              href="/privacy"
-              className="transition-colors duration-300 hover:text-white focus-visible:ring-2 focus-visible:ring-green-300 focus-visible:outline-none"
-            >
-              {strings.footerPrivacy}
-            </a>
-          ) : (
-            <Link
-              href="/privacy"
-              className="transition-colors duration-300 hover:text-white focus-visible:ring-2 focus-visible:ring-green-300 focus-visible:outline-none"
-            >
-              {strings.footerPrivacy}
-            </Link>
-          )}
-          {offline ? (
-            <a
-              href="/terms"
-              className="transition-colors duration-300 hover:text-white focus-visible:ring-2 focus-visible:ring-green-300 focus-visible:outline-none"
-            >
-              {strings.footerTerms}
-            </a>
-          ) : (
-            <Link
-              href="/terms"
-              className="transition-colors duration-300 hover:text-white focus-visible:ring-2 focus-visible:ring-green-300 focus-visible:outline-none"
-            >
-              {strings.footerTerms}
-            </Link>
-          )}
+          <AppLink
+            href="/privacy"
+            className="transition-colors duration-300 hover:text-white focus-visible:ring-2 focus-visible:ring-green-300 focus-visible:outline-none"
+          >
+            {strings.footerPrivacy}
+          </AppLink>
+          <AppLink
+            href="/terms"
+            className="transition-colors duration-300 hover:text-white focus-visible:ring-2 focus-visible:ring-green-300 focus-visible:outline-none"
+          >
+            {strings.footerTerms}
+          </AppLink>
         </nav>
       </div>
       <div className="border-t border-white/10">

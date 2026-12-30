@@ -39,6 +39,7 @@ import {
   getAvailableTranslationKeys,
 } from "@/lib/offline/packs";
 import { useOfflinePacksState, useOnline } from "@/lib/offline/client";
+import { usePwaLocalMode } from "@/components/pwa/pwa-local-context";
 
 const MIN_FONT_SCALE = 0.75;
 const MAX_FONT_SCALE = 1.75;
@@ -224,6 +225,7 @@ export default function SettingsPanel({
   const locale = useLocale();
   const strings = dictionaries[locale];
   const online = useOnline();
+  const localMode = usePwaLocalMode();
   const offlinePacksState = useOfflinePacksState();
   const availableTextIds = getAvailableTextIds(offlinePacksState);
   const availableTranslationKeys =
@@ -280,9 +282,9 @@ export default function SettingsPanel({
   const gantiTeks = (textId: QuranTextId) => {
     tulisCookie(QURAN_TEXT_COOKIE, textId);
     writeSettings({ quranTextId: textId });
-    // Offline tidak ada server untuk refresh — Reader langsung
-    // mengikuti pengaturan lokal; online refresh menyelaraskan SSR.
-    if (online) router.refresh();
+    // Mode lokal PWA (online maupun offline) tidak perlu refresh server:
+    // Reader langsung mengikuti pengaturan lokal.
+    if (online && !localMode) router.refresh();
   };
 
   const setujuiTajwid = () => {
@@ -292,7 +294,7 @@ export default function SettingsPanel({
   const gantiTajwid = (on: boolean) => {
     sinkronCookieTajwid(on, tajwidAccepted);
     writeSettings({ tajwidColors: on });
-    if (online) router.refresh();
+    if (online && !localMode) router.refresh();
   };
 
   const gantiBahasa = (code: Locale) => {
@@ -300,7 +302,7 @@ export default function SettingsPanel({
     tulisCookie(LOCALE_COOKIE, code);
     tulisCookie(TRANSLATION_COOKIE, defaultTranslation);
     writeSettings({ locale: code, translationKey: defaultTranslation });
-    if (online) router.refresh();
+    if (online && !localMode) router.refresh();
   };
 
   const cardClassName =

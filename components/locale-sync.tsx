@@ -5,20 +5,10 @@ import { usePathname } from "next/navigation";
 import { dictionaries, type Locale } from "@/lib/i18n/dictionaries";
 import { useLocale } from "@/lib/i18n/client";
 import { LEGAL } from "@/lib/legal";
-import {
-  offlineMetaUrl,
-  type OfflineMetaPayload,
-} from "@/lib/offline/packs";
+import { loadOfflineMeta } from "@/lib/offline/local-cache";
 
-let metaPromise: Promise<OfflineMetaPayload | null> | null = null;
-
-function loadMeta(): Promise<OfflineMetaPayload | null> {
-  if (!metaPromise) {
-    metaPromise = fetch(offlineMetaUrl())
-      .then((res) => (res.ok ? (res.json() as Promise<OfflineMetaPayload>) : null))
-      .catch(() => null);
-  }
-  return metaPromise;
+function loadMeta() {
+  return loadOfflineMeta().catch(() => null);
 }
 
 function staticTitle(pathname: string, locale: Locale): string | null {

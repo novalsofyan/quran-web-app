@@ -1,4 +1,4 @@
-const CACHE_NAME = "quran-app-v7";
+const CACHE_NAME = "quran-app-v8";
 
 // Cache paket offline (diunduh eksplisit pengguna dari /settings di mode
 // PWA): nama `quran-pack-<paket>-<versi>` dan staging
@@ -95,24 +95,15 @@ async function cacheFirstStatic(request) {
 
 // Network-first: utamakan versi terbaru dari jaringan, jatuh ke cache
 // (shell maupun paket dasar) saat offline. Navigasi yang belum pernah
-// dikunjungi jatuh ke /offline.
+// dikunjungi jatuh ke /offline (bukan shell surat/juz lain, agar isi
+// surat lain tidak pernah sempat tampil); bila paket lokal tersedia,
+// PwaLocalShell langsung merender surat/juz dari URL memakai data lokal.
 async function networkFirst(request) {
   try {
     return await cacheOkResponse(request, await fetch(request));
   } catch {
     const cached = await caches.match(request, { ignoreSearch: true });
     if (cached) return cached;
-    // Shell surat/juz paket dasar dipakai ulang untuk surat/juz lain:
-    // Reader menurunkan nomor dari URL & merender dari JSON paket.
-    const { pathname } = new URL(request.url);
-    if (/^\/quran-apps\/\d+$/.test(pathname)) {
-      const shell = await caches.match("/quran-apps/1");
-      if (shell) return shell;
-    }
-    if (/^\/quran-apps\/juz\/\d+$/.test(pathname)) {
-      const shell = await caches.match("/quran-apps/juz/1");
-      if (shell) return shell;
-    }
     if (request.mode === "navigate") {
       return caches.match("/offline");
     }

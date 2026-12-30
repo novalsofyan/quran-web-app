@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import AppLink from "@/components/ui/app-link";
 import ButtonLink from "../ui/button-link";
 import Image from "next/image";
 import type { ReactNode } from "react";
@@ -74,14 +74,14 @@ export default function Hero({
           </dl>
           <p className="mx-auto mt-6 max-w-xl text-xs leading-relaxed text-neutral-500 lg:mx-0 dark:text-neutral-400">
             {strings.homeDataSource}{" "}
-            <Link
+            <AppLink
               href="https://dev.islamiccontent.org/"
               target="_blank"
               rel="noopener noreferrer"
               className="link-text"
             >
               dev.islamiccontent.org
-            </Link>
+            </AppLink>
           </p>
         </div>
 
@@ -102,9 +102,9 @@ export default function Hero({
           </div>
           <p className="mt-4 text-center text-xs text-neutral-500 dark:text-neutral-400">
             {strings.logoCreditBy}{" "}
-            <Link href="https://commons.wikimedia.org/wiki/File:Quran_Kareem_logo.png" target="_blank" rel="noopener noreferrer" className="link-text">
+            <AppLink href="https://commons.wikimedia.org/wiki/File:Quran_Kareem_logo.png" target="_blank" rel="noopener noreferrer" className="link-text">
               محمد الحراق
-            </Link>
+            </AppLink>
           </p>
         </div>
       </section>
@@ -145,12 +145,12 @@ export default function Hero({
               </p>
             </div>
           </div>
-          <Link
+          <AppLink
             href="/settings#backup"
             className="btn-secondary shrink-0"
           >
             {strings.homeBackupCta}
-          </Link>
+          </AppLink>
         </div>
       </section>
 

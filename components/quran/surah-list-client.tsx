@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState, useSyncExternalStore, type FormEvent } from "react";
-import Link from "next/link";
+import AppLink from "@/components/ui/app-link";
 import { dictionaries, type Locale } from "@/lib/i18n/dictionaries";
 import { useClientLocale, useMounted } from "@/lib/i18n/client";
 import { readSettings, subscribeSettings } from "@/lib/settings";
@@ -18,11 +18,8 @@ import {
 } from "@/lib/quran/reading-mode";
 import { saveReadingMode } from "./reading-tabs";
 import LastReadCard from "./last-read-card";
-import {
-  offlineMetaUrl,
-  type OfflineMetaPayload,
-  type OfflineSurahMeta,
-} from "@/lib/offline/packs";
+import type { OfflineSurahMeta } from "@/lib/offline/packs";
+import { loadOfflineMeta } from "@/lib/offline/local-cache";
 import { useOnline } from "@/lib/offline/client";
 
 const PAGE_SIZE = 12;
@@ -109,15 +106,13 @@ export default function SurahListClient({
     setTab(liveReadingMode);
   }
 
-  // Offline: ambil meta dari JSON paket (service worker cache-first).
+  // Offline: ambil meta dari JSON paket (cache memori + service worker).
   useEffect(() => {
     if (!offline) return;
     let cancelled = false;
     void (async () => {
       try {
-        const res = await fetch(offlineMetaUrl());
-        if (!res.ok) return;
-        const payload = (await res.json()) as OfflineMetaPayload;
+        const payload = await loadOfflineMeta();
         if (!cancelled && payload.surah.length > 0) setMeta(payload.surah);
       } catch {
         // Gagal: tetap pakai meta props server dari dokumen ter-cache.
@@ -282,24 +277,15 @@ export default function SurahListClient({
                   </div>
                 </>
               );
-              return offline ? (
-                <a
+              return (
+                <AppLink
                   key={juz}
                   href={href}
                   className={cardClassName}
                   style={{ animationDelay: `${Math.min(index, 11) * 50}ms` }}
                 >
                   {content}
-                </a>
-              ) : (
-                <Link
-                  key={juz}
-                  href={href}
-                  className={cardClassName}
-                  style={{ animationDelay: `${Math.min(index, 11) * 50}ms` }}
-                >
-                  {content}
-                </Link>
+                </AppLink>
               );
             })}
           </div>
@@ -376,24 +362,15 @@ export default function SurahListClient({
                   </div>
                 </>
               );
-              return offline ? (
-                <a
+              return (
+                <AppLink
                   key={surat.nomor}
                   href={href}
                   className={cardClassName}
                   style={{ animationDelay: `${index * 50}ms` }}
                 >
                   {content}
-                </a>
-              ) : (
-                <Link
-                  key={surat.nomor}
-                  href={href}
-                  className={cardClassName}
-                  style={{ animationDelay: `${index * 50}ms` }}
-                >
-                  {content}
-                </Link>
+                </AppLink>
               );
             })}
           </div>

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import AppLink from "@/components/ui/app-link";
 import type { ReactNode } from "react";
 
 interface ButtonLinkProps {
@@ -22,7 +22,7 @@ export default function ButtonLink({
   const external = /^https?:\/\//.test(href);
 
   return (
-    <Link
+    <AppLink
       href={href}
       {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
       className={`${variant === "primary" ? "btn-primary" : "btn-secondary"} ${
@@ -30,6 +30,6 @@ export default function ButtonLink({
       }`}
     >
       {children}
-    </Link>
+    </AppLink>
   );
 }

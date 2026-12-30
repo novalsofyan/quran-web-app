@@ -11,6 +11,10 @@ import {
   hashJson,
   getAvailableTextIds,
   getAvailableTranslationKeys,
+  getOutdatedPackIds,
+  hasActiveOfflinePair,
+  hasOutdatedOfflinePacks,
+  isAppUpdateAvailable,
   isPackOutdated,
   offlineTextUrl,
   offlineTranslationUrl,
@@ -40,7 +44,7 @@ describe("paket offline", () => {
   it("compares versions numerically per segment", () => {
     assert.ok(compareVersions("1.2.1", "1.2.0") > 0);
     assert.ok(compareVersions("1.10.0", "1.2.9") > 0);
-    assert.equal(compareVersions(APP_VERSION, "1.2.3"), 0);
+    assert.equal(compareVersions(APP_VERSION, "1.2.4"), 0);
   });
 
   it("marks outdated by content hash for data packs, by version for base", () => {
@@ -105,18 +109,76 @@ describe("paket offline", () => {
     );
   });
 
-  it("builds endpoint urls and base page list covering all surahs/juz", () => {
+  it("builds endpoint urls and base page list without per-surah/juz shells", () => {
     assert.equal(offlineTextUrl("indopak"), "/api/offline/text/indopak");
     assert.equal(
       offlineTranslationUrl("english_saheeh"),
       "/api/offline/translation/english_saheeh",
     );
-    // Satu shell surat & satu shell juz (dipakai ulang SW untuk semua
-    // surat/juz); BUKAN 144 dokumen penuh.
-    assert.ok(BASE_PAGE_URLS.includes("/quran-apps/1"));
-    assert.ok(BASE_PAGE_URLS.includes("/quran-apps/juz/1"));
+    // Surat/juz tidak diunduh sebagai shell dokumen per rute: shell netral
+    // /offline dipakai saat offline, lalu PwaLocalShell merender dari JSON.
+    assert.ok(BASE_PAGE_URLS.includes("/"));
+    assert.ok(BASE_PAGE_URLS.includes("/offline"));
+    assert.ok(!BASE_PAGE_URLS.includes("/quran-apps/1"));
+    assert.ok(!BASE_PAGE_URLS.includes("/quran-apps/juz/1"));
     assert.ok(!BASE_PAGE_URLS.includes("/quran-apps/114"));
     assert.ok(!BASE_PAGE_URLS.includes("/quran-apps/juz/30"));
+  });
+
+  it("detects active offline pairs from standalone or base-bundled packs", () => {
+    const state: OfflinePacksState = {
+      packs: {
+        base: {
+          version: "1.2.4",
+          bytes: 10,
+          downloadedAt: "",
+          textId: "msi",
+          translationKey: "indonesian_affairs",
+        },
+        [textPackId("uthmani")]: {
+          version: "hash",
+          bytes: 10,
+          downloadedAt: "",
+        },
+      },
+    };
+    assert.equal(hasActiveOfflinePair(state, "msi", "indonesian_affairs"), true);
+    assert.equal(hasActiveOfflinePair(state, "uthmani", "indonesian_affairs"), true);
+    assert.equal(hasActiveOfflinePair(state, "msi", "english_saheeh"), false);
+    assert.equal(hasActiveOfflinePair(state, "indopak", "indonesian_affairs"), false);
+  });
+
+  it("detects app updates and outdated installed packs from manifest", () => {
+    const manifest = {
+      version: "1.2.5",
+      packs: [
+        { id: "base", kind: "base" as const, bytes: null },
+        {
+          id: "translation:english_saheeh",
+          kind: "translation" as const,
+          translationKey: "english_saheeh",
+          bytes: 10,
+          hash: "newhash",
+        },
+      ],
+    };
+    const state: OfflinePacksState = {
+      packs: {
+        base: { version: "1.2.4", bytes: 10, downloadedAt: "" },
+        "translation:english_saheeh": {
+          version: "newhash",
+          bytes: 10,
+          downloadedAt: "",
+        },
+      },
+    };
+    assert.equal(isAppUpdateAvailable(manifest), true);
+    assert.equal(isAppUpdateAvailable({ ...manifest, version: "1.2.4" }), false);
+    assert.equal(isAppUpdateAvailable(null), false);
+    assert.deepEqual(getOutdatedPackIds(manifest, state), ["base"]);
+    assert.equal(hasOutdatedOfflinePacks(manifest, state), true);
+    // Tanpa paket terpasang tidak ada yang usang.
+    assert.deepEqual(getOutdatedPackIds(manifest, { packs: {} }), []);
   });
 
   it("extracts asset urls from html and css", () => {

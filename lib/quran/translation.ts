@@ -1,4 +1,7 @@
-import type { Locale } from "@/lib/i18n/dictionaries";
+import {
+  DEFAULT_TRANSLATION_BY_LOCALE,
+  type Locale,
+} from "@/lib/i18n/dictionaries";
 
 // Konstanta & tipe bersama untuk pemilih terjemahan (aman di-import client).
 
@@ -53,4 +56,30 @@ export interface TranslationOption {
   title: string;
   languageIsoCode: string;
   direction: "ltr" | "rtl";
+}
+
+/**
+ * Kunci terjemahan yang dipakai untuk bahasa UI aktif: pilihan pengguna bila
+ * tersedia dalam daftar bahasa itu, lalu default bahasa, lalu opsi pertama.
+ * Tanpa daftar (mis. cek cepat sebelum meta dimuat): pilihan pengguna atau
+ * default bahasa.
+ */
+export function resolveTranslationKey(
+  translations: TranslationOption[] | undefined,
+  locale: Locale,
+  preferredKey?: string,
+): string {
+  if (translations && translations.length > 0) {
+    const inLocale = translations.filter(
+      (translation) => translation.languageIsoCode === locale,
+    );
+    const pool = inLocale.length > 0 ? inLocale : translations;
+    if (preferredKey && pool.some((item) => item.key === preferredKey)) {
+      return preferredKey;
+    }
+    const fallback = DEFAULT_TRANSLATION_BY_LOCALE[locale];
+    if (pool.some((item) => item.key === fallback)) return fallback;
+    return pool[0].key;
+  }
+  return preferredKey || DEFAULT_TRANSLATION_BY_LOCALE[locale];
 }

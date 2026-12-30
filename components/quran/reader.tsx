@@ -1,17 +1,19 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { dictionaries, DEFAULT_TRANSLATION_BY_LOCALE, type Locale } from "@/lib/i18n/dictionaries";
+import { dictionaries, type Locale } from "@/lib/i18n/dictionaries";
 import { useClientLocale } from "@/lib/i18n/client";
 import { readSettings, subscribeSettings } from "@/lib/settings";
+import AppLink from "@/components/ui/app-link";
+import { usePwaLocalMode } from "@/components/pwa/pwa-local-context";
 import {
   juzKindForText,
   parseQuranTextId,
   type QuranTextId,
 } from "@/lib/quran/text-choice";
 import {
+  resolveTranslationKey,
   TRANSLATION_LABELS_BY_LOCALE,
   type TranslationOption,
 } from "@/lib/quran/translation";
@@ -25,16 +27,14 @@ import { getTajwidLawContent, TAJWID_LAW_CONTENT } from "@/lib/quran/tajwid-cont
 import {
   ayatTajwidLawIndexes,
   segmentAyatText,
-  type RawTajwidSegmentsByAyat,
 } from "@/lib/quran/tajwid-segments";
 import { isTajwidActive } from "@/lib/quran/tajwid-feature";
+import type { OfflineSurahMeta } from "@/lib/offline/packs";
 import {
-  offlineTajwidUrl,
-  offlineTextUrl,
-  offlineTranslationUrl,
-  type OfflineSurahMeta,
-} from "@/lib/offline/packs";
-import { useOnline } from "@/lib/offline/client";
+  loadOfflineAyatData,
+  peekOfflineAyatData,
+  type OfflineAyatData,
+} from "@/lib/offline/local-cache";
 import AyatCard from "./ayat-card";
 import AyatActions from "./ayat-actions";
 import TajwidLegend from "./tajwid-legend";
@@ -76,40 +76,44 @@ function getTranslationKeyServerSnapshot(): string {
   return EMPTY_STRING;
 }
 
-/** Tautan baca: Link client saat online, anchor biasa saat offline agar
- *  navigasi selalu berupa muat dokumen dari cache service worker. */
+/** Tautan baca: tetap <Link> agar navigasi client-side di mode lokal PWA. */
 function ReaderLink({
   href,
-  offline,
   className,
   children,
   ariaLabel,
 }: {
   href: string;
-  offline: boolean;
   className?: string;
   children: ReactNode;
   ariaLabel?: string;
 }) {
-  if (offline) {
-    return (
-      <a href={href} className={className} aria-label={ariaLabel}>
-        {children}
-      </a>
-    );
-  }
   return (
-    <Link href={href} className={className} aria-label={ariaLabel}>
+    <AppLink href={href} className={className} aria-label={ariaLabel}>
       {children}
-    </Link>
+    </AppLink>
   );
 }
 
-type OfflineAyatData = {
-  text: Record<string, string[]>;
-  translation: Array<Array<[string, string]>>;
-  tajwid: RawTajwidSegmentsByAyat | null;
-};
+const AYAT_BATCH_SIZE = 12;
+
+/** Skeleton kartu ayat saat JSON paket sedang dimuat/di-parse. */
+function AyatSkeleton() {
+  return (
+    <div aria-busy="true" className="mt-8 space-y-4">
+      {Array.from({ length: 3 }, (_, index) => (
+        <div
+          key={index}
+          className="animate-pulse rounded-3xl border border-green-900/10 bg-white p-6 dark:border-white/10 dark:bg-neutral-900"
+        >
+          <div className="h-6 w-3/4 rounded-full bg-green-100 dark:bg-neutral-800" />
+          <div className="mt-4 h-4 w-full rounded-full bg-green-100 dark:bg-neutral-800" />
+          <div className="mt-2 h-4 w-2/3 rounded-full bg-green-100 dark:bg-neutral-800" />
+        </div>
+      ))}
+    </div>
+  );
+}
 
 /** Isi ayat yang dirender penuh di client dari JSON paket offline. */
 function OfflineAyatBody({
@@ -136,17 +140,14 @@ function OfflineAyatBody({
   fonts: Record<QuranTextId, string>;
 }) {
   const strings = dictionaries[locale];
-  const inLocale = translations.filter(
-    (translation) => translation.languageIsoCode === locale,
+  const selectedKey = resolveTranslationKey(
+    translations,
+    locale,
+    settingTranslationKey || undefined,
   );
-  const selected =
-    inLocale.find((translation) => translation.key === settingTranslationKey) ??
-    inLocale.find(
-      (translation) =>
-        translation.key === DEFAULT_TRANSLATION_BY_LOCALE[locale],
-    ) ??
-    inLocale[0] ??
-    translations[0];
+  const selected = translations.find(
+    (translation) => translation.key === selectedKey,
+  );
 
   const tajwidOn = isTajwidActive({
     settingOn: tajwidSettingOn,
@@ -156,46 +157,36 @@ function OfflineAyatBody({
   const tajwidUnavailableNote =
     !tajwidOn && tajwidSettingOn && tajwidAccepted && textId !== "uthmani";
 
-  const selectedKey = selected?.key ?? "";
   const loadKey = `${textId}|${selectedKey}|${tajwidOn ? "tajwid" : ""}`;
   const [cache, setCache] = useState<{
     key: string;
     data: OfflineAyatData | "missing";
   } | null>(null);
-  // Hasil untuk kunci muatan saat ini; selain itu tampilkan loading
-  // (diturunkan dari render, tanpa setState sinkron di effect).
+  const peeked = selected
+    ? peekOfflineAyatData(textId, selectedKey, tajwidOn)
+    : undefined;
+  // Hasil untuk kunci muatan saat ini (dari memori bila sudah pernah
+  // di-parse); selain itu skeleton loading.
   const data: OfflineAyatData | "missing" | "loading" =
     !selectedKey
       ? "missing"
       : cache && cache.key === loadKey
         ? cache.data
-        : "loading";
+        : peeked
+          ? peeked
+          : "loading";
 
   useEffect(() => {
-    if (!selectedKey) return;
+    if (!selectedKey || peeked !== undefined) return;
+    if (cache && cache.key === loadKey) return;
     let cancelled = false;
     void (async () => {
       try {
-        const requests: Promise<Response>[] = [
-          fetch(offlineTextUrl(textId)),
-          fetch(offlineTranslationUrl(selectedKey)),
-        ];
-        if (tajwidOn) requests.push(fetch(offlineTajwidUrl()));
-        const responses = await Promise.all(requests);
-        if (responses.some((res) => !res.ok)) {
-          if (!cancelled) setCache({ key: loadKey, data: "missing" });
-          return;
-        }
-        const [textRes, transRes, tajwidRes] = responses;
-        const payload: OfflineAyatData = {
-          text: (await textRes.json()) as Record<string, string[]>,
-          translation: (await transRes.json()) as Array<
-            Array<[string, string]>
-          >,
-          tajwid: tajwidRes
-            ? ((await tajwidRes.json()) as RawTajwidSegmentsByAyat)
-            : null,
-        };
+        const payload = await loadOfflineAyatData(
+          textId,
+          selectedKey,
+          tajwidOn,
+        );
         if (!cancelled) setCache({ key: loadKey, data: payload });
       } catch {
         if (!cancelled) setCache({ key: loadKey, data: "missing" });
@@ -204,14 +195,34 @@ function OfflineAyatBody({
     return () => {
       cancelled = true;
     };
-  }, [loadKey, selectedKey, tajwidOn, textId]);
+  }, [cache, loadKey, peeked, selectedKey, tajwidOn, textId]);
+
+  const totalAyat = ranges.reduce(
+    (sum, range) => sum + Math.max(0, range.toAyat - range.fromAyat + 1),
+    0,
+  );
+  const [progressive, setProgressive] = useState<{
+    key: string;
+    count: number;
+  }>({ key: loadKey, count: AYAT_BATCH_SIZE });
+  const visibleCount =
+    progressive.key === loadKey
+      ? Math.min(progressive.count, totalAyat)
+      : Math.min(AYAT_BATCH_SIZE, totalAyat);
+
+  useEffect(() => {
+    if (visibleCount >= totalAyat) return;
+    const timer = window.setTimeout(() => {
+      setProgressive({
+        key: loadKey,
+        count: Math.min(totalAyat, visibleCount + AYAT_BATCH_SIZE),
+      });
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [loadKey, visibleCount, totalAyat]);
 
   if (data === "loading") {
-    return (
-      <p className="mt-6 text-sm text-neutral-500 dark:text-neutral-400" aria-busy="true">
-        {strings.loadingSurah}
-      </p>
-    );
+    return <AyatSkeleton />;
   }
 
   if (data === "missing" || !selected) {
@@ -234,6 +245,21 @@ function OfflineAyatBody({
         return getTajwidLawContent(law.id)?.name[locale] ?? "";
       })
       .filter(Boolean);
+
+  const visibleSections = ranges
+    .map((range, index) => {
+      const before = ranges
+        .slice(0, index)
+        .reduce(
+          (sum, prev) => sum + Math.max(0, prev.toAyat - prev.fromAyat + 1),
+          0,
+        );
+      const total = Math.max(0, range.toAyat - range.fromAyat + 1);
+      const take = Math.min(total, Math.max(0, visibleCount - before));
+      const ayatNumbers = Array.from({ length: take }, (_, i) => range.fromAyat + i);
+      return { range, ayatNumbers };
+    })
+    .filter((section) => section.ayatNumbers.length > 0);
 
   return (
     <>
@@ -289,13 +315,9 @@ function OfflineAyatBody({
         </p>
       )}
 
-      {ranges.map((range, detailIndex) => {
+      {visibleSections.map(({ range, ayatNumbers }, detailIndex) => {
         const surahMeta = meta[range.nomorSurat - 1];
         if (!surahMeta) return null;
-        const ayatNumbers: number[] = [];
-        for (let ayat = range.fromAyat; ayat <= range.toAyat; ayat++) {
-          ayatNumbers.push(ayat);
-        }
         return (
           <section
             key={range.nomorSurat}
@@ -307,7 +329,6 @@ function OfflineAyatBody({
                 <div className="min-w-0">
                   <h2 className="text-lg font-bold tracking-tight">
                     <ReaderLink
-                      offline
                       href={`/quran-apps/${range.nomorSurat}`}
                       className="rounded-md focus-visible:ring-2 focus-visible:ring-green-300 focus-visible:outline-none"
                     >
@@ -415,16 +436,28 @@ function OfflineAyatBody({
           </section>
         );
       })}
+      {visibleCount < totalAyat && (
+        <div aria-hidden="true" className="mt-8 space-y-4">
+          {Array.from({ length: 2 }, (_, index) => (
+            <div
+              key={index}
+              className="animate-pulse rounded-3xl border border-green-900/10 bg-white p-6 dark:border-white/10 dark:bg-neutral-900"
+            >
+              <div className="h-6 w-3/4 rounded-full bg-green-100 dark:bg-neutral-800" />
+              <div className="mt-4 h-4 w-full rounded-full bg-green-100 dark:bg-neutral-800" />
+            </div>
+          ))}
+        </div>
+      )}
     </>
   );
 }
 
 /**
  * Pembaca surat/juz untuk halaman /quran-apps/[nomorSurat] dan
- * /quran-apps/juz/[juz]. Online memakai `serverAyat` (render server
- * seperti semula); offline merender sendiri header, navigasi, dan ayat
- * dari JSON paket (meta + teks + terjemahan [+ tajwid]) yang terunduh —
- * termasuk surat/juz yang belum pernah dibuka.
+ * /quran-apps/juz/[juz]. Mode PWA terpasang dengan paket teks +
+ * terjemahan aktif terunduh selalu merender dari JSON lokal (online
+ * maupun offline); selain itu memakai `serverAyat` (SSR seperti semula).
  */
 export default function Reader({
   mode,
@@ -439,8 +472,7 @@ export default function Reader({
 }: ReaderProps) {
   const locale = useClientLocale(initialLocale);
   const strings = dictionaries[locale];
-  const online = useOnline();
-  const offlineRender = !online;
+  const localRender = usePwaLocalMode();
 
   const textId = useSyncExternalStore(
     subscribeSettings,
@@ -463,9 +495,8 @@ export default function Reader({
     () => false,
   );
 
-  // Offline, dokumen yang disajikan SW bisa jadi shell surat/juz lain
-  // (paket dasar hanya mengunduh satu shell per jenis rute) — nomor
-  // surat/juz efektif diturunkan dari URL, bukan dari props server.
+  // Mode lokal: nomor surat/juz efektif mengikuti URL (navigasi client-side
+  // pushState) sehingga tidak pernah menampilkan isi dari shell rute lain.
   const pathname = usePathname();
   const urlMatch =
     mode === "surah"
@@ -473,9 +504,9 @@ export default function Reader({
       : pathname?.match(/^\/quran-apps\/juz\/(\d+)$/);
   const urlNumber = urlMatch ? Number.parseInt(urlMatch[1], 10) : undefined;
   const effectiveNomorSurat =
-    offlineRender && urlNumber ? urlNumber : nomorSurat;
-  const effectiveJuz = offlineRender && urlNumber ? urlNumber : juz;
-  const effectiveRanges: JuzSegment[] = offlineRender
+    localRender && urlNumber ? urlNumber : nomorSurat;
+  const effectiveJuz = localRender && urlNumber ? urlNumber : juz;
+  const effectiveRanges: JuzSegment[] = localRender
     ? mode === "surah" && effectiveNomorSurat
       ? [
           {
@@ -527,7 +558,6 @@ export default function Reader({
       )}
       <ReaderLink
         href={backHref}
-        offline={offlineRender}
         className="animate-fade-up inline-flex items-center gap-2 text-sm font-medium text-green-700 transition-all duration-300 hover:-translate-x-0.5 hover:text-green-900 dark:text-green-300 dark:hover:text-green-100"
       >
         {strings.detailBack}
@@ -584,7 +614,7 @@ export default function Reader({
         />
       ) : null}
 
-      {offlineRender ? (
+      {localRender ? (
         <OfflineAyatBody
           ranges={effectiveRanges}
           juzMode={mode === "juz"}
@@ -610,7 +640,6 @@ export default function Reader({
           {prevSurah ? (
             <ReaderLink
               href={`/quran-apps/${prevSurah.nomor}`}
-              offline={offlineRender}
               className="group rounded-3xl border border-green-900/10 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-green-600/40 hover:shadow-md dark:border-white/10 dark:bg-neutral-900"
             >
               <span className="block text-xs font-semibold tracking-widest text-green-700 uppercase transition-transform duration-300 group-hover:-translate-x-0.5 dark:text-green-400">
@@ -626,7 +655,6 @@ export default function Reader({
           {nextSurah && (
             <ReaderLink
               href={`/quran-apps/${nextSurah.nomor}`}
-              offline={offlineRender}
               className="group rounded-3xl border border-green-900/10 bg-white p-5 text-right shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-green-600/40 hover:shadow-md dark:border-white/10 dark:bg-neutral-900"
             >
               <span className="block text-xs font-semibold tracking-widest text-green-700 uppercase transition-transform duration-300 group-hover:translate-x-0.5 dark:text-green-400">
@@ -647,7 +675,6 @@ export default function Reader({
           {effectiveJuz !== undefined && effectiveJuz > 1 ? (
             <ReaderLink
               href={`/quran-apps/juz/${effectiveJuz - 1}`}
-              offline={offlineRender}
               className="group rounded-3xl border border-green-900/10 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-green-600/40 hover:shadow-md dark:border-white/10 dark:bg-neutral-900"
             >
               <span className="block text-xs font-semibold tracking-widest text-green-700 uppercase transition-transform duration-300 group-hover:-translate-x-0.5 dark:text-green-400">
@@ -663,7 +690,6 @@ export default function Reader({
           {effectiveJuz !== undefined && effectiveJuz < 30 && (
             <ReaderLink
               href={`/quran-apps/juz/${effectiveJuz + 1}`}
-              offline={offlineRender}
               className="group rounded-3xl border border-green-900/10 bg-white p-5 text-right shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-green-600/40 hover:shadow-md dark:border-white/10 dark:bg-neutral-900"
             >
               <span className="block text-xs font-semibold tracking-widest text-green-700 uppercase transition-transform duration-300 group-hover:translate-x-0.5 dark:text-green-400">

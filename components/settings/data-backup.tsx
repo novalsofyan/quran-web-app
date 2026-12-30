@@ -13,6 +13,7 @@ import {
 } from "@/lib/backup";
 import { dictionaries } from "@/lib/i18n/dictionaries";
 import { useLocale } from "@/lib/i18n/client";
+import { usePwaLocalMode } from "@/components/pwa/pwa-local-context";
 
 // Status disimpan sebagai KODE (bukan teks yang sudah diterjemahkan) agar
 // pesan notifikasi ikut berganti bahasa saat import mengubah locale aktif.
@@ -30,6 +31,7 @@ export default function DataBackup() {
   const locale = useLocale();
   const strings = dictionaries[locale];
   const router = useRouter();
+  const localMode = usePwaLocalMode();
   const inputRef = useRef<HTMLInputElement>(null);
   const [status, setStatus] = useState<BackupStatus>({ kind: "idle" });
 
@@ -68,7 +70,7 @@ export default function DataBackup() {
       }
       applyBackup(result.backup);
       setStatus({ kind: "success", code: "imported" });
-      router.refresh();
+      if (!localMode) router.refresh();
     } catch {
       setStatus({ kind: "error", code: "invalid" });
     }
