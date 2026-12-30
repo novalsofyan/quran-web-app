@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { dictionaries, DEFAULT_TRANSLATION_BY_LOCALE } from "@/lib/i18n/dictionaries";
+import { dictionaries, DEFAULT_TRANSLATION_BY_LOCALE, LOCALES } from "@/lib/i18n/dictionaries";
 import { useLocale } from "@/lib/i18n/client";
 import { readSettings, subscribeSettings } from "@/lib/settings";
 import {
@@ -344,6 +344,24 @@ export default function OfflinePacks({
   const packs = manifest?.packs ?? [];
   const basePack = packs.find((pack) => pack.kind === "base");
   const optionalPacks = packs.filter((pack) => pack.kind !== "base");
+  // Paket opsional dikelompokkan & terlipat secara default: teks
+  // Al-Qur'an, terjemahan (per bahasa UI), dan lainnya bila ada.
+  const textPacks = optionalPacks.filter((pack) => pack.kind === "text");
+  const translationPacks = optionalPacks.filter(
+    (pack) => pack.kind === "translation",
+  );
+  const otherPacks = optionalPacks.filter(
+    (pack) => pack.kind !== "text" && pack.kind !== "translation",
+  );
+  const translationLanguageGroups = [
+    ...new Set(translationPacks.map((pack) => pack.languageIsoCode ?? "")),
+  ].map((code) => ({
+    code,
+    label: LOCALES.find((item) => item.code === code)?.label ?? code,
+    packs: translationPacks.filter(
+      (pack) => (pack.languageIsoCode ?? "") === code,
+    ),
+  }));
   const neededPacks = packs.filter((pack) => {
     const record = packsState.packs[pack.id];
     return (
@@ -506,6 +524,61 @@ export default function OfflinePacks({
     );
   };
 
+  const installedCountLabel = (groupPacks: OfflineManifestPack[]): string => {
+    const installed = groupPacks.filter((pack) => {
+      const record = packsState.packs[pack.id];
+      return (
+        record !== undefined &&
+        (manifestVersion === null ||
+          compareVersions(record.version, manifestVersion) >= 0)
+      );
+    }).length;
+    return `${installed}/${groupPacks.length}`;
+  };
+
+  // Grup paket opsional: <details> tertutup secara default (pola sama
+  // dengan legenda tajwid), ringkas berisi judul grup + jumlah terpasang.
+  const renderPackGroup = (
+    title: string,
+    groupPacks: OfflineManifestPack[],
+    children?: React.ReactNode,
+  ) => (
+    <details
+      key={title}
+      className="group rounded-2xl border border-green-900/10 bg-white p-4 dark:border-white/10 dark:bg-neutral-900"
+    >
+      <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-2 [&::-webkit-details-marker]:hidden">
+        <span className="text-sm font-bold tracking-wide text-green-950 uppercase dark:text-white">
+          {title}
+        </span>
+        <span className="flex items-center gap-2">
+          <span className="rounded-full bg-green-50 px-2.5 py-1 text-xs font-semibold text-green-800 ring-1 ring-green-700/15 dark:bg-green-950 dark:text-green-300 dark:ring-white/10">
+            {installedCountLabel(groupPacks)}
+          </span>
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="h-4 w-4 text-green-800 transition-transform duration-300 group-open:rotate-180 dark:text-green-300"
+            aria-hidden="true"
+          >
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </span>
+      </summary>
+      <div className="mt-3">
+        {children ?? (
+          <ul className="space-y-3">
+            {groupPacks.map((pack) => renderPackRow(pack))}
+          </ul>
+        )}
+      </div>
+    </details>
+  );
+
   return (
     <section
       aria-label={strings.offlinePacksTitle}
@@ -549,9 +622,29 @@ export default function OfflinePacks({
                 {strings.offlinePackDownloadAll}
               </button>
             </div>
-            <ul className="mt-3 space-y-3">
-              {optionalPacks.map((pack) => renderPackRow(pack))}
-            </ul>
+            <div className="mt-3 space-y-3">
+              {textPacks.length > 0 &&
+                renderPackGroup(strings.quranTextLabel, textPacks)}
+              {translationPacks.length > 0 &&
+                renderPackGroup(
+                  strings.translationLanguage,
+                  translationPacks,
+                  <div className="space-y-4">
+                    {translationLanguageGroups.map((group) => (
+                      <div key={group.code || "other"}>
+                        <h4 className="text-xs font-bold tracking-widest text-green-800 uppercase dark:text-green-300">
+                          {group.label}
+                        </h4>
+                        <ul className="mt-2 space-y-3">
+                          {group.packs.map((pack) => renderPackRow(pack))}
+                        </ul>
+                      </div>
+                    ))}
+                  </div>,
+                )}
+              {otherPacks.length > 0 &&
+                renderPackGroup(strings.offlinePackGroupOther, otherPacks)}
+            </div>
           </div>
         </div>
       )}

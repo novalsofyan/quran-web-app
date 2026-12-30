@@ -23,31 +23,31 @@ import {
 describe("paket offline", () => {
   it("cache names are versioned per pack and staging is distinct", () => {
     assert.equal(
-      packCacheName(textPackId("uthmani"), "1.2.1"),
-      "quran-pack-text-uthmani-1.2.1",
+      packCacheName(textPackId("uthmani"), "1.2.2"),
+      "quran-pack-text-uthmani-1.2.2",
     );
     assert.equal(
-      packStagingCacheName(translationPackId("english_saheeh"), "1.2.1"),
-      "quran-pack-translation-english-saheeh-staging-1.2.1",
+      packStagingCacheName(translationPackId("english_saheeh"), "1.2.2"),
+      "quran-pack-translation-english-saheeh-staging-1.2.2",
     );
     assert.ok(
-      packCacheName("base", "1.2.1").startsWith(packCachePrefix("base")),
+      packCacheName("base", "1.2.2").startsWith(packCachePrefix("base")),
     );
   });
 
   it("compares versions numerically per segment", () => {
     assert.ok(compareVersions("1.2.1", "1.2.0") > 0);
     assert.ok(compareVersions("1.10.0", "1.2.9") > 0);
-    assert.equal(compareVersions(APP_VERSION, "1.2.1"), 0);
+    assert.equal(compareVersions(APP_VERSION, "1.2.2"), 0);
     assert.equal(
-      isPackOutdated({ version: "1.2.0", bytes: 1, downloadedAt: "" }, "1.2.1"),
+      isPackOutdated({ version: "1.2.1", bytes: 1, downloadedAt: "" }, "1.2.2"),
       true,
     );
     assert.equal(
-      isPackOutdated({ version: "1.2.1", bytes: 1, downloadedAt: "" }, "1.2.1"),
+      isPackOutdated({ version: "1.2.2", bytes: 1, downloadedAt: "" }, "1.2.2"),
       false,
     );
-    assert.equal(isPackOutdated(undefined, "1.2.1"), false);
+    assert.equal(isPackOutdated(undefined, "1.2.2"), false);
   });
 
   it("availability unions standalone packs with the base bundle", () => {
