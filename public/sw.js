@@ -1,4 +1,4 @@
-const CACHE_NAME = "quran-app-v8";
+const CACHE_NAME = "quran-app-v9";
 
 // Cache paket offline (diunduh eksplisit pengguna dari /settings di mode
 // PWA): nama `quran-pack-<paket>-<versi>` dan staging
