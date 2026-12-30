@@ -188,6 +188,7 @@ export interface UIStrings {
   offlinePacksTitle: string;
   offlinePacksDesc: string;
   offlinePackBaseTitle: string;
+  offlinePackGroupOther: string;
   offlinePackBaseDesc: string;
   offlinePackDownloadAll: string;
   offlinePackDownload: string;
@@ -529,6 +530,7 @@ const en: UIStrings = {
   offlinePacksDesc:
     "Download packages to keep reading without internet, like downloading game resources. Packages are stored only on this device and are downloaded only when you press a download button.",
   offlinePackBaseTitle: "Basic Package",
+  offlinePackGroupOther: "Other",
   offlinePackBaseDesc:
     "All pages, app files and fonts, tajwid data, the active Qur'an text, and the active translation.",
   offlinePackDownloadAll: "Download all",
@@ -884,6 +886,7 @@ const id: UIStrings = {
   offlinePacksDesc:
     "Unduh paket agar tetap bisa membaca tanpa internet, seperti unduh resource di game. Paket hanya tersimpan di perangkat ini dan hanya diunduh saat kamu menekan tombol unduh.",
   offlinePackBaseTitle: "Paket Dasar",
+  offlinePackGroupOther: "Lainnya",
   offlinePackBaseDesc:
     "Semua halaman, file aplikasi dan font, data tajwid, teks Al-Qur'an yang aktif, dan terjemahan yang aktif.",
   offlinePackDownloadAll: "Unduh semua",
@@ -1238,6 +1241,7 @@ const ja: UIStrings = {
   offlinePacksDesc:
     "ゲームのリソースをダウンロードするように、パッケージをダウンロードしてインターネットなしでも読み続けられます。パッケージはこの端末にのみ保存され、ダウンロードボタンを押したときだけ取得されます。",
   offlinePackBaseTitle: "基本パッケージ",
+  offlinePackGroupOther: "その他",
   offlinePackBaseDesc:
     "すべてのページ、アプリのファイルとフォント、タジュウィードのデータ、アクティブなクルアーン本文、アクティブな翻訳。",
   offlinePackDownloadAll: "すべてダウンロード",

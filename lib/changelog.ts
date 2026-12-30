@@ -49,6 +49,22 @@ export function isChangelogTag(value: string | undefined): value is ChangelogTag
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: "offline-packs-groups-2026-12-31",
+    version: "1.2.2",
+    date: "2026-12-31",
+    tag: "ui",
+    title: {
+      en: "Tidier offline downloads",
+      id: "Unduhan offline lebih rapi",
+      ja: "オフラインのダウンロードがすっきり",
+    },
+    description: {
+      en: "In Settings, optional offline packages are now grouped — Qur'an texts, translations by language, and others — and collapsed by default. Tap a group to open it.",
+      id: "Di Pengaturan, paket offline tambahan sekarang dikelompokkan — teks Al-Qur'an, terjemahan per bahasa, dan lainnya — dan terlipat secara default. Ketuk grup untuk membukanya.",
+      ja: "設定で、追加のオフラインパッケージがグループ化され（クルアーン本文、言語別の翻訳、その他）、既定で折りたたまれました。グループをタップすると開きます。",
+    },
+  },
+  {
     id: "offline-packs-2026-12-31",
     version: "1.2.1",
     date: "2026-12-31",
