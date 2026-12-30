@@ -8,11 +8,12 @@ import type { QuranTextId } from "@/lib/quran/text-choice";
 import { QURAN_TEXT_IDS } from "@/lib/quran/text-choice";
 import type { TranslationOption } from "@/lib/quran/translation";
 
-export const APP_VERSION = "1.2.2";
+export const APP_VERSION = "1.2.3";
 
 export const OFFLINE_PACKS_STORAGE_KEY = "quran-web:offline-packs";
 export const OFFLINE_PACKS_EVENT = "quran-web:offline-packs-changed";
 export const OFFLINE_MANIFEST_STORAGE_KEY = "quran-web:offline-manifest";
+export const OFFLINE_MANIFEST_EVENT = "quran-web:offline-manifest-updated";
 
 /** Header penanda permintaan unduhan paket: service worker melewatkannya
  *  ke jaringan apa adanya (tidak melayani cache paket lama, tidak
@@ -31,6 +32,10 @@ export interface OfflineManifestPack {
   /** Perkiraan ukuran JSON (byte). `null` untuk paket dasar (halaman &
    *  aset JS/CSS/font), yang ukuran pastinya diketahui setelah diunduh. */
   bytes: number | null;
+  /** Hash isi paket data (teks/terjemahan): versi paket data adalah
+   *  hash ini, bukan versi aplikasi — hanya paket yang isinya berubah
+   *  yang ditandai usang. Tidak ada untuk paket dasar. */
+  hash?: string;
 }
 
 export interface OfflineManifest {
@@ -59,6 +64,9 @@ export interface OfflinePackRecord {
   textId?: QuranTextId;
   /** Khusus paket dasar: terjemahan yang ikut terbundel saat diunduh. */
   translationKey?: string;
+  /** Paket teks/terjemahan ini tercatat dari bundel paket dasar (data
+   *  fisiknya berada di cache paket dasar), bukan unduhan tersendiri. */
+  viaBase?: boolean;
 }
 
 export interface OfflinePacksState {
@@ -107,11 +115,41 @@ export function compareVersions(a: string, b: string): number {
   return 0;
 }
 
+/**
+ * Paket usang bila versi tercatat berbeda dari manifest: paket data
+ * dibandingkan berbasis hash isi (`packHash`), paket dasar berbasis
+ * versi aplikasi. Catatan lama (versi aplikasi pada paket data) selalu
+ * dianggap usang karena tidak akan sama dengan hash.
+ */
 export function isPackOutdated(
   record: OfflinePackRecord | undefined,
-  manifestVersion: string,
+  options: { manifestVersion: string; packHash?: string | null },
 ): boolean {
-  return record !== undefined && compareVersions(record.version, manifestVersion) < 0;
+  if (record === undefined) return false;
+  if (options.packHash) return record.version !== options.packHash;
+  return compareVersions(record.version, options.manifestVersion) < 0;
+}
+
+/**
+ * Hash isi deterministik (FNV-1a 64-bit dua seed) atas byte JSON paket
+ * data. Dipakai sebagai "versi" paket data di manifest & catatan lokal
+ * agar hanya paket yang isinya berubah yang ditandai usang. Murni —
+ * aman di client & server, hasil sama untuk isi yang sama.
+ */
+export function fnv1aHash(bytes: Uint8Array): string {
+  const run = (seed: number): string => {
+    let hash = seed >>> 0;
+    for (let i = 0; i < bytes.length; i++) {
+      hash ^= bytes[i];
+      hash = Math.imul(hash, 0x01000193) >>> 0;
+    }
+    return hash.toString(16).padStart(8, "0");
+  };
+  return run(0x811c9dc5) + run(0x811c9dc5 ^ 0x9e3779b9);
+}
+
+export function hashJson(value: unknown): string {
+  return fnv1aHash(new TextEncoder().encode(JSON.stringify(value)));
 }
 
 /** Teks Arab yang tersedia offline: paket teksnya sendiri, atau yang
@@ -211,6 +249,7 @@ export function saveLastManifest(manifest: OfflineManifest): void {
       OFFLINE_MANIFEST_STORAGE_KEY,
       JSON.stringify(manifest),
     );
+    window.dispatchEvent(new Event(OFFLINE_MANIFEST_EVENT));
   } catch {
     // abaikan
   }

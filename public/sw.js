@@ -79,6 +79,20 @@ async function packCacheFirst(request) {
   }
 }
 
+// Cache-first untuk aset statis berversi hash (`/_next/static/*`):
+// isinya tidak pernah berubah untuk URL yang sama, jadi salinan cache
+// mana pun (shell/paket dasar) aman dipakai tanpa jaringan.
+async function cacheFirstStatic(request) {
+  const cached = await caches.match(request, { ignoreSearch: true });
+  if (cached) return cached;
+  const response = await fetch(request);
+  if (response.status === 200) {
+    const cache = await caches.open(CACHE_NAME);
+    await cache.put(request, response.clone());
+  }
+  return response;
+}
+
 // Network-first: utamakan versi terbaru dari jaringan, jatuh ke cache
 // (shell maupun paket dasar) saat offline. Navigasi yang belum pernah
 // dikunjungi jatuh ke /offline.
@@ -153,12 +167,31 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  // Manifest paket: network-first agar info versi/hash terbaru cepat
+  // terdeteksi (panel memeriksa ulang saat app dibuka & kembali online).
+  if (
+    url.origin === self.location.origin &&
+    url.pathname === "/api/offline/manifest"
+  ) {
+    event.respondWith(networkFirst(request));
+    return;
+  }
+
   // JSON paket offline: cache-first dari cache paket.
   if (
     url.origin === self.location.origin &&
     url.pathname.startsWith("/api/offline/")
   ) {
     event.respondWith(packCacheFirst(request));
+    return;
+  }
+
+  // Aset statis berversi hash: cache-first dari cache mana pun.
+  if (
+    url.origin === self.location.origin &&
+    url.pathname.startsWith("/_next/static/")
+  ) {
+    event.respondWith(cacheFirstStatic(request));
     return;
   }
 

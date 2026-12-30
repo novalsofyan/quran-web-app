@@ -135,12 +135,21 @@ export default function VerseOfTheDayClient({
           <span className="text-sm font-semibold text-green-900 dark:text-green-200">
             QS. {verse.namaLatin} ({verse.nomorSurat}): {verse.nomorAyat}
           </span>
-          <Link
-            href={`/quran-apps/${verse.nomorSurat}#ayat-${verse.nomorAyat}`}
-            className="text-sm font-semibold text-green-700 transition-all duration-300 hover:-translate-x-0.5 hover:text-green-900 dark:text-green-300 dark:hover:text-green-100"
-          >
-            {strings.verseOfDayRead}
-          </Link>
+          {online ? (
+            <Link
+              href={`/quran-apps/${verse.nomorSurat}#ayat-${verse.nomorAyat}`}
+              className="text-sm font-semibold text-green-700 transition-all duration-300 hover:-translate-x-0.5 hover:text-green-900 dark:text-green-300 dark:hover:text-green-100"
+            >
+              {strings.verseOfDayRead}
+            </Link>
+          ) : (
+            <a
+              href={`/quran-apps/${verse.nomorSurat}#ayat-${verse.nomorAyat}`}
+              className="text-sm font-semibold text-green-700 transition-all duration-300 hover:-translate-x-0.5 hover:text-green-900 dark:text-green-300 dark:hover:text-green-100"
+            >
+              {strings.verseOfDayRead}
+            </a>
+          )}
         </div>
       </div>
     </section>

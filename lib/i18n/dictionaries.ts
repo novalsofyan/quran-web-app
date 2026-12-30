@@ -191,6 +191,8 @@ export interface UIStrings {
   offlinePackGroupOther: string;
   offlinePackBaseDesc: string;
   offlinePackDownloadAll: string;
+  offlinePackUpdateAll: string;
+  offlinePackInUse: string;
   offlinePackDownload: string;
   offlinePackUpdate: string;
   offlinePackCancel: string;
@@ -534,6 +536,8 @@ const en: UIStrings = {
   offlinePackBaseDesc:
     "All pages, app files and fonts, tajwid data, the active Qur'an text, and the active translation.",
   offlinePackDownloadAll: "Download all",
+  offlinePackUpdateAll: "Update all",
+  offlinePackInUse: "In use now",
   offlinePackDownload: "Download",
   offlinePackUpdate: "Update",
   offlinePackCancel: "Cancel",
@@ -890,6 +894,8 @@ const id: UIStrings = {
   offlinePackBaseDesc:
     "Semua halaman, file aplikasi dan font, data tajwid, teks Al-Qur'an yang aktif, dan terjemahan yang aktif.",
   offlinePackDownloadAll: "Unduh semua",
+  offlinePackUpdateAll: "Perbarui semua",
+  offlinePackInUse: "Sedang dipakai",
   offlinePackDownload: "Unduh",
   offlinePackUpdate: "Perbarui",
   offlinePackCancel: "Batal",
@@ -1245,6 +1251,8 @@ const ja: UIStrings = {
   offlinePackBaseDesc:
     "すべてのページ、アプリのファイルとフォント、タジュウィードのデータ、アクティブなクルアーン本文、アクティブな翻訳。",
   offlinePackDownloadAll: "すべてダウンロード",
+  offlinePackUpdateAll: "すべて更新",
+  offlinePackInUse: "使用中",
   offlinePackDownload: "ダウンロード",
   offlinePackUpdate: "更新",
   offlinePackCancel: "キャンセル",

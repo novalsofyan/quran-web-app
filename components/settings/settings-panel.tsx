@@ -280,7 +280,9 @@ export default function SettingsPanel({
   const gantiTeks = (textId: QuranTextId) => {
     tulisCookie(QURAN_TEXT_COOKIE, textId);
     writeSettings({ quranTextId: textId });
-    router.refresh();
+    // Offline tidak ada server untuk refresh — Reader langsung
+    // mengikuti pengaturan lokal; online refresh menyelaraskan SSR.
+    if (online) router.refresh();
   };
 
   const setujuiTajwid = () => {
@@ -290,7 +292,7 @@ export default function SettingsPanel({
   const gantiTajwid = (on: boolean) => {
     sinkronCookieTajwid(on, tajwidAccepted);
     writeSettings({ tajwidColors: on });
-    router.refresh();
+    if (online) router.refresh();
   };
 
   const gantiBahasa = (code: Locale) => {
@@ -298,7 +300,7 @@ export default function SettingsPanel({
     tulisCookie(LOCALE_COOKIE, code);
     tulisCookie(TRANSLATION_COOKIE, defaultTranslation);
     writeSettings({ locale: code, translationKey: defaultTranslation });
-    router.refresh();
+    if (online) router.refresh();
   };
 
   const cardClassName =

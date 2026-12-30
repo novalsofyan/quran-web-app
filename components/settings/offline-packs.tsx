@@ -10,14 +10,16 @@ import {
 } from "@/lib/quran/translation";
 import { parseQuranTextId, type QuranTextId } from "@/lib/quran/text-choice";
 import {
+  APP_VERSION,
   BASE_PACK_ID,
   BASE_PAGE_URLS,
   PACK_DOWNLOAD_HEADER,
-  compareVersions,
   extractAssetUrls,
   extractCssAssetUrls,
   formatBytes,
+  fnv1aHash,
   isPackOutdated,
+  OFFLINE_MANIFEST_EVENT,
   offlineManifestUrl,
   offlineMetaUrl,
   offlineTajwidUrl,
@@ -28,6 +30,7 @@ import {
   packSentinelUrl,
   packStagingCacheName,
   readLastManifest,
+  readOfflinePacksState,
   recordPackInstalled,
   removePackRecord,
   saveLastManifest,
@@ -47,6 +50,7 @@ interface PackRuntime {
   doneFiles: number;
   totalFiles: number;
   doneBytes: number;
+  percent: number;
 }
 
 const IDLE_RUNTIME: PackRuntime = {
@@ -54,6 +58,7 @@ const IDLE_RUNTIME: PackRuntime = {
   doneFiles: 0,
   totalFiles: 0,
   doneBytes: 0,
+  percent: 0,
 };
 
 function getTextIdSnapshot(): QuranTextId {
@@ -65,8 +70,34 @@ async function fetchPackFile(
   url: string,
   signal: AbortSignal,
   needText: boolean,
-): Promise<{ bytes: number; text: string }> {
-  const response = await fetch(url, {
+): Promise<{ bytes: number; text: string; buffer: ArrayBuffer }> {
+  // Aset statis berversi hash yang sudah ada di cache mana pun (shell/
+  // paket lain) tidak diunduh ulang — cukup disalin ke staging.
+  if (url.startsWith("/_next/static/")) {
+    try {
+      const hit = await caches.match(url, { ignoreSearch: true });
+      if (hit) {
+        const buffer = await hit.clone().arrayBuffer();
+        await staging.put(
+          url,
+          new Response(buffer, {
+            status: 200,
+            headers: {
+              "Content-Type":
+                hit.headers.get("Content-Type") ?? "application/octet-stream",
+            },
+          }),
+        );
+        return {
+          bytes: buffer.byteLength,
+          text: needText ? new TextDecoder().decode(buffer) : "",
+          buffer,
+        };
+      }
+    } catch {
+      // Lanjut ke jaringan.
+    }
+  }  const response = await fetch(url, {
     signal,
     cache: "no-store",
     headers: { [PACK_DOWNLOAD_HEADER]: "1" },
@@ -83,6 +114,7 @@ async function fetchPackFile(
   return {
     bytes: buffer.byteLength,
     text: needText ? new TextDecoder().decode(buffer) : "",
+    buffer,
   };
 }
 
@@ -173,6 +205,15 @@ export default function OfflinePacks({
     };
   }, [standalone, online]);
 
+  // Manifest diperbarui komponen pemeriksaan global (app dibuka /
+  // kembali online) — ikuti agar status usang selalu mutakhir.
+  useEffect(() => {
+    if (!standalone) return;
+    const onManifest = () => setManifest(readLastManifest());
+    window.addEventListener(OFFLINE_MANIFEST_EVENT, onManifest);
+    return () => window.removeEventListener(OFFLINE_MANIFEST_EVENT, onManifest);
+  }, [standalone]);
+
   // Verifikasi catatan paket terhadap Cache Storage; yang hilang dibuang.
   useEffect(() => {
     if (!standalone || verifiedRef.current || typeof caches === "undefined") return;
@@ -182,7 +223,14 @@ export default function OfflinePacks({
         packsState.packs,
       )) {
         try {
-          const cache = await caches.open(packCacheName(packId, record.version));
+          // Catatan bundel dasar: data fisik ada di cache paket dasar.
+          const baseRecord = packsState.packs[BASE_PACK_ID];
+          const cacheName = record.viaBase
+            ? baseRecord
+              ? packCacheName(BASE_PACK_ID, baseRecord.version)
+              : packCacheName(packId, record.version)
+            : packCacheName(packId, record.version);
+          const cache = await caches.open(cacheName);
           const hit = await cache.match(packSentinelUrl(packId), {
             ignoreSearch: true,
           });
@@ -205,23 +253,35 @@ export default function OfflinePacks({
         // Penyimpanan persisten ditolak browser: unduhan tetap jalan.
       }
 
-      const version = manifest?.version ?? "1.2.1";
-      const stagingName = packStagingCacheName(pack.id, version);
+      const manifestVersion = manifest?.version ?? APP_VERSION;
+      // Versi paket data = hash isinya; paket dasar memakai versi aplikasi.
+      const recordVersion =
+        pack.kind === "base" ? manifestVersion : (pack.hash ?? manifestVersion);
+      const stagingName = packStagingCacheName(pack.id, recordVersion);
       await caches.delete(stagingName);
       const staging = await caches.open(stagingName);
 
       let doneFiles = 0;
       let doneBytes = 0;
+      const fileInfo = new Map<string, { bytes: number; hash: string }>();
       const report = () =>
-        setRuntime((current) => ({
-          ...current,
-          [pack.id]: {
-            status: "downloading",
-            doneFiles,
-            totalFiles: queue.length,
-            doneBytes,
-          },
-        }));
+        setRuntime((current) => {
+          const computed =
+            queue.length > 0 ? Math.round((doneFiles / queue.length) * 100) : 0;
+          // Persen tidak pernah mundur (total bisa tumbuh saat aset
+          // ditemukan di tengah jalan).
+          const percent = Math.max(current[pack.id]?.percent ?? 0, computed);
+          return {
+            ...current,
+            [pack.id]: {
+              status: "downloading",
+              doneFiles,
+              totalFiles: queue.length,
+              doneBytes,
+              percent,
+            },
+          };
+        });
 
       const queue: string[] = [];
       const queued = new Set<string>();
@@ -245,41 +305,105 @@ export default function OfflinePacks({
         enqueue(offlineTranslationUrl(pack.translationKey));
       }
 
-      try {
-        for (let i = 0; i < queue.length; i++) {
-          const url = queue[i];
-          const isPage = BASE_PAGE_URLS.includes(url);
-          const isCss = url.includes(".css");
-          const { bytes, text } = await fetchPackFile(
-            staging,
-            url,
-            signal,
-            isPage || isCss,
-          );
-          doneFiles++;
-          doneBytes += bytes;
-          if (isPage) {
-            for (const asset of extractAssetUrls(text)) enqueue(asset);
-          }
-          if (isCss) {
-            for (const asset of extractCssAssetUrls(text)) enqueue(asset);
-          }
-          report();
+      const processOne = async (url: string) => {
+        const isPage = BASE_PAGE_URLS.includes(url);
+        const isCss = url.includes(".css");
+        const { bytes, text, buffer } = await fetchPackFile(
+          staging,
+          url,
+          signal,
+          isPage || isCss,
+        );
+        if (
+          url.startsWith("/api/offline/text/") ||
+          url.startsWith("/api/offline/translation/")
+        ) {
+          fileInfo.set(url, {
+            bytes,
+            hash: fnv1aHash(new Uint8Array(buffer)),
+          });
         }
+        doneFiles++;
+        doneBytes += bytes;
+        if (isPage) {
+          for (const asset of extractAssetUrls(text)) enqueue(asset);
+        }
+        if (isCss) {
+          for (const asset of extractCssAssetUrls(text)) enqueue(asset);
+        }
+        report();
+      };
+
+      try {
+        // Paralel maks. 6 request.
+        const CONCURRENCY = 6;
+        let cursor = 0;
+        const worker = async () => {
+          while (cursor < queue.length) {
+            if (signal.aborted) throw new DOMException("Aborted", "AbortError");
+            const url = queue[cursor++];
+            await processOne(url);
+          }
+        };
+        await Promise.all(
+          Array.from(
+            { length: Math.max(1, Math.min(CONCURRENCY, queue.length)) },
+            () => worker(),
+          ),
+        );
       } catch (error) {
         await caches.delete(stagingName);
         throw error;
       }
 
-      await promoteStagingCache(pack.id, version, stagingName);
+      await promoteStagingCache(pack.id, recordVersion, stagingName);
+      const downloadedAt = new Date().toISOString();
       recordPackInstalled(pack.id, {
-        version,
+        version: recordVersion,
         bytes: doneBytes,
-        downloadedAt: new Date().toISOString(),
+        downloadedAt,
         ...(pack.kind === "base"
           ? { textId, translationKey: activeTranslationKey }
           : {}),
       });
+      // Teks/terjemahan aktif dari paket dasar dicatat sebagai terunduh
+      // (datanya ada di cache paket dasar), kecuali sudah ada catatan
+      // mandiri yang masih mutakhir.
+      if (pack.kind === "base") {
+        const bundled = [
+          {
+            id: textPackId(textId),
+            url: offlineTextUrl(textId),
+          },
+          {
+            id: translationPackId(activeTranslationKey),
+            url: offlineTranslationUrl(activeTranslationKey),
+          },
+        ];
+        for (const item of bundled) {
+          const info = fileInfo.get(item.url);
+          if (!info) continue;
+          const existing = readOfflinePacksState().packs[item.id];
+          const manifestPack = manifest?.packs.find(
+            (candidate) => candidate.id === item.id,
+          );
+          if (
+            existing &&
+            !isPackOutdated(existing, {
+              manifestVersion,
+              packHash: manifestPack?.hash ?? info.hash,
+            })
+          ) {
+            continue;
+          }
+          recordPackInstalled(item.id, {
+            version: info.hash,
+            bytes: info.bytes,
+            downloadedAt,
+            viaBase: true,
+          });
+        }
+      }
       return doneBytes;
     },
     [manifest, textId, activeTranslationKey],
@@ -295,7 +419,7 @@ export default function OfflinePacks({
       setDownloadingId(pack.id);
       setRuntime((current) => ({
         ...current,
-        [pack.id]: { status: "downloading", doneFiles: 0, totalFiles: 0, doneBytes: 0 },
+        [pack.id]: { status: "downloading", doneFiles: 0, totalFiles: 0, doneBytes: 0, percent: 0 },
       }));
       try {
         await downloadPack(pack, controller.signal);
@@ -313,6 +437,7 @@ export default function OfflinePacks({
             doneFiles: 0,
             totalFiles: 0,
             doneBytes: 0,
+            percent: 0,
           },
         }));
         if (aborted) break;
@@ -332,6 +457,24 @@ export default function OfflinePacks({
       for (const name of await caches.keys()) {
         if (name.startsWith(prefix) && !name.includes("-staging-")) {
           await caches.delete(name);
+        }
+      }
+      // Paket teks/terjemahan yang tercatat dari bundel paket dasar:
+      // datanya ada di cache paket dasar — hapus entri URL-nya di sana.
+      if (
+        packId.startsWith("text:") ||
+        packId.startsWith("translation:")
+      ) {
+        const url = packSentinelUrl(packId);
+        const basePrefix = packCachePrefix(BASE_PACK_ID);
+        for (const name of await caches.keys()) {
+          if (
+            name.startsWith(basePrefix) &&
+            !name.includes("-staging-")
+          ) {
+            const baseCache = await caches.open(name);
+            await baseCache.delete(url, { ignoreSearch: true });
+          }
         }
       }
     }
@@ -362,13 +505,16 @@ export default function OfflinePacks({
       (pack) => (pack.languageIsoCode ?? "") === code,
     ),
   }));
-  const neededPacks = packs.filter((pack) => {
-    const record = packsState.packs[pack.id];
-    return (
-      !record ||
-      (manifestVersion !== null && compareVersions(record.version, manifestVersion) < 0)
-    );
-  });
+  const isOutdatedPack = (pack: OfflineManifestPack): boolean =>
+    manifestVersion !== null &&
+    isPackOutdated(packsState.packs[pack.id], {
+      manifestVersion,
+      packHash: pack.hash,
+    });
+  const neededPacks = packs.filter(
+    (pack) => !packsState.packs[pack.id] || isOutdatedPack(pack),
+  );
+  const outdatedPacks = packs.filter((pack) => isOutdatedPack(pack));
 
   const baseEstimateBytes = (() => {
     const textBytes =
@@ -409,16 +555,14 @@ export default function OfflinePacks({
 
   const renderPackRow = (pack: OfflineManifestPack) => {
     const record = packsState.packs[pack.id];
-    const outdated =
-      record !== undefined &&
-      manifestVersion !== null &&
-      isPackOutdated(record, manifestVersion);
+    const outdated = isOutdatedPack(pack);
     const packRuntime = runtime[pack.id] ?? IDLE_RUNTIME;
     const downloading = downloadingId === pack.id;
-    const percent =
-      packRuntime.totalFiles > 0
-        ? Math.round((packRuntime.doneFiles / packRuntime.totalFiles) * 100)
-        : 0;
+    const percent = packRuntime.percent;
+    const inUse =
+      (pack.kind === "text" && pack.textId === textId) ||
+      (pack.kind === "translation" &&
+        pack.translationKey === activeTranslationKey);
     const bundledInBase =
       !record &&
       ((pack.kind === "text" &&
@@ -428,13 +572,17 @@ export default function OfflinePacks({
             pack.translationKey));
 
     const statusLabel = downloading
-      ? `${strings.offlinePackDownloading} ${percent}%`
+      ? `${percent}%`
       : packRuntime.status === "error"
         ? strings.offlinePackError
         : outdated
-          ? `${strings.offlinePackOutdated} (v${record.version} → v${manifestVersion})`
+          ? pack.kind === "base"
+            ? `${strings.offlinePackOutdated} (v${record?.version} → v${manifestVersion})`
+            : strings.offlinePackOutdated
           : record
-            ? `${strings.offlinePackInstalled} (v${record.version})`
+            ? pack.kind === "base"
+              ? `${strings.offlinePackInstalled} (v${record.version})`
+              : strings.offlinePackInstalled
             : bundledInBase
               ? strings.offlinePackActiveNote
               : strings.offlinePackNotDownloaded;
@@ -487,7 +635,8 @@ export default function OfflinePacks({
             ) : record ? (
               <button
                 type="button"
-                disabled={downloadingId !== null}
+                disabled={downloadingId !== null || inUse}
+                title={inUse ? strings.offlinePackInUse : undefined}
                 onClick={() => void deletePack(pack.id)}
                 className={`${buttonClassName} bg-white text-red-700 ring-1 ring-red-700/30 hover:bg-red-50 dark:bg-neutral-900 dark:hover:bg-neutral-800`}
               >
@@ -515,7 +664,7 @@ export default function OfflinePacks({
             className="mt-3 h-2 overflow-hidden rounded-full bg-green-900/10 dark:bg-white/10"
           >
             <div
-              className="h-full rounded-full bg-green-700 transition-all duration-300 dark:bg-green-400"
+              className="h-full rounded-full bg-green-700 transition-[width] duration-200 ease-linear dark:bg-green-400"
               style={{ width: `${percent}%` }}
             />
           </div>
@@ -525,14 +674,9 @@ export default function OfflinePacks({
   };
 
   const installedCountLabel = (groupPacks: OfflineManifestPack[]): string => {
-    const installed = groupPacks.filter((pack) => {
-      const record = packsState.packs[pack.id];
-      return (
-        record !== undefined &&
-        (manifestVersion === null ||
-          compareVersions(record.version, manifestVersion) >= 0)
-      );
-    }).length;
+    const installed = groupPacks.filter(
+      (pack) => packsState.packs[pack.id] && !isOutdatedPack(pack),
+    ).length;
     return `${installed}/${groupPacks.length}`;
   };
 
@@ -613,14 +757,26 @@ export default function OfflinePacks({
               <h3 className="text-sm font-bold tracking-wide text-green-950 uppercase dark:text-white">
                 {strings.quranTextLabel} & {strings.translationLanguage}
               </h3>
-              <button
-                type="button"
-                disabled={!online || downloadingId !== null || neededPacks.length === 0}
-                onClick={() => void startDownload(neededPacks)}
-                className={`${buttonClassName} bg-green-700 text-white hover:bg-green-800`}
-              >
-                {strings.offlinePackDownloadAll}
-              </button>
+              <span className="flex flex-wrap items-center gap-2">
+                {outdatedPacks.length > 0 && (
+                  <button
+                    type="button"
+                    disabled={!online || downloadingId !== null}
+                    onClick={() => void startDownload(outdatedPacks)}
+                    className={`${buttonClassName} bg-amber-600 text-white hover:bg-amber-700`}
+                  >
+                    {strings.offlinePackUpdateAll} ({outdatedPacks.length})
+                  </button>
+                )}
+                <button
+                  type="button"
+                  disabled={!online || downloadingId !== null || neededPacks.length === 0}
+                  onClick={() => void startDownload(neededPacks)}
+                  className={`${buttonClassName} bg-green-700 text-white hover:bg-green-800`}
+                >
+                  {strings.offlinePackDownloadAll}
+                </button>
+              </span>
             </div>
             <div className="mt-3 space-y-3">
               {textPacks.length > 0 &&
