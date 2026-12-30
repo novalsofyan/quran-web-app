@@ -1,14 +1,15 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getSuratList } from "@/lib/quran/api";
-import { fontQuran } from "@/lib/quran/font";
+import { getOfflineSurahMetas, getTranslations } from "@/lib/quran/api";
+import { QURAN_TEXT_FONTS } from "@/lib/quran/font";
+import type { QuranTextId } from "@/lib/quran/text-choice";
 import { dictionaries } from "@/lib/i18n/dictionaries";
 import { getLocale } from "@/lib/i18n/server";
-import LastReadTracker from "@/components/quran/last-read-tracker";
 import AyatSection from "@/components/quran/ayat-section";
-import JumpToAyat from "@/components/quran/jump-to-ayat";
+import Reader from "@/components/quran/reader";
+import { parseQuranTextId, QURAN_TEXT_COOKIE } from "@/lib/quran/text-choice";
+import { cookies } from "next/headers";
 
 /** Hanya string angka murni yang diterima sebagai nomor surat. */
 function parseNomorSurat(raw: string): number | null {
@@ -18,7 +19,7 @@ function parseNomorSurat(raw: string): number | null {
 export async function generateStaticParams(): Promise<
   { nomorSurat: string }[]
 > {
-  const daftarSurat = await getSuratList();
+  const daftarSurat = await getOfflineSurahMetas();
   return daftarSurat.map((surat) => ({
     nomorSurat: String(surat.nomor),
   }));
@@ -27,19 +28,28 @@ export async function generateStaticParams(): Promise<
 export async function generateMetadata({
   params,
 }: PageProps<"/quran-apps/[nomorSurat]">): Promise<Metadata> {
+  const strings = dictionaries[await getLocale()];
   const nomor = parseNomorSurat((await params).nomorSurat);
-  if (nomor === null) return { title: "Surat Tidak Ditemukan" };
+  if (nomor === null) return { title: strings.notFoundTitle };
 
-  const daftarSurat = await getSuratList();
+  const daftarSurat = await getOfflineSurahMetas();
   const surat = daftarSurat[nomor - 1];
-  if (!surat) return { title: "Surat Tidak Ditemukan" };
+  if (!surat) return { title: strings.notFoundTitle };
 
   return {
     title: surat.namaLatin,
-    description: dictionaries.en.metadataSurahDescription(
+    description: strings.metadataSurahDescription(
       surat.namaLatin,
-      surat.jumlahAyat,
+      surat.jumlahAyatByText.uthmani,
     ),
+  };
+}
+
+function fontsClassNames(): Record<QuranTextId, string> {
+  return {
+    uthmani: QURAN_TEXT_FONTS.uthmani.className,
+    msi: QURAN_TEXT_FONTS.msi.className,
+    indopak: QURAN_TEXT_FONTS.indopak.className,
   };
 }
 
@@ -74,94 +84,46 @@ async function SurahContent({
   const nomorSurat = parseNomorSurat((await params).nomorSurat);
   if (nomorSurat === null) notFound();
 
-  const [daftarSurat, locale] = await Promise.all([
-    getSuratList(),
+  const [meta, locale, translations] = await Promise.all([
+    getOfflineSurahMetas(),
     getLocale(),
+    getTranslations(),
   ]);
-  const strings = dictionaries[locale];
-  const surat = daftarSurat[nomorSurat - 1];
+  const surat = meta[nomorSurat - 1];
   if (!surat) notFound();
 
-  const suratSebelumnya = daftarSurat[nomorSurat - 2];
-  const suratSelanjutnya = daftarSurat[nomorSurat];
+  const cookieStore = await cookies();
+  const textId = parseQuranTextId(cookieStore.get(QURAN_TEXT_COOKIE)?.value);
+  const fullRanges = [
+    {
+      nomorSurat: surat.nomor,
+      fromAyat: 1,
+      toAyat: surat.jumlahAyatByText[textId],
+    },
+  ];
 
   return (
     <>
-      <LastReadTracker nomorSurat={surat.nomor} namaLatin={surat.namaLatin} />
-      <Link
-        href="/quran-apps?page=1"
-        className="animate-fade-up inline-flex items-center gap-2 text-sm font-medium text-green-700 transition-all duration-300 hover:-translate-x-0.5 hover:text-green-900 dark:text-green-300 dark:hover:text-green-100"
-      >
-        {strings.detailBack}
-      </Link>
-
-      <header className="animate-fade-up mt-6 rounded-[2rem] bg-green-900 px-6 py-10 text-center text-white shadow-lg sm:px-10">
-        <p className="text-xs font-semibold tracking-widest text-green-300 uppercase">
-          {strings.surahNumber(surat.nomor)}
-        </p>
-        <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
-          {surat.namaLatin}
-        </h1>
-        <p
-          className={`${fontQuran.className} mt-4 text-4xl leading-relaxed sm:text-5xl`}
-          lang="ar"
-          dir="rtl"
-        >
-          {surat.namaArab}
-        </p>
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-2 text-xs font-medium">
-          <span className="rounded-full bg-white/10 px-3 py-1.5 ring-1 ring-white/20">
-            {strings.versesLabel(surat.jumlahAyat)}
-          </span>
-        </div>
-      </header>
-
-      <JumpToAyat jumlahAyat={surat.jumlahAyat} />
-
-      <AyatSection
-          ranges={[
-            {
-              nomorSurat: surat.nomor,
-              fromAyat: 1,
-              toAyat: surat.jumlahAyat,
-            },
-          ]}
-        />
-
-      <nav
-        aria-label="Navigasi antar surat"
-        className="animate-fade-up mt-10 grid gap-3 sm:grid-cols-2"
-        style={{ animationDelay: "140ms" }}
-      >
-        {suratSebelumnya ? (
-          <Link
-            href={`/quran-apps/${suratSebelumnya.nomor}`}
-            className="group rounded-3xl border border-green-900/10 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-green-600/40 hover:shadow-md dark:border-white/10 dark:bg-neutral-900"
-          >
-            <span className="block text-xs font-semibold tracking-widest text-green-700 uppercase transition-transform duration-300 group-hover:-translate-x-0.5 dark:text-green-400">
-              ← {strings.prevSurah}
-            </span>
-            <span className="mt-2 block font-semibold text-green-950 dark:text-white">
-              {suratSebelumnya.nomor}. {suratSebelumnya.namaLatin}
-            </span>
-          </Link>
-        ) : (
-          <span aria-hidden="true" />
-        )}
-        {suratSelanjutnya && (
-          <Link
-            href={`/quran-apps/${suratSelanjutnya.nomor}`}
-            className="group rounded-3xl border border-green-900/10 bg-white p-5 text-right shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-green-600/40 hover:shadow-md dark:border-white/10 dark:bg-neutral-900"
-          >
-            <span className="block text-xs font-semibold tracking-widest text-green-700 uppercase transition-transform duration-300 group-hover:translate-x-0.5 dark:text-green-400">
-              {strings.nextSurah} →
-            </span>
-            <span className="mt-2 block font-semibold text-green-950 dark:text-white">
-              {suratSelanjutnya.nomor}. {suratSelanjutnya.namaLatin}
-            </span>
-          </Link>
-        )}
-      </nav>
+      <Reader
+        mode="surah"
+        nomorSurat={surat.nomor}
+        ranges={fullRanges}
+        meta={meta}
+        translations={translations}
+        initialLocale={locale}
+        fonts={fontsClassNames()}
+        serverAyat={
+          <AyatSection
+            ranges={[
+              {
+                nomorSurat: surat.nomor,
+                fromAyat: 1,
+                toAyat: surat.jumlahAyatByText.uthmani,
+              },
+            ]}
+          />
+        }
+      />
     </>
   );
 }

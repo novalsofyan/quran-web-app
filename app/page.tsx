@@ -1,12 +1,16 @@
 import { Suspense } from "react";
 import Hero from "@/components/homepage/hero";
-import { dictionaries } from "@/lib/i18n/dictionaries";
+import VerseOfTheDay from "@/components/homepage/verse-of-the-day";
 import { getLocale } from "@/lib/i18n/server";
 
 async function HeroSection() {
   const locale = await getLocale();
-  const strings = dictionaries[locale];
-  return <Hero strings={strings} locale={locale} />;
+  return (
+    <Hero
+      initialLocale={locale}
+      verseOfTheDay={<VerseOfTheDay locale={locale} />}
+    />
+  );
 }
 
 export default function Home() {

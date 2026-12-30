@@ -30,7 +30,8 @@ import {
   getAyatTajwidSegments,
 } from "@/lib/quran/tajwid";
 import { TAJWID_LAWS } from "@/lib/quran/tajwid-colors";
-import { getTajwidLawContent } from "@/lib/quran/tajwid-content";
+import { getTajwidLawContent, TAJWID_LAW_CONTENT } from "@/lib/quran/tajwid-content";
+import { getUthmaniText } from "@/lib/quran/uthmani";
 import type { JuzSegment } from "@/lib/quran/juz";
 
 interface AyatSectionProps {
@@ -138,7 +139,31 @@ export default async function AyatSection({
 
       {tajwidOn && (
         <>
-          <TajwidLegend strings={strings} locale={locale} />
+          <TajwidLegend
+            strings={strings}
+            locale={locale}
+            fontClassName={fontQuran.className}
+            examples={Object.fromEntries(
+              TAJWID_LAW_CONTENT.map((content) => {
+                const text =
+                  getUthmaniText(content.example.surah, content.example.ayat) ??
+                  "";
+                return [
+                  content.id,
+                  {
+                    text,
+                    segments: text
+                      ? getAyatTajwidSegments(
+                          content.example.surah,
+                          content.example.ayat,
+                          text,
+                        )
+                      : [],
+                  },
+                ];
+              }),
+            )}
+          />
           <p className="animate-fade-up mt-3 text-xs leading-relaxed text-neutral-600 dark:text-neutral-300">
             {strings.tajwidTapHint}
           </p>

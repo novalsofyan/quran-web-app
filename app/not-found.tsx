@@ -1,10 +1,13 @@
-import { Suspense } from "react";
+"use client";
+
 import ButtonLink from "@/components/ui/button-link";
 import { dictionaries } from "@/lib/i18n/dictionaries";
-import { getLocale } from "@/lib/i18n/server";
+import { useLocale } from "@/lib/i18n/client";
 
-async function NotFoundContent() {
-  const strings = dictionaries[await getLocale()];
+// Client Component agar teks 404 ikut bahasa aktif lokal (termasuk
+// saat offline render pertama memakai snapshot server lalu beralih).
+export default function NotFound() {
+  const strings = dictionaries[useLocale()];
 
   return (
     <main className="animate-fade-up mx-auto flex w-full max-w-xl grow flex-col items-center justify-center px-4 py-20 text-center">
@@ -21,13 +24,5 @@ async function NotFoundContent() {
         <ButtonLink href="/">{strings.notFoundCta}</ButtonLink>
       </div>
     </main>
-  );
-}
-
-export default function NotFound() {
-  return (
-    <Suspense fallback={null}>
-      <NotFoundContent />
-    </Suspense>
   );
 }

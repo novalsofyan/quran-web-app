@@ -1,9 +1,11 @@
+"use client";
+
 import Link from "next/link";
 import ButtonLink from "../ui/button-link";
 import Image from "next/image";
 import type { ReactNode } from "react";
-import VerseOfTheDay from "./verse-of-the-day";
-import type { Locale, UIStrings } from "@/lib/i18n/dictionaries";
+import { dictionaries, type Locale } from "@/lib/i18n/dictionaries";
+import { useClientLocale } from "@/lib/i18n/client";
 
 const FEATURE_ICONS: ReactNode[] = [
   <svg key="book" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6" aria-hidden="true">
@@ -24,12 +26,14 @@ const FEATURE_ICONS: ReactNode[] = [
 ];
 
 export default function Hero({
-  strings,
-  locale,
+  initialLocale,
+  verseOfTheDay,
 }: {
-  strings: UIStrings;
-  locale: Locale;
+  initialLocale: Locale;
+  verseOfTheDay: ReactNode;
 }) {
+  const locale = useClientLocale(initialLocale);
+  const strings = dictionaries[locale];
   const stats = [
     { value: "114", label: strings.statSurah },
     { value: "6.236", label: strings.statAyat },
@@ -107,7 +111,7 @@ export default function Hero({
 
       {/* Terakhir Dibaca & Bookmark hanya ada di halaman masing-masing
           (/quran-apps dan /bookmarks) agar beranda tidak redundan. */}
-      <VerseOfTheDay locale={locale} strings={strings} />
+      {verseOfTheDay}
 
       {/* Info agar pengguna aware bisa backup/import semua data (.ldquran). */}
       <section

@@ -7,8 +7,8 @@ import { dictionaries } from "@/lib/i18n/dictionaries";
 import { getLocale } from "@/lib/i18n/server";
 import SettingsPanel from "@/components/settings/settings-panel";
 
-export function generateMetadata(): Metadata {
-  return { title: dictionaries.en.settingsPageTitle };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: dictionaries[(await getLocale())].settingsPageTitle };
 }
 
 async function SettingsContent() {

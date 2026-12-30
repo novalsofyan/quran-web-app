@@ -7,6 +7,7 @@ import Navbar from "@/components/layout/navbar";
 import Footer from "@/components/layout/footer";
 import ServiceWorkerRegister from "@/components/service-worker-register";
 import ThemeSync from "@/components/theme-sync";
+import LocaleSync from "@/components/locale-sync";
 
 const poppins = Poppins({
   variable: "--font-poppins",
@@ -14,6 +15,12 @@ const poppins = Poppins({
   weight: ["400", "500", "600", "700"],
 });
 
+// Metadata root harus statis: route framework (/_not-found dst.)
+// mewarisi metadata layout dan wajib bisa di-prerender (lihat
+// node_modules/next/dist/docs/messages/blocking-prerender-metadata-dynamic.md).
+// Judul/deskripsi per halaman yang terlokalisasi ada di generateMetadata
+// tiap halaman; LocaleSync di client menjaga semuanya (termasuk default
+// ini) tetap mengikuti bahasa aktif saat navigasi client & offline.
 export const metadata: Metadata = {
   title: {
     template: "%s | Qur'an Web",
@@ -64,10 +71,11 @@ export default function RootLayout({
       <body className="font-sans antialiased">
         {/* Terapkan ukuran font tersimpan sebelum paint pertama agar tidak kedip. */}
         <Script id="font-scale-init" strategy="beforeInteractive">
-          {`try{var s=JSON.parse(window.localStorage.getItem("quran-web:settings")||"{}");var d=s.theme==="dark"||(s.theme!=="light"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d);document.documentElement.style.colorScheme=d?"dark":"light";if(s.fontScale){document.documentElement.style.fontSize=(16*s.fontScale)+"px"}if(s.ayatFontScale){document.documentElement.style.setProperty("--ayat-font-scale",String(s.ayatFontScale))}}catch(e){}`}
+          {`try{var s=JSON.parse(window.localStorage.getItem("quran-web:settings")||"{}");var d=s.theme==="dark"||(s.theme!=="light"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d);document.documentElement.style.colorScheme=d?"dark":"light";if(s.locale&&["en","id","ja"].indexOf(s.locale)>-1){document.documentElement.lang=s.locale}if(s.fontScale){document.documentElement.style.fontSize=(16*s.fontScale)+"px"}if(s.ayatFontScale){document.documentElement.style.setProperty("--ayat-font-scale",String(s.ayatFontScale))}}catch(e){}`}
         </Script>
         <ServiceWorkerRegister />
         <ThemeSync />
+        <LocaleSync />
         <div className="flex min-h-dvh flex-col">
           <Navbar />
           {/* Ruang untuk header fixed (h-16) agar konten tidak tertutup. */}

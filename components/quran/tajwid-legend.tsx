@@ -1,6 +1,6 @@
-import { fontQuran } from "@/lib/quran/font";
-import { getUthmaniText } from "@/lib/quran/uthmani";
-import { getAyatTajwidSegments } from "@/lib/quran/tajwid";
+"use client";
+
+import type { AyatTextSegment } from "@/lib/quran/tajwid-segments";
 import {
   TAJWID_COLOR_CLASSES,
   TAJWID_SWATCH_CLASSES,
@@ -18,12 +18,26 @@ import type { Locale, UIStrings } from "@/lib/i18n/dictionaries";
  * tetap terlihat saat tertutup. Dikelompokkan per warna; tiap hukum memuat
  * pengertian, cara baca, dan satu contoh ayat (teks Uthmani resmi repo).
  */
+export interface TajwidLegendExample {
+  text: string;
+  segments: AyatTextSegment[];
+}
+
+/**
+ * Legenda tajwid (client): contoh ayat per hukum disiapkan pemanggil —
+ * server dari data repo, render offline dari paket tajwid + teks
+ * Utsmani yang terunduh — sehingga legenda bisa tampil offline penuh.
+ */
 export default function TajwidLegend({
   strings,
   locale,
+  fontClassName,
+  examples,
 }: {
   strings: UIStrings;
   locale: Locale;
+  fontClassName: string;
+  examples: Record<string, TajwidLegendExample>;
 }) {
   const groups = groupTajwidContentByColor();
 
@@ -77,16 +91,11 @@ export default function TajwidLegend({
               </h3>
               <ul className="mt-2 grid gap-3 sm:grid-cols-2">
                 {group.laws.map((content) => {
-                  const exampleText =
-                    getUthmaniText(content.example.surah, content.example.ayat) ??
-                    "";
-                  const exampleSegments = exampleText
-                    ? getAyatTajwidSegments(
-                        content.example.surah,
-                        content.example.ayat,
-                        exampleText,
-                      )
-                    : [];
+                  const example = examples[content.id] ?? {
+                    text: "",
+                    segments: [] as AyatTextSegment[],
+                  };
+                  const exampleSegments = example.segments;
                   const exampleLawIndex = tajwidLawIndex(content.id);
                   return (
                     <li
@@ -118,7 +127,7 @@ export default function TajwidLegend({
                         <p
                           dir="rtl"
                           lang="ar"
-                          className={`${fontQuran.className} mt-1 text-2xl leading-[2.1] text-green-950 dark:text-green-50`}
+                          className={`${fontClassName} mt-1 text-2xl leading-[2.1] text-green-950 dark:text-green-50`}
                         >
                           {exampleSegments.map((segment, index) =>
                             segment.lawIndexes.includes(exampleLawIndex) ? (

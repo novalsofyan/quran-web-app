@@ -1,10 +1,14 @@
+"use client";
+
 import Link from "next/link";
 import FooterYear from "./footer-year";
 import { dictionaries } from "@/lib/i18n/dictionaries";
-import { getLocale } from "@/lib/i18n/server";
+import { useLocale } from "@/lib/i18n/client";
 
-export default async function Footer() {
-  const strings = dictionaries[await getLocale()];
+// Client Component agar teks footer ikut bahasa aktif dari pengaturan
+// lokal — termasuk saat offline setelah ganti bahasa (tanpa server).
+export default function Footer() {
+  const strings = dictionaries[useLocale()];
 
   return (
     <footer className="bg-green-950 text-green-100">

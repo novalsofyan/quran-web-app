@@ -1,0 +1,79 @@
+// Data server untuk endpoint paket offline (/api/offline/*). SERVER-ONLY:
+// mengimpor data teks besar & fungsi API ter-cache. Endpoint ini adalah
+// satu-satunya jalan browser mendapat JSON paket; responsnya disimpan
+// client di Cache Storage hanya saat pengguna menekan tombol unduh.
+
+import {
+  getOfflineSurahMetas,
+  getOfflineTranslationPack,
+  getTranslations,
+} from "@/lib/quran/api";
+import { getAllAyatText } from "@/lib/quran/quran-text";
+import { QURAN_TEXT_IDS } from "@/lib/quran/text-choice";
+import { getAllTajwidSegments } from "@/lib/quran/tajwid";
+import {
+  APP_VERSION,
+  BASE_PACK_ID,
+  textPackId,
+  translationPackId,
+  type OfflineManifest,
+  type OfflineManifestPack,
+  type OfflineMetaPayload,
+} from "./packs";
+
+function byteLength(value: unknown): number {
+  return new TextEncoder().encode(JSON.stringify(value)).length;
+}
+
+/** Payload meta (daftar sura + pilihan terjemahan) untuk render client. */
+export async function getOfflineMeta(): Promise<OfflineMetaPayload> {
+  const [surah, translations] = await Promise.all([
+    getOfflineSurahMetas(),
+    getTranslations(),
+  ]);
+  return { surah, translations };
+}
+
+/** Manifest paket: versi & ukuran tiap paket JSON. Ukuran paket dasar
+ *  (halaman + JS/CSS/font) tidak diketahui di server — `null`, ukuran
+ *  pastinya dicatat client dari byte yang benar-benar diunduh. */
+export async function getOfflineManifest(): Promise<OfflineManifest> {
+  const translations = await getTranslations();
+
+  const packs: OfflineManifestPack[] = [
+    { id: BASE_PACK_ID, kind: "base", bytes: null },
+  ];
+
+  for (const textId of QURAN_TEXT_IDS) {
+    packs.push({
+      id: textPackId(textId),
+      kind: "text",
+      textId,
+      bytes: byteLength(getAllAyatText(textId)),
+    });
+  }
+
+  // Ukuran terjemahan dihitung dari paketnya sendiri (ter-cache mingguan
+  // lewat getSuraTranslation), tanpa mengirim seluruh isinya di manifest.
+  const translationPacks = await Promise.all(
+    translations.map(async (translation) => {
+      const pack = await getOfflineTranslationPack(translation.key);
+      return {
+        id: translationPackId(translation.key),
+        kind: "translation" as const,
+        translationKey: translation.key,
+        languageIsoCode: translation.languageIsoCode,
+        title: translation.title,
+        bytes: byteLength(pack),
+      } satisfies OfflineManifestPack;
+    }),
+  );
+  packs.push(...translationPacks);
+
+  return { version: APP_VERSION, packs };
+}
+
+/** Ukuran komponen JSON paket dasar (meta + tajwid) untuk estimasi awal. */
+export function getBaseJsonBytes(meta: OfflineMetaPayload): number {
+  return byteLength(meta) + byteLength(getAllTajwidSegments());
+}

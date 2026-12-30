@@ -1,11 +1,12 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { dictionaries } from "@/lib/i18n/dictionaries";
+import { getLocale } from "@/lib/i18n/server";
 import { getIpLocation } from "@/lib/shalat/server-location";
 import ShalatClient from "@/components/shalat/shalat-client";
 
-export function generateMetadata(): Metadata {
-  return { title: dictionaries.en.shalatPageTitle };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: dictionaries[(await getLocale())].shalatPageTitle };
 }
 
 async function ShalatContent() {

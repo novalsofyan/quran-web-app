@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { UIStrings } from "@/lib/i18n/dictionaries";
+import { useOnline } from "@/lib/offline/client";
 import {
   searchCities,
   type CitySearchResult,
@@ -34,6 +35,7 @@ export default function LocationPicker({
   locale,
   strings,
 }: LocationPickerProps) {
+  const online = useOnline();
   const inputRef = useRef<HTMLInputElement>(null);
   const requestIdRef = useRef(0);
   const [query, setQuery] = useState("");
@@ -132,6 +134,15 @@ export default function LocationPicker({
           {strings.shalatSearchHint}
         </p>
 
+        {!online && (
+          <p
+            role="alert"
+            className="mt-3 rounded-2xl bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950/40 dark:text-amber-200"
+          >
+            {strings.needsInternet}
+          </p>
+        )}
+
         <form onSubmit={handleSubmit} className="mt-4">
           <label
             htmlFor="location-search"
@@ -152,7 +163,7 @@ export default function LocationPicker({
             />
             <button
               type="submit"
-              disabled={status === "searching" || !query.trim()}
+              disabled={status === "searching" || !query.trim() || !online}
               className="btn-primary shrink-0 px-5 py-2.5 text-sm disabled:cursor-not-allowed disabled:opacity-50"
             >
               {status === "searching"

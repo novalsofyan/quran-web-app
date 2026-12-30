@@ -1,6 +1,7 @@
 import { cacheLife } from "next/cache";
 import { getJumlahAyat } from "./uthmani";
-import { getAyatText } from "./quran-text";
+import { getAyatText, getJumlahAyatForText } from "./quran-text";
+import { QURAN_TEXT_IDS } from "./text-choice";
 import type { QuranTextId } from "./text-choice";
 import { SUPPORTED_LANGUAGES, type TranslationOption } from "./translation";
 import { DEFAULT_TRANSLATION_BY_LOCALE } from "@/lib/i18n/dictionaries";
@@ -126,6 +127,55 @@ async function getSurahMetas(): Promise<
 /** Daftar 114 sura: nama Latin (id) + nama Arab (ar) + jumlah ayat dari CSV. */
 export async function getSuratList(): Promise<SuratListItem[]> {
   return getSurahMetas();
+}
+
+export interface OfflineSurahMetaRow {
+  nomor: number;
+  namaLatin: string;
+  namaArab: string;
+  jumlahAyatByText: Record<QuranTextId, number>;
+}
+
+/**
+ * Meta 114 sura untuk daftar & render client (termasuk offline): jumlah
+ * ayat per jenis teks, agar daftar/paginasi/juz bisa dihitung di client
+ * untuk teks mana pun yang dipilih pengguna.
+ */
+export async function getOfflineSurahMetas(): Promise<OfflineSurahMetaRow[]> {
+  const metas = await getSurahMetas();
+  return metas.map((meta) => ({
+    nomor: meta.nomor,
+    namaLatin: meta.namaLatin,
+    namaArab: meta.namaArab,
+    jumlahAyatByText: Object.fromEntries(
+      QURAN_TEXT_IDS.map((textId) => [
+        textId,
+        getJumlahAyatForText(textId, meta.nomor),
+      ]),
+    ) as Record<QuranTextId, number>,
+  }));
+}
+
+/**
+ * Seluruh terjemahan satu kunci sebagai paket offline JSON yang ringkas:
+ * per sura (indeks 0 = sura 1) array [terjemahan, catatan kaki] per ayat.
+ */
+export async function getOfflineTranslationPack(
+  translationKey: string,
+): Promise<Array<Array<[string, string]>>> {
+  "use cache";
+  cacheLife("weeks");
+
+  const perSurah = await Promise.all(
+    Array.from({ length: 114 }, (_, i) =>
+      getSuraTranslation(translationKey, i + 1),
+    ),
+  );
+  return perSurah.map((rows) =>
+    (rows ?? []).map(
+      (row) => [row.translation, row.footnotes] as [string, string],
+    ),
+  );
 }
 
 /**

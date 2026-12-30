@@ -183,6 +183,25 @@ export interface UIStrings {
   aboutTajwidAttribution: string;
   translationLanguage: string;
   installApp: string;
+  needsInternet: string;
+  offlineDataMissing: string;
+  offlinePacksTitle: string;
+  offlinePacksDesc: string;
+  offlinePackBaseTitle: string;
+  offlinePackBaseDesc: string;
+  offlinePackDownloadAll: string;
+  offlinePackDownload: string;
+  offlinePackUpdate: string;
+  offlinePackCancel: string;
+  offlinePackDelete: string;
+  offlinePackRetry: string;
+  offlinePackDownloading: string;
+  offlinePackInstalled: string;
+  offlinePackOutdated: string;
+  offlinePackNotDownloaded: string;
+  offlinePackError: string;
+  offlinePackActiveNote: string;
+  metadataDescription: string;
 
   lastReadTitle: string;
   lastReadContinue: string;
@@ -503,6 +522,30 @@ const en: UIStrings = {
     "Tajwid color data (ALPHA, not yet reviewed by a teacher): quran-ws/quran-tajweed, licensed CC BY 4.0.",
   translationLanguage: "Translation Language",
   installApp: "Install App",
+  needsInternet: "This feature needs an internet connection.",
+  offlineDataMissing:
+    "This text or translation has not been downloaded to this device yet. Connect to the internet and download it in Settings first.",
+  offlinePacksTitle: "Offline Reading",
+  offlinePacksDesc:
+    "Download packages to keep reading without internet, like downloading game resources. Packages are stored only on this device and are downloaded only when you press a download button.",
+  offlinePackBaseTitle: "Basic Package",
+  offlinePackBaseDesc:
+    "All pages, app files and fonts, tajwid data, the active Qur'an text, and the active translation.",
+  offlinePackDownloadAll: "Download all",
+  offlinePackDownload: "Download",
+  offlinePackUpdate: "Update",
+  offlinePackCancel: "Cancel",
+  offlinePackDelete: "Delete",
+  offlinePackRetry: "Try again",
+  offlinePackDownloading: "Downloading…",
+  offlinePackInstalled: "Downloaded",
+  offlinePackOutdated: "Update available",
+  offlinePackNotDownloaded: "Not downloaded",
+  offlinePackError: "Download failed. Please try again.",
+  offlinePackActiveNote:
+    "Included in the basic package (active text/translation when downloaded).",
+  metadataDescription:
+    "Read the Qur'an in Uthmani Madinah, MSI, or IndoPak text with English, Indonesian, or Japanese translations — also offline after downloading packages.",
 
   lastReadTitle: "Continue Reading",
   lastReadContinue: "Continue Reading",
@@ -834,6 +877,30 @@ const id: UIStrings = {
     "Data warna tajwid (ALPHA, belum diperiksa guru): quran-ws/quran-tajweed, berlisensi CC BY 4.0.",
   translationLanguage: "Bahasa Terjemahan",
   installApp: "Instal Aplikasi",
+  needsInternet: "Fitur ini butuh koneksi internet.",
+  offlineDataMissing:
+    "Teks atau terjemahan ini belum diunduh ke perangkat ini. Sambungkan internet, lalu unduh dulu di Pengaturan.",
+  offlinePacksTitle: "Baca Offline",
+  offlinePacksDesc:
+    "Unduh paket agar tetap bisa membaca tanpa internet, seperti unduh resource di game. Paket hanya tersimpan di perangkat ini dan hanya diunduh saat kamu menekan tombol unduh.",
+  offlinePackBaseTitle: "Paket Dasar",
+  offlinePackBaseDesc:
+    "Semua halaman, file aplikasi dan font, data tajwid, teks Al-Qur'an yang aktif, dan terjemahan yang aktif.",
+  offlinePackDownloadAll: "Unduh semua",
+  offlinePackDownload: "Unduh",
+  offlinePackUpdate: "Perbarui",
+  offlinePackCancel: "Batal",
+  offlinePackDelete: "Hapus",
+  offlinePackRetry: "Coba ulang",
+  offlinePackDownloading: "Mengunduh…",
+  offlinePackInstalled: "Sudah diunduh",
+  offlinePackOutdated: "Ada versi baru",
+  offlinePackNotDownloaded: "Belum diunduh",
+  offlinePackError: "Unduhan gagal. Coba lagi ya.",
+  offlinePackActiveNote:
+    "Termasuk paket dasar (teks/terjemahan aktif saat diunduh).",
+  metadataDescription:
+    "Baca Al-Qur'an teks Utsmani Madinah, MSI, atau IndoPak dengan terjemahan Inggris, Indonesia, atau Jepang — bisa juga offline setelah mengunduh paket.",
 
   lastReadTitle: "Terakhir Dibaca",
   lastReadContinue: "Lanjutkan Membaca",
@@ -1164,6 +1231,30 @@ const ja: UIStrings = {
     "タジュウィード色付けデータ（ALPHA、教師の確認はまだ）：quran-ws/quran-tajweed、CC BY 4.0 ライセンス。",
   translationLanguage: "翻訳の言語",
   installApp: "アプリをインストール",
+  needsInternet: "この機能にはインターネット接続が必要です。",
+  offlineDataMissing:
+    "この本文または翻訳はまだこの端末にダウンロードされていません。インターネットに接続し、設定で先にダウンロードしてください。",
+  offlinePacksTitle: "オフライン閲覧",
+  offlinePacksDesc:
+    "ゲームのリソースをダウンロードするように、パッケージをダウンロードしてインターネットなしでも読み続けられます。パッケージはこの端末にのみ保存され、ダウンロードボタンを押したときだけ取得されます。",
+  offlinePackBaseTitle: "基本パッケージ",
+  offlinePackBaseDesc:
+    "すべてのページ、アプリのファイルとフォント、タジュウィードのデータ、アクティブなクルアーン本文、アクティブな翻訳。",
+  offlinePackDownloadAll: "すべてダウンロード",
+  offlinePackDownload: "ダウンロード",
+  offlinePackUpdate: "更新",
+  offlinePackCancel: "キャンセル",
+  offlinePackDelete: "削除",
+  offlinePackRetry: "もう一度試す",
+  offlinePackDownloading: "ダウンロード中…",
+  offlinePackInstalled: "ダウンロード済み",
+  offlinePackOutdated: "新しいバージョンがあります",
+  offlinePackNotDownloaded: "未ダウンロード",
+  offlinePackError: "ダウンロードに失敗しました。もう一度お試しください。",
+  offlinePackActiveNote:
+    "基本パッケージに含まれます（ダウンロード時のアクティブな本文／翻訳）。",
+  metadataDescription:
+    "ウスマーニー・マディーナ、MSI、インドパークの本文で、英語・インドネシア語・日本語の翻訳付きクルアーンを読めます — パッケージをダウンロードすればオフラインでも。",
 
   lastReadTitle: "最後に読んだ箇所",
   lastReadContinue: "続きを読む",

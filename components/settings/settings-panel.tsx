@@ -33,6 +33,12 @@ import {
 } from "@/lib/quran/tajwid-feature";
 import TranslationPicker from "@/components/quran/translation-picker";
 import DataBackup from "@/components/settings/data-backup";
+import OfflinePacks from "@/components/settings/offline-packs";
+import {
+  getAvailableTextIds,
+  getAvailableTranslationKeys,
+} from "@/lib/offline/packs";
+import { useOfflinePacksState, useOnline } from "@/lib/offline/client";
 
 const MIN_FONT_SCALE = 0.75;
 const MAX_FONT_SCALE = 1.75;
@@ -217,6 +223,11 @@ export default function SettingsPanel({
   );
   const locale = useLocale();
   const strings = dictionaries[locale];
+  const online = useOnline();
+  const offlinePacksState = useOfflinePacksState();
+  const availableTextIds = getAvailableTextIds(offlinePacksState);
+  const availableTranslationKeys =
+    getAvailableTranslationKeys(offlinePacksState);
 
   const activeTranslation =
     translations.find(
@@ -372,12 +383,16 @@ export default function SettingsPanel({
                 : textId === "msi"
                   ? strings.quranTextMsi
                   : strings.quranTextIndopak;
+            const unavailableOffline =
+              !online && !availableTextIds.has(textId) && !active;
             return (
               <button
                 key={textId}
                 type="button"
                 role="radio"
                 aria-checked={active}
+                disabled={unavailableOffline}
+                title={unavailableOffline ? strings.offlineDataMissing : undefined}
                 onClick={() => gantiTeks(textId)}
                 className={`rounded-full px-5 py-2.5 text-sm font-medium transition-all duration-300 focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:outline-none active:scale-[0.97] ${
                   active
@@ -393,6 +408,14 @@ export default function SettingsPanel({
         <p className="mt-3 text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">
           {strings.quranTextHint}
         </p>
+        {!online &&
+          QURAN_TEXT_IDS.some(
+            (id) => id !== quranTextId && !availableTextIds.has(id),
+          ) && (
+            <p className="mt-2 text-sm leading-relaxed text-amber-800 dark:text-amber-200">
+              {strings.offlineDataMissing}
+            </p>
+          )}
       </section>
 
       {TAJWID_FEATURE_ENABLED && (
@@ -459,8 +482,27 @@ export default function SettingsPanel({
           initialKey={activeTranslation}
           locale={locale}
           heading={strings.translationLanguage}
+          unavailableKeys={
+            online
+              ? undefined
+              : new Set(
+                  translations
+                    .filter(
+                      (translation) =>
+                        translation.key !== activeTranslation &&
+                        !availableTranslationKeys.has(translation.key),
+                    )
+                    .map((translation) => translation.key),
+                )
+          }
+          unavailableNote={online ? undefined : strings.offlineDataMissing}
         />
       </section>
+
+      <OfflinePacks
+        translations={translations}
+        initialTranslationKey={activeTranslation}
+      />
 
       <section
         id="backup"

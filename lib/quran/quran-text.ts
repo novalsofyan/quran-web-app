@@ -33,6 +33,13 @@ export function getAyatText(
   return TEXT_BY_ID[textId][String(nomorSurat)]?.[nomorAyat - 1];
 }
 
+/** Seluruh teks satu jenis mushaf (untuk paket offline JSON). */
+export function getAllAyatText(
+  textId: QuranTextId,
+): Record<string, string[]> {
+  return TEXT_BY_ID[textId];
+}
+
 export function getTotalAyatForText(textId: QuranTextId): number {
   return Object.values(TEXT_BY_ID[textId]).reduce(
     (sum, ayat) => sum + ayat.length,
