@@ -18,6 +18,10 @@ interface TranslationPickerProps {
   heading: string;
   /** Dipanggil setelah pilihan disimpan (mis. untuk menutup popup). */
   onSelect?: () => void;
+  /** Kunci yang tidak boleh dipilih (mis. belum terunduh saat offline). */
+  unavailableKeys?: ReadonlySet<string>;
+  /** Catatan untuk opsi yang tidak tersedia (muncul bila ada yang terkunci). */
+  unavailableNote?: string;
 }
 
 /** Simpan pilihan terjemahan: cookie untuk server + settings lokal. */
@@ -36,6 +40,8 @@ export default function TranslationPicker({
   locale,
   heading,
   onSelect,
+  unavailableKeys,
+  unavailableNote,
 }: TranslationPickerProps) {
   const router = useRouter();
   const [selectedKey, setSelectedKey] = useState(initialKey);
@@ -84,6 +90,8 @@ export default function TranslationPicker({
       >
         {visibleTranslations.map((translation) => {
           const active = translation.key === selectedKey;
+          const unavailable =
+            unavailableKeys?.has(translation.key) ?? false;
           const label =
             TRANSLATION_LABELS_BY_LOCALE[locale][translation.key] ??
             translation.title;
@@ -93,6 +101,8 @@ export default function TranslationPicker({
               type="button"
               role="radio"
               aria-checked={active}
+              disabled={unavailable}
+              title={unavailable ? unavailableNote : undefined}
               onClick={() => handleSelect(translation.key)}
               className={`rounded-full px-4 py-2 text-sm font-medium transition-all duration-300 focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:outline-none active:scale-[0.97] ${
                 active
@@ -105,6 +115,14 @@ export default function TranslationPicker({
           );
         })}
       </div>
+      {unavailableNote &&
+        visibleTranslations.some((translation) =>
+          unavailableKeys?.has(translation.key),
+        ) && (
+          <p className="mt-3 text-sm leading-relaxed text-amber-800 dark:text-amber-200">
+            {unavailableNote}
+          </p>
+        )}
     </div>
   );
 }

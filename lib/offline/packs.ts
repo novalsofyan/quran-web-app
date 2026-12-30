@@ -1,0 +1,315 @@
+// Paket offline PWA: konstanta, tipe, dan helper murni/safe untuk
+// di-import Client Component (tanpa data teks besar). Data JSON paketnya
+// sendiri diunduh dari endpoint /api/offline/* lalu disimpan di Cache
+// Storage oleh komponen unduhan (components/settings/offline-packs.tsx).
+// Versi paket = versi aplikasi; sinkronkan dengan `version` di package.json.
+
+import type { QuranTextId } from "@/lib/quran/text-choice";
+import { QURAN_TEXT_IDS } from "@/lib/quran/text-choice";
+import type { TranslationOption } from "@/lib/quran/translation";
+
+export const APP_VERSION = "1.2.1";
+
+export const OFFLINE_PACKS_STORAGE_KEY = "quran-web:offline-packs";
+export const OFFLINE_PACKS_EVENT = "quran-web:offline-packs-changed";
+export const OFFLINE_MANIFEST_STORAGE_KEY = "quran-web:offline-manifest";
+
+/** Header penanda permintaan unduhan paket: service worker melewatkannya
+ *  ke jaringan apa adanya (tidak melayani cache paket lama, tidak
+ *  menulis cache shell) agar staging selalu berisi versi terbaru. */
+export const PACK_DOWNLOAD_HEADER = "x-quran-pack-download";
+
+export type OfflinePackKind = "base" | "text" | "translation";
+
+export interface OfflineManifestPack {
+  id: string;
+  kind: OfflinePackKind;
+  textId?: QuranTextId;
+  translationKey?: string;
+  languageIsoCode?: string;
+  title?: string;
+  /** Perkiraan ukuran JSON (byte). `null` untuk paket dasar (halaman &
+   *  aset JS/CSS/font), yang ukuran pastinya diketahui setelah diunduh. */
+  bytes: number | null;
+}
+
+export interface OfflineManifest {
+  version: string;
+  packs: OfflineManifestPack[];
+}
+
+export interface OfflineSurahMeta {
+  nomor: number;
+  namaLatin: string;
+  namaArab: string;
+  jumlahAyatByText: Record<QuranTextId, number>;
+}
+
+export interface OfflineMetaPayload {
+  surah: OfflineSurahMeta[];
+  translations: TranslationOption[];
+}
+
+/** Catatan satu paket yang sudah terpasang di perangkat. */
+export interface OfflinePackRecord {
+  version: string;
+  bytes: number;
+  downloadedAt: string;
+  /** Khusus paket dasar: teks Arab yang ikut terbundel saat diunduh. */
+  textId?: QuranTextId;
+  /** Khusus paket dasar: terjemahan yang ikut terbundel saat diunduh. */
+  translationKey?: string;
+}
+
+export interface OfflinePacksState {
+  packs: Record<string, OfflinePackRecord>;
+}
+
+export function textPackId(textId: QuranTextId): string {
+  return `text:${textId}`;
+}
+
+export function translationPackId(translationKey: string): string {
+  return `translation:${translationKey}`;
+}
+
+export const BASE_PACK_ID = "base";
+
+function cacheSlug(packId: string): string {
+  return packId.replace(/[^a-zA-Z0-9]+/g, "-");
+}
+
+/** Nama cache final satu paket untuk satu versi aplikasi. */
+export function packCacheName(packId: string, version: string): string {
+  return `quran-pack-${cacheSlug(packId)}-${version}`;
+}
+
+/** Nama cache staging: diisi saat unduh, baru dipromosikan ke cache
+ *  final setelah unduhan lengkap; cache lama dihapus setelah itu. */
+export function packStagingCacheName(packId: string, version: string): string {
+  return `quran-pack-${cacheSlug(packId)}-staging-${version}`;
+}
+
+/** Awalan nama cache final/staging milik satu paket (semua versi). */
+export function packCachePrefix(packId: string): string {
+  return `quran-pack-${cacheSlug(packId)}-`;
+}
+
+/** Bandingkan dua versi "x.y.z" secara numerik per segmen. */
+export function compareVersions(a: string, b: string): number {
+  const pa = a.split(".").map((n) => Number.parseInt(n, 10) || 0);
+  const pb = b.split(".").map((n) => Number.parseInt(n, 10) || 0);
+  const len = Math.max(pa.length, pb.length);
+  for (let i = 0; i < len; i++) {
+    const diff = (pa[i] ?? 0) - (pb[i] ?? 0);
+    if (diff !== 0) return diff;
+  }
+  return 0;
+}
+
+export function isPackOutdated(
+  record: OfflinePackRecord | undefined,
+  manifestVersion: string,
+): boolean {
+  return record !== undefined && compareVersions(record.version, manifestVersion) < 0;
+}
+
+/** Teks Arab yang tersedia offline: paket teksnya sendiri, atau yang
+ *  terbundel di paket dasar (teks aktif saat paket dasar diunduh). */
+export function getAvailableTextIds(state: OfflinePacksState): Set<QuranTextId> {
+  const available = new Set<QuranTextId>();
+  for (const textId of QURAN_TEXT_IDS) {
+    if (state.packs[textPackId(textId)]) available.add(textId);
+  }
+  const base = state.packs[BASE_PACK_ID];
+  if (base?.textId) available.add(base.textId);
+  return available;
+}
+
+/** Terjemahan yang tersedia offline (logika sama dengan teks Arab). */
+export function getAvailableTranslationKeys(
+  state: OfflinePacksState,
+): Set<string> {
+  const available = new Set<string>();
+  for (const [id, record] of Object.entries(state.packs)) {
+    if (id.startsWith("translation:")) available.add(id.slice("translation:".length));
+    if (id === BASE_PACK_ID && record.translationKey) {
+      available.add(record.translationKey);
+    }
+  }
+  return available;
+}
+
+export function emptyOfflinePacksState(): OfflinePacksState {
+  return { packs: {} };
+}
+
+export function readOfflinePacksState(): OfflinePacksState {
+  try {
+    const raw = window.localStorage.getItem(OFFLINE_PACKS_STORAGE_KEY);
+    if (!raw) return emptyOfflinePacksState();
+    const parsed = JSON.parse(raw) as Partial<OfflinePacksState>;
+    if (
+      parsed &&
+      typeof parsed === "object" &&
+      parsed.packs &&
+      typeof parsed.packs === "object"
+    ) {
+      return { packs: parsed.packs as Record<string, OfflinePackRecord> };
+    }
+    return emptyOfflinePacksState();
+  } catch {
+    return emptyOfflinePacksState();
+  }
+}
+
+export function writeOfflinePacksState(state: OfflinePacksState): void {
+  try {
+    window.localStorage.setItem(OFFLINE_PACKS_STORAGE_KEY, JSON.stringify(state));
+    window.dispatchEvent(new Event(OFFLINE_PACKS_EVENT));
+  } catch {
+    // localStorage penuh/tidak tersedia: abaikan (pola lib/settings.ts).
+  }
+}
+
+export function recordPackInstalled(
+  packId: string,
+  record: OfflinePackRecord,
+): OfflinePacksState {
+  const next: OfflinePacksState = {
+    packs: { ...readOfflinePacksState().packs, [packId]: record },
+  };
+  writeOfflinePacksState(next);
+  return next;
+}
+
+export function removePackRecord(packId: string): OfflinePacksState {
+  const packs = { ...readOfflinePacksState().packs };
+  delete packs[packId];
+  const next: OfflinePacksState = { packs };
+  writeOfflinePacksState(next);
+  return next;
+}
+
+/** Manifest terakhir yang berhasil diambil (untuk panel saat offline). */
+export function readLastManifest(): OfflineManifest | null {
+  try {
+    const raw = window.localStorage.getItem(OFFLINE_MANIFEST_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as OfflineManifest;
+    return parsed && typeof parsed === "object" && Array.isArray(parsed.packs)
+      ? parsed
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveLastManifest(manifest: OfflineManifest): void {
+  try {
+    window.localStorage.setItem(
+      OFFLINE_MANIFEST_STORAGE_KEY,
+      JSON.stringify(manifest),
+    );
+  } catch {
+    // abaikan
+  }
+}
+
+// --- URL endpoint JSON paket -------------------------------------------
+
+export function offlineManifestUrl(): string {
+  return "/api/offline/manifest";
+}
+
+export function offlineMetaUrl(): string {
+  return "/api/offline/meta";
+}
+
+export function offlineTextUrl(textId: QuranTextId): string {
+  return `/api/offline/text/${textId}`;
+}
+
+export function offlineTranslationUrl(translationKey: string): string {
+  return `/api/offline/translation/${encodeURIComponent(translationKey)}`;
+}
+
+export function offlineTajwidUrl(): string {
+  return "/api/offline/tajwid";
+}
+
+/** URL per paket (untuk sentinel pemeriksaan cache & unduhan). */
+export function packSentinelUrl(packId: string): string {
+  if (packId === BASE_PACK_ID) return offlineMetaUrl();
+  if (packId.startsWith("text:")) {
+    return offlineTextUrl(packId.slice("text:".length) as QuranTextId);
+  }
+  if (packId.startsWith("translation:")) {
+    return offlineTranslationUrl(packId.slice("translation:".length));
+  }
+  return offlineMetaUrl();
+}
+
+/** Halaman HTML paket dasar: halaman statis + satu dokumen shell surat
+ *  (`/quran-apps/1`) dan satu shell juz (`/quran-apps/juz/1`). Service
+ *  worker menyajikan shell ini untuk navigasi surat/juz mana pun saat
+ *  offline (Reader menurunkan nomor surat/juz dari URL dan merender
+ *  ayatnya dari JSON paket) — mengunduh 144 dokumen penuh berisi ayat
+ *  akan membengkak >100 MB tanpa manfaat tambahan. */
+export const BASE_PAGE_URLS: string[] = [
+  "/",
+  "/quran-apps",
+  "/about",
+  "/settings",
+  "/bookmarks",
+  "/changelog",
+  "/shalat",
+  "/privacy",
+  "/terms",
+  "/offline",
+  "/manifest.webmanifest",
+  "/favicon.ico",
+  "/img/quran-logo.svg",
+  "/img/apple-touch-icon.png",
+  "/img/web-app-manifest-192x192.png",
+  "/img/web-app-manifest-512x512.png",
+  "/quran-apps/1",
+  "/quran-apps/juz/1",
+];
+
+/** Ambil URL aset internal (`/_next/…`, `/img/…`) dari HTML halaman.
+ *  File font (`/_next/static/media/*.woff2`) hanya muncul di payload
+ *  flight HTML, bukan sebagai href — ikut dipanen dari teks mana pun. */
+export function extractAssetUrls(html: string): string[] {
+  const found = new Set<string>();
+  const pattern = /(?:src|href)="(\/(?:_next|img|fonts?)[^"#?]+(?:\?[^"#]*)?)"/g;
+  let match: RegExpExecArray | null;
+  while ((match = pattern.exec(html)) !== null) {
+    found.add(match[1]);
+  }
+  const mediaPattern = /(\/_next\/static\/media\/[^"'\\\s]+)/g;
+  while ((match = mediaPattern.exec(html)) !== null) {
+    found.add(match[1]);
+  }
+  return [...found];
+}
+
+/** Ambil URL font/aset dari CSS (`url(/_next/…)`, `url("…")`, dst.). */
+export function extractCssAssetUrls(css: string): string[] {
+  const found = new Set<string>();
+  const pattern = /url\(["']?(\/_next\/[^)"']+)["']?\)/g;
+  let match: RegExpExecArray | null;
+  while ((match = pattern.exec(css)) !== null) {
+    found.add(match[1]);
+  }
+  return [...found];
+}
+
+/** Format ukuran byte yang ringkas & terlokalisasi (untuk panel paket). */
+export function formatBytes(bytes: number, locale: string): string {
+  const format = (value: number, unit: string) =>
+    `${new Intl.NumberFormat(locale, { maximumFractionDigits: value >= 100 ? 0 : 1 }).format(value)} ${unit}`;
+  if (bytes < 1024) return format(bytes, "B");
+  if (bytes < 1024 * 1024) return format(bytes / 1024, "KB");
+  return format(bytes / (1024 * 1024), "MB");
+}

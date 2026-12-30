@@ -25,3 +25,38 @@ export function useLocale(): Locale {
     getServerLocale,
   );
 }
+
+/**
+ * Bahasa untuk komponen client yang di-render server dengan locale cookie
+ * (`initialLocale`): render pertama memakai nilai server agar tidak ada
+ * kedipan/kesalahan hidrasi, setelah mount mengikuti pengaturan lokal —
+ * termasuk saat offline, ketika server tidak bisa lagi mengirim ulang.
+ */
+function subscribeNever(): () => void {
+  return () => {};
+}
+
+function getMountedSnapshot(): boolean {
+  return true;
+}
+
+function getServerMountedSnapshot(): boolean {
+  return false;
+}
+
+/** `false` saat render server/hidrasi pertama, `true` setelah mount. */
+export function useMounted(): boolean {
+  return useSyncExternalStore(
+    subscribeNever,
+    getMountedSnapshot,
+    getServerMountedSnapshot,
+  );
+}
+
+export function useClientLocale(initialLocale?: Locale): Locale {
+  const live = useLocale();
+  const hydrated = useMounted();
+
+  if (!hydrated && initialLocale) return initialLocale;
+  return live;
+}

@@ -1,9 +1,25 @@
-import type { LegalDocument } from "@/lib/legal";
+"use client";
+
+import { LEGAL, type LegalDocument } from "@/lib/legal";
+import { useClientLocale } from "@/lib/i18n/client";
+import type { Locale } from "@/lib/i18n/dictionaries";
 
 const cardClassName =
   "rounded-3xl border border-green-900/10 bg-white p-6 shadow-sm sm:p-8 dark:border-white/10 dark:bg-neutral-900";
 
-export default function LegalPage({ doc }: { doc: LegalDocument }) {
+// Client Component: dokumen dipilih dari bahasa aktif lokal (render
+// pertama memakai locale server dari cookie), agar tetap benar offline
+// setelah ganti bahasa.
+export default function LegalPage({
+  kind,
+  initialLocale,
+}: {
+  kind: "privacy" | "terms";
+  initialLocale: Locale;
+}) {
+  const locale = useClientLocale(initialLocale);
+  const doc: LegalDocument = LEGAL[locale][kind];
+
   return (
     <main className="mx-auto w-full max-w-3xl grow px-4 pt-10 pb-16 [overflow-wrap:anywhere] sm:px-6">
       <header className="animate-fade-up max-w-2xl">

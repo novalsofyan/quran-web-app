@@ -1,17 +1,15 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { LEGAL } from "@/lib/legal";
 import { dictionaries } from "@/lib/i18n/dictionaries";
 import { getLocale } from "@/lib/i18n/server";
 import LegalPage from "@/components/legal-page";
 
-export function generateMetadata(): Metadata {
-  return { title: dictionaries.en.footerPrivacy };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: dictionaries[(await getLocale())].footerPrivacy };
 }
 
 async function PrivacyContent() {
-  const doc = LEGAL[await getLocale()].privacy;
-  return <LegalPage doc={doc} />;
+  return <LegalPage kind="privacy" initialLocale={await getLocale()} />;
 }
 
 export default function Page() {

@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { connection } from "next/server";
 import { getAyaTranslation, getSuratList } from "@/lib/quran/api";
 import { cookies } from "next/headers";
@@ -15,8 +14,8 @@ import {
 import {
   DEFAULT_TRANSLATION_BY_LOCALE,
   type Locale,
-  type UIStrings,
 } from "@/lib/i18n/dictionaries";
+import VerseOfTheDayClient from "./verse-of-the-day-client";
 
 function todayGlobalIndex(totalAyat: number): number {
   const daysSinceEpoch = Math.floor(Date.now() / 86_400_000);
@@ -26,14 +25,14 @@ function todayGlobalIndex(totalAyat: number): number {
 /**
  * "Ayat Hari Ini": satu ayat deterministik per hari (indeks global dari
  * tanggal, tersebar dengan pengali prima), di-fetch dari endpoint
- * `/translation/aya/{key}/{sura}/{aya}` QuranEnc. Server Component.
+ * `/translation/aya/{key}/{sura}/{aya}` QuranEnc. Server Component yang
+ * menyiapkan data awal, lalu tampilan diserahkan ke client agar ayat
+ * yang sama bisa dihitung ulang dari paket offline saat mode pesawat.
  */
 export default async function VerseOfTheDay({
   locale,
-  strings,
 }: {
   locale: Locale;
-  strings: UIStrings;
 }) {
   // Tanggal hari ini adalah nilai runtime: await connection() dulu (di dalam
   // boundary <Suspense> halaman beranda) agar bacaan Date.now() terjadi saat
@@ -65,36 +64,21 @@ export default async function VerseOfTheDay({
   const textId = parseQuranTextId(cookieStore.get(QURAN_TEXT_COOKIE)?.value);
 
   return (
-    <section
-      aria-label={strings.verseOfDayTitle}
-      className="animate-fade-up mx-auto w-full max-w-6xl px-4 pb-14 sm:px-6"
-    >
-      <div className="rounded-3xl border border-green-900/10 bg-white p-6 shadow-sm sm:p-8 dark:border-white/10 dark:bg-neutral-900">
-        <p className="text-xs font-semibold tracking-widest text-green-700 uppercase dark:text-green-400">
-          {strings.verseOfDayTitle}
-        </p>
-        <p
-          className={`${QURAN_TEXT_FONTS[textId].className} ayat-text-sm mt-4 text-right leading-[2.1] text-green-950 antialiased dark:text-green-50`}
-          dir="rtl"
-          lang="ar"
-        >
-          {getAyatText(textId, nomorSurat, nomorAyat) ?? aya.arabic_text}
-        </p>
-        <p className="mt-4 leading-relaxed text-neutral-700 dark:text-neutral-200">
-          {aya.translation}
-        </p>
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-          <span className="text-sm font-semibold text-green-900 dark:text-green-200">
-            QS. {surat.namaLatin} ({nomorSurat}): {nomorAyat}
-          </span>
-          <Link
-            href={`/quran-apps/${nomorSurat}#ayat-${nomorAyat}`}
-            className="text-sm font-semibold text-green-700 transition-all duration-300 hover:-translate-x-0.5 hover:text-green-900 dark:text-green-300 dark:hover:text-green-100"
-          >
-            {strings.verseOfDayRead}
-          </Link>
-        </div>
-      </div>
-    </section>
+    <VerseOfTheDayClient
+      initialLocale={locale}
+      initial={{
+        nomorSurat,
+        nomorAyat,
+        namaLatin: surat.namaLatin,
+        translation: aya.translation,
+        arabicText: getAyatText(textId, nomorSurat, nomorAyat) ?? aya.arabic_text,
+        textId,
+      }}
+      fontClassNames={{
+        uthmani: QURAN_TEXT_FONTS.uthmani.className,
+        msi: QURAN_TEXT_FONTS.msi.className,
+        indopak: QURAN_TEXT_FONTS.indopak.className,
+      }}
+    />
   );
 }

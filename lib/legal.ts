@@ -27,7 +27,7 @@ export const LEGAL: Record<Locale, { privacy: LegalDocument; terms: LegalDocumen
     privacy: {
       eyebrow: "Privacy",
       title: "Privacy Policy",
-      effectiveDate: "Effective date: 29 December 2026",
+      effectiveDate: "Effective date: 31 December 2026",
       intro: [
         "This Privacy Policy explains what data the Qur'an Web app processes, why, where it is stored, how long it is kept, to whom it is sent, and how you can delete it. The app has no accounts, ads, analytics, or trackers. Some data stays in your browser on this device, and some is sent to other services only when you use a feature that needs it (for example searching for a city, using GPS, sending a verse correction, or reporting a tajwid color error). We do not claim that no data is processed at all.",
       ],
@@ -43,7 +43,9 @@ export const LEGAL: Record<Locale, { privacy: LegalDocument; terms: LegalDocumen
             "Verse bookmarks (`localStorage` key `quran-web:bookmarks`) — surah number, Latin surah name, verse number, a translation snippet of at most 180 characters, and the time the bookmark was created. Kept until you remove the bookmark or clear site data.",
             "Last read (`localStorage` key `quran-web:last-read`) — surah number, Latin surah name, verse number, and the time it was saved. It is saved only when you press the “Save last read” button, never automatically. Kept until you clear it (the remove button on the Last Read card) or clear site data.",
             "Saved location (`localStorage` key `quran-web:location`) — filled only when you choose a city manually or use GPS. For a manual city: coordinates (latitude/longitude), city name, country, country code, and source “manual”. For GPS: coordinates, place/city/region names, country, country code, and source “gps” when the names were obtained from BigDataCloud. The IP estimate and the default Jakarta location are never stored. Delete it with “Change location”, then “Remove city choice”, or by clearing site data.",
-            "Service worker cache (Cache Storage, current cache name `quran-app-v6`) — a copy of pages and app assets you have opened so the app can still open offline. QuranEnc data is fetched through the server, so this browser cache contains only pages and assets from this site. It is removed when you clear site data or unregister the service worker.",
+            "Service worker cache (Cache Storage, current shell cache name `quran-app-v7`) — a copy of pages and app assets you have opened so the app can still open offline. QuranEnc data is fetched through the server, so this browser cache contains only pages and assets from this site. It is removed when you clear site data or unregister the service worker.",
+            "Offline packages (Cache Storage, cache names `quran-pack-<package>-<version>`, for example `quran-pack-base-1.2.1`, plus temporary `quran-pack-<package>-staging-<version>` caches during a download) — optional packages you download yourself in the installed app's Settings (pressing a download button is the only way they are fetched; nothing is downloaded automatically). The basic package contains all pages, app files (JS/CSS) and fonts, tajwid data, and the active Qur'an text and translation, as JSON and page copies; optional packages contain other Qur'an texts and translations. Surah and juz pages are then rendered on your device from this stored JSON, including surahs you have never opened. When you download a newer version of a package, the old cache for that package is deleted only after the new download is complete; updating the app or its service worker never deletes package caches. Delete a package with its Delete button in Settings, or remove everything by clearing site data. When a download starts, the app also requests persistent storage (`navigator.storage.persist()`) so the browser is less likely to evict these packages automatically; the browser decides whether to grant it.",
+            "Offline package records (`localStorage` key `quran-web:offline-packs`, plus `quran-web:offline-manifest` for the last package list) — which packages are installed on this device, their version, size, and download time, and the text/translation bundled in the basic package. No personal data. Kept until you delete the package or clear site data.",
             "Backup file `.ldquran` — created only when you press the export button. It contains all app settings (including Qur'an text choice, reading tab, and tajwid setting), bookmarks, last read, and the saved location (chosen city or GPS result). The file is downloaded to the place you choose on your device (for example `quran-web-backup-YYYY-MM-DD.ldquran`) and is not uploaded to our servers. When you import it, the app reads the file in your browser and replaces all settings, bookmarks, last read, and saved location on this device.",
           ],
         },
@@ -87,6 +89,7 @@ export const LEGAL: Record<Locale, { privacy: LegalDocument; terms: LegalDocumen
             "Change language, translation, Qur'an text, font sizes, theme, and tajwid colors on the Settings page, and the reading tab (Surah/Juz) on the Read Qur'an page; all are stored only on your device.",
             "Remove bookmarks on the Bookmarks page. Remove last read with the remove button on the Last Read card. Remove the saved location with “Change location”, then “Remove city choice”.",
             "Clear all local data (localStorage, cookies, and Cache Storage) from your browser's site data settings. You can also unregister the service worker there.",
+            "Remove offline packages individually with the Delete buttons in Settings (installed app), or all of them by clearing site data.",
             "Revoke location or motion/orientation permission in your browser or device settings.",
             "Delete any exported `.ldquran` backup file from your device yourself.",
             "Data already sent to QuranEnc (verse correction), Open-Meteo (city search text), or BigDataCloud (GPS coordinates) cannot be deleted from your device; contact those services or the developer's email if needed.",
@@ -107,7 +110,7 @@ export const LEGAL: Record<Locale, { privacy: LegalDocument; terms: LegalDocumen
     terms: {
       eyebrow: "Terms",
       title: "Terms of Service",
-      effectiveDate: "Effective date: 29 December 2026",
+      effectiveDate: "Effective date: 31 December 2026",
       intro: [
         "By using Qur'an Web, you agree to these Terms. If you do not agree, do not use the app.",
       ],
@@ -122,6 +125,7 @@ export const LEGAL: Record<Locale, { privacy: LegalDocument; terms: LegalDocumen
         {
           heading: "2. Location and third-party services",
           paragraphs: [
+            "Offline packages are optional downloads that you start yourself in the installed app's Settings. They are stored only on your device; you are responsible for the storage space they use and may delete them at any time in Settings. Downloaded content remains subject to sections 2–3, and packages may need to be downloaded again after an app update or when you clear site data.",
             "Location features use the hosting provider's IP geolocation headers, browser GPS, the Open-Meteo Geocoding API (open-meteo.com) for city search, and the BigDataCloud reverse geocode service (bigdatacloud.net) for GPS place names. Open-Meteo and BigDataCloud process requests under their own terms and privacy policies. Translations come from the QuranEnc API; the Qur'an texts are bundled from their official sources (Uthmani Madinah/KFGQPC, Kemenag/LPMQ for MSI, QUL/Quran.com for IndoPak). The site is hosted on Vercel and Cloudflare Workers. See the Privacy Policy for details on what is processed.",
           ],
         },
@@ -159,7 +163,7 @@ export const LEGAL: Record<Locale, { privacy: LegalDocument; terms: LegalDocumen
     privacy: {
       eyebrow: "Privasi",
       title: "Kebijakan Privasi",
-      effectiveDate: "Tanggal berlaku: 29 Desember 2026",
+      effectiveDate: "Tanggal berlaku: 31 Desember 2026",
       intro: [
         "Kebijakan Privasi ini menjelaskan data apa yang diproses aplikasi Qur'an Web, untuk apa, di mana disimpan, berapa lama, dikirim ke siapa, dan cara menghapusnya. Aplikasi ini tidak punya akun, iklan, analitik, atau pelacak. Sebagian data hanya tersimpan di browser perangkatmu, dan sebagian dikirim ke layanan lain hanya saat kamu memakai fitur yang membutuhkannya (misalnya mencari kota, memakai GPS, mengirim koreksi ayat, atau melaporkan warna tajwid). Kami tidak mengklaim bahwa tidak ada data yang diproses sama sekali.",
       ],
@@ -175,7 +179,9 @@ export const LEGAL: Record<Locale, { privacy: LegalDocument; terms: LegalDocumen
             "Bookmark ayat (`localStorage` kunci `quran-web:bookmarks`) — nomor surat, nama surat Latin, nomor ayat, cuplikan terjemahan maksimal 180 karakter, dan waktu bookmark dibuat. Tetap tersimpan sampai kamu menghapus bookmark atau data situs.",
             "Terakhir dibaca (`localStorage` kunci `quran-web:last-read`) — nomor surat, nama surat Latin, nomor ayat, dan waktu penyimpanan. Hanya disimpan saat kamu menekan tombol “Simpan terakhir baca”, tidak pernah otomatis. Tetap tersimpan sampai kamu menghapusnya (tombol hapus di kartu Terakhir Dibaca) atau menghapus data situs.",
             "Lokasi tersimpan (`localStorage` kunci `quran-web:location`) — hanya diisi saat kamu memilih kota manual atau memakai GPS. Untuk kota manual: koordinat (lintang/bujur), nama kota, negara, kode negara, dan sumber “manual”. Untuk GPS: koordinat, nama tempat/kota/daerah, negara, kode negara, dan sumber “gps” bila nama didapat dari BigDataCloud. Lokasi dari IP dan lokasi default Jakarta tidak pernah disimpan. Hapus lewat “Ganti lokasi”, lalu “Hapus pilihan kota”, atau dengan menghapus data situs.",
-            "Cache service worker (Cache Storage, nama cache saat ini `quran-app-v6`) — salinan halaman dan aset aplikasi yang pernah kamu buka agar aplikasi tetap bisa dibuka saat offline. Data QuranEnc diambil lewat server, jadi cache browser ini hanya berisi halaman dan aset dari situs ini. Terhapus saat kamu menghapus data situs atau melepas service worker.",
+            "Cache service worker (Cache Storage, nama cache shell saat ini `quran-app-v7`) — salinan halaman dan aset aplikasi yang pernah kamu buka agar aplikasi tetap bisa dibuka saat offline. Data QuranEnc diambil lewat server, jadi cache browser ini hanya berisi halaman dan aset dari situs ini. Terhapus saat kamu menghapus data situs atau melepas service worker.",
+            "Paket offline (Cache Storage, nama cache `quran-pack-<paket>-<versi>`, contoh `quran-pack-base-1.2.1`, plus cache sementara `quran-pack-<paket>-staging-<versi>` saat unduhan berlangsung) — paket opsional yang kamu unduh sendiri di Pengaturan aplikasi terpasang (hanya diambil saat kamu menekan tombol unduh; tidak ada unduhan otomatis). Paket dasar berisi semua halaman, file aplikasi (JS/CSS) dan font, data tajwid, serta teks Al-Qur'an dan terjemahan yang aktif, sebagai JSON dan salinan halaman; paket opsional berisi teks Al-Qur'an dan terjemahan lain. Halaman surat dan juz lalu dirender di perangkatmu dari JSON tersimpan ini, termasuk surat yang belum pernah kamu buka. Saat kamu mengunduh versi baru satu paket, cache lama paket itu baru dihapus setelah unduhan baru lengkap; pembaruan aplikasi atau service worker tidak pernah menghapus cache paket. Hapus paket lewat tombol Hapus di Pengaturan, atau hapus semuanya dengan menghapus data situs. Saat unduhan dimulai, aplikasi juga meminta penyimpanan persisten (`navigator.storage.persist()`) agar browser tidak mudah menghapus paket ini otomatis; keputusan pemberian ada pada browser.",
+            "Catatan paket offline (`localStorage` kunci `quran-web:offline-packs`, plus `quran-web:offline-manifest` untuk daftar paket terakhir) — paket mana yang terpasang di perangkat ini, versi, ukuran, dan waktu unduhnya, serta teks/terjemahan yang terbundel di paket dasar. Tanpa data pribadi. Tetap tersimpan sampai kamu menghapus paket atau menghapus data situs.",
             "File cadangan `.ldquran` — hanya dibuat saat kamu menekan tombol ekspor. Isinya semua pengaturan (termasuk pilihan teks Al-Qur'an, tab baca, dan pengaturan tajwid), bookmark, terakhir dibaca, dan lokasi tersimpan (kota pilihan atau hasil GPS). File diunduh ke tempat yang kamu pilih di perangkatmu (contoh nama: `quran-web-backup-YYYY-MM-DD.ldquran`) dan tidak diunggah ke server kami. Saat diimpor, aplikasi membaca file itu di browser lalu mengganti semua pengaturan, bookmark, terakhir dibaca, dan lokasi tersimpan di perangkat ini.",
           ],
         },
@@ -219,6 +225,7 @@ export const LEGAL: Record<Locale, { privacy: LegalDocument; terms: LegalDocumen
             "Ubah bahasa, terjemahan, teks Al-Qur'an, ukuran teks, tema, dan tajwid warna di halaman Pengaturan, serta tab baca (Surah/Juz) di halaman Baca Qur'an; semuanya hanya tersimpan di perangkatmu.",
             "Hapus bookmark di halaman Bookmark. Hapus terakhir dibaca lewat tombol hapus di kartu Terakhir Dibaca. Hapus lokasi tersimpan lewat “Ganti lokasi”, lalu “Hapus pilihan kota”.",
             "Hapus semua data lokal (localStorage, cookie, dan Cache Storage) lewat pengaturan data situs di browser. Kamu juga bisa melepas service worker di sana.",
+            "Hapus paket offline satu per satu lewat tombol Hapus di Pengaturan (aplikasi terpasang), atau semuanya dengan menghapus data situs.",
             "Cabut izin lokasi atau sensor gerakan/arah di pengaturan browser atau perangkat.",
             "Hapus sendiri file cadangan `.ldquran` yang sudah diekspor dari perangkatmu.",
             "Data yang sudah terkirim ke QuranEnc (koreksi ayat), Open-Meteo (teks pencarian kota), atau BigDataCloud (koordinat GPS) tidak bisa dihapus dari perangkatmu; hubungi layanan tersebut atau email pengembang bila perlu.",
@@ -239,7 +246,7 @@ export const LEGAL: Record<Locale, { privacy: LegalDocument; terms: LegalDocumen
     terms: {
       eyebrow: "Ketentuan",
       title: "Ketentuan Layanan",
-      effectiveDate: "Tanggal berlaku: 29 Desember 2026",
+      effectiveDate: "Tanggal berlaku: 31 Desember 2026",
       intro: [
         "Dengan memakai Qur'an Web, kamu setuju dengan Ketentuan ini. Jika tidak setuju, jangan gunakan aplikasi.",
       ],
@@ -254,6 +261,7 @@ export const LEGAL: Record<Locale, { privacy: LegalDocument; terms: LegalDocumen
         {
           heading: "2. Lokasi dan layanan pihak ketiga",
           paragraphs: [
+            "Paket offline adalah unduhan opsional yang kamu mulai sendiri di Pengaturan aplikasi terpasang. Paket hanya tersimpan di perangkatmu; ruang penyimpanan yang dipakai adalah tanggung jawabmu dan paket bisa dihapus kapan saja di Pengaturan. Konten yang diunduh tetap tunduk pada bagian 2–3, dan paket mungkin perlu diunduh ulang setelah pembaruan aplikasi atau setelah kamu menghapus data situs.",
             "Fitur lokasi memakai header geolokasi IP dari hosting, GPS browser, Open-Meteo Geocoding API (open-meteo.com) untuk pencarian kota, dan layanan reverse geocode BigDataCloud (bigdatacloud.net) untuk nama tempat GPS. Open-Meteo dan BigDataCloud memproses permintaan sesuai ketentuan dan kebijakan privasinya masing-masing. Terjemahan berasal dari API QuranEnc; teks Al-Qur'an dibundel dari sumber resminya (Utsmani Madinah/KFGQPC, Kemenag/LPMQ untuk MSI, QUL/Quran.com untuk IndoPak). Situs di-hosting di Vercel dan Cloudflare Workers. Lihat Kebijakan Privasi untuk rincian data yang diproses.",
           ],
         },
@@ -291,7 +299,7 @@ export const LEGAL: Record<Locale, { privacy: LegalDocument; terms: LegalDocumen
     privacy: {
       eyebrow: "プライバシー",
       title: "プライバシーポリシー",
-      effectiveDate: "施行日: 2026年12月29日",
+      effectiveDate: "施行日: 2026年12月31日",
       intro: [
         "このプライバシーポリシーは、Qur'an Web アプリがどのようなデータを、どのような目的で処理し、どこに保存し、いつまで保持し、誰に送信し、どう削除できるかを説明します。アカウント、広告、解析ツール、トラッカーはありません。一部のデータはこの端末のブラウザ内に残り、一部は必要な機能を使ったときだけ他のサービスに送信されます（都市検索、GPS、節の修正の送信、タジュウィードの色の報告など）。一切のデータを処理しないとは主張しません。",
       ],
@@ -307,7 +315,9 @@ export const LEGAL: Record<Locale, { privacy: LegalDocument; terms: LegalDocumen
             "節のブックマーク（`localStorage` キー `quran-web:bookmarks`）— スーラ番号、スーラのラテン名、節番号、最大180文字の翻訳抜粋、ブックマークを作成した時刻。ブックマークを外すかサイトデータを消去するまで保持されます。",
             "最後に読んだ箇所（`localStorage` キー `quran-web:last-read`）— スーラ番号、スーラのラテン名、節番号、保存時刻。「最後に読んだ箇所に保存」ボタンを押したときだけ保存され、自動保存はしません。削除する（「最後に読んだ箇所」カードの削除ボタン）かサイトデータを消去するまで保持されます。",
             "保存した場所（`localStorage` キー `quran-web:location`）— 都市を手動で選んだとき、または GPS を使ったときだけ保存されます。手動の都市の場合: 座標（緯度・経度）、都市名、国、国コード、取得元「manual」。GPS の場合: 座標、地名・都市・地域名、国、国コード、BigDataCloud から取得できた場合は取得元「gps」。IP からの推定とデフォルトのジャカルタの位置は保存されません。「場所を変更」から「都市の選択を削除」を選ぶか、サイトデータを消去してください。",
-            "サービスワーカーのキャッシュ（Cache Storage、現在のキャッシュ名 `quran-app-v6`）— オフラインでもアプリを開けるように、閲覧したページとアプリの資産のコピーを保存します。QuranEnc のデータはサーバー経由で取得するため、このブラウザキャッシュにはこのサイトのページと資産のみが入ります。サイトデータの消去またはサービスワーカーの解除で削除されます。",
+            "サービスワーカーのキャッシュ（Cache Storage、現在のシェルキャッシュ名 `quran-app-v7`）— オフラインでもアプリを開けるように、閲覧したページとアプリの資産のコピーを保存します。QuranEnc のデータはサーバー経由で取得するため、このブラウザキャッシュにはこのサイトのページと資産のみが入ります。サイトデータの消去またはサービスワーカーの解除で削除されます。",
+            "オフラインパッケージ（Cache Storage、キャッシュ名 `quran-pack-<パッケージ>-<バージョン>`、例: `quran-pack-base-1.2.1`、ダウンロード中の一時キャッシュ `quran-pack-<パッケージ>-staging-<バージョン>` を含む）— インストール済みアプリの設定でご自身がダウンロードする任意のパッケージです（ダウンロードボタンで取得されるときだけ取得され、自動でダウンロードされることはありません）。基本パッケージには全ページ、アプリのファイル（JS/CSS）とフォント、タジュウィードのデータ、アクティブなクルアーン本文と翻訳が JSON とページのコピーとして含まれ、任意パッケージには他のクルアーン本文と翻訳が含まれます。スーラとジュズのページは、その後、開いたことのないスーラも含め、この保存された JSON から端末上で描画されます。パッケージの新しいバージョンをダウンロードしても、古いキャッシュは新しいダウンロードが完了してからだけ削除されます。アプリやサービスワーカーの更新でパッケージキャッシュが削除されることはありません。パッケージは設定の削除ボタンで削除するか、サイトデータを消去してすべて削除できます。ダウンロードが始まると、アプリは永続ストレージも要求します（`navigator.storage.persist()`）。これによりブラウザがパッケージを自動で削除しにくくなりますが、許可はブラウザが判断します。",
+            "オフラインパッケージの記録（`localStorage` キー `quran-web:offline-packs`、および最後のパッケージ一覧用の `quran-web:offline-manifest`）— この端末にインストールされているパッケージ、そのバージョン、サイズ、ダウンロード時刻、基本パッケージに含まれる本文／翻訳。個人データはありません。パッケージを削除するかサイトデータを消去するまで保持されます。",
             "バックアップファイル `.ldquran` — エクスポートボタンを押したときだけ作成されます。内容はすべての設定（クルアーン本文の選択、読むタブ、タジュウィード設定を含む）、ブックマーク、最後に読んだ箇所、保存した場所（選択した都市または GPS の結果）です。ファイルは端末内の選択した場所にダウンロードされ（ファイル名の例: `quran-web-backup-YYYY-MM-DD.ldquran`）、当方のサーバーにはアップロードされません。インポートすると、アプリはブラウザ内でファイルを読み込み、この端末のすべての設定・ブックマーク・最後に読んだ箇所・保存した場所を置き換えます。",
           ],
         },
@@ -351,6 +361,7 @@ export const LEGAL: Record<Locale, { privacy: LegalDocument; terms: LegalDocumen
             "言語、翻訳、クルアーン本文、文字サイズ、テーマ、タジュウィードの色付けは設定ページで、読むタブ（スーラ／ジュズ）は「クルアーンを読む」ページで変更できます。いずれも端末にのみ保存されます。",
             "ブックマークはブックマークページで削除できます。最後に読んだ箇所は「最後に読んだ箇所」カードの削除ボタンで削除できます。保存した場所は「場所を変更」から「都市の選択を削除」で削除できます。",
             "すべてのローカルデータ（localStorage、Cookie、Cache Storage）はブラウザのサイトデータ設定から消去できます。サービスワーカーもそこで解除できます。",
+            "オフラインパッケージは設定（インストール済みアプリ）の削除ボタンで個別に削除するか、サイトデータを消去してすべて削除できます。",
             "位置情報やモーション/向きセンサーの許可は、ブラウザまたは端末の設定で取り消せます。",
             "エクスポートした `.ldquran` バックアップファイルは、端末からご自身で削除してください。",
             "QuranEnc（節の修正）、Open-Meteo（都市検索の文字列）、BigDataCloud（GPS 座標）へ既に送信されたデータは、端末からは削除できません。必要に応じて各サービスまたは開発者のメールまでご連絡ください。",
@@ -371,7 +382,7 @@ export const LEGAL: Record<Locale, { privacy: LegalDocument; terms: LegalDocumen
     terms: {
       eyebrow: "利用規約",
       title: "利用規約",
-      effectiveDate: "施行日: 2026年12月29日",
+      effectiveDate: "施行日: 2026年12月31日",
       intro: [
         "Qur'an Web を利用すると、本規約に同意したものとみなされます。同意できない場合は利用しないでください。",
       ],
@@ -386,6 +397,7 @@ export const LEGAL: Record<Locale, { privacy: LegalDocument; terms: LegalDocumen
         {
           heading: "2. 位置情報と第三者サービス",
           paragraphs: [
+            "オフラインパッケージは、インストール済みアプリの設定でご自身が開始する任意のダウンロードです。端末にのみ保存され、使用するストレージ容量はあなたの責任であり、設定からいつでも削除できます。ダウンロードしたコンテンツも第2〜3項の適用を受け、アプリの更新後やサイトデータを消去した後は再ダウンロードが必要な場合があります。",
             "位置情報機能は、ホスティング事業者の IP 位置情報ヘッダー、ブラウザの GPS、都市検索の Open-Meteo Geocoding API（open-meteo.com）、GPS の地名用の BigDataCloud 逆ジオコーディングサービス（bigdatacloud.net）を使います。Open-Meteo と BigDataCloud は独自の利用規約とプライバシーポリシーに従ってリクエストを処理します。翻訳は QuranEnc API から取得し、クルアーン本文は各公式出典（ウスマーニー・マディーナ/KFGQPC、MSI は Kemenag/LPMQ、インドパークは QUL/Quran.com）から同梱しています。サイトは Vercel と Cloudflare Workers でホストされます。処理されるデータの詳細はプライバシーポリシーを参照してください。",
           ],
         },

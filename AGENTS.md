@@ -37,7 +37,6 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 ### Endpoint tersedia tapi BELUM dipakai (bahan fitur baru, dari openapi.json)
 
-- `GET /translations/languages` · `/isocodes` · `/locales` · `/translations/list/{iso}?localization={ui}` · `/updates?key=` · `/versions/{from}` — katalog 78 terjemahan/58 bahasa (klaim portal), versi & tanggal update. **DIPUTUSKAN TIDAK DIKERJAKAN (2026-12-27)** — perluas bahasa terjemahan ditolak pemilik; jangan kerjakan kecuali diminta lagi.
 - `GET /translations/sowar_locales` — ISO nama sura yang tersedia (selain id/ar).
 - Audio per-ayat: `https://d.quranenc.com/data/audio/{key}/{sura:03}{aya:03}.mp3` — **DIPUTUSKAN TIDAK DIKERJAKAN (2026-12-27)** oleh pemilik. Catatan teknis tetap berlaku bila dibuka lagi: hanya key tertentu (`english_rwwad`, dll; field `audio_path`), `indonesian_affairs` → 404 (terverifikasi).
 - Layanan lain di portal yang sama (belum dipakai): `hadeethenc.com/api/v1` (hadits), `mcp.islamiccontent.org`, SDK `islamic-content-sdk`.
@@ -59,16 +58,6 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - **Backup `.ldquran`** (`lib/backup.ts` + `components/settings/data-backup.tsx`, tampil di `/settings` bagian "Cadangkan & Pindahkan Data" dengan anchor `id="backup"`, dan diumumkan lewat banner info di beranda `Hero` yang menaut ke `/settings#backup` — string `homeBackupTitle/homeBackupDesc/homeBackupCta`): format JSON `{ format:"ldquran", version:1, app:"quran-web-app", exportedAt, data:{ settings, bookmarks, lastRead, location } }` — nama file `quran-web-backup-YYYY-MM-DD.ldquran`, MIME `application/json`. Menyertakan SEMUA data lokal: `quran-web:settings` (`fontScale`, `ayatFontScale`, `translationKey`, `locale`, `theme`), `quran-web:bookmarks`, `quran-web:last-read`, dan `quran-web:location` (kota pilihan/GPS; backup lama tanpa `location` tetap bisa diimpor sebagai `null`). Export = Blob download; import = `<input type="file" accept=".ldquran,application/json">`, validasi ketat (`parseBackup`: magic/version/tipe tiap field, versi lebih baru → error khusus), lalu `applyBackup` mengganti data lokal, menulis cookie `quran-locale` & `quran-translation`, memicu event, dan `router.refresh()`. Konstanta kunci storage: `SETTINGS_STORAGE_KEY`, `BOOKMARKS_STORAGE_KEY`, `LAST_READ_STORAGE_KEY`, `LOCATION_STORAGE_KEY`. Status notifikasi data-backup disimpan sebagai kode (`exported`/`imported`/`invalid`/`version`), BUKAN string terjemahan yang sudah di-resolve, agar pesan ikut berganti bahasa saat import mengganti locale aktif (bug fix 2026-12-27).
 - **Tailwind CSS 4.3.5+** wajib (minimal > 4.1.18): `@tailwindcss/node` versi lama memanggil `module.register()` yang memicu Node `DEP0205 DeprecationWarning` saat build/dev. Setelah update ke 4.3.5 warning hilang (terverifikasi `NODE_OPTIONS=--trace-deprecation pnpm build` → 0 kemunculan). Jangan turunkan ke 4.1.x.
 - Env var **tidak dipakai kode mana pun**. `.env` lama berisi `API_SURAT=https://equran.id/api/v2/surat` (peninggalan sebelum QuranEnc) — abaikan/hapus lokal, jangan dijadikan sumber.
-
-### Fitur (disetujui & dikerjakan 2026-12-27, kecuali yang ditandai dilewati)
-
-1. ✅ **Bagikan/salin ayat + bookmark ayat** — `components/quran/ayat-actions.tsx` (clipboard/`navigator.share` ke `#ayat-N`, bookmark `localStorage` via `lib/quran/bookmarks.ts`); daftar bookmark tampil di beranda (`components/quran/bookmarks-card.tsx`, hanya muncul bila ada bookmark).
-2. ✅ **Cari sura + lompat ke ayat** — pencarian server-side `?q=` di daftar sura (nama Latin/Arab/nomor; `Pagination` mempertahankan `q`); `components/quran/jump-to-ayat.tsx` di halaman sura.
-3. ✅ **Ayat Hari Ini** — `components/homepage/verse-of-the-day.tsx` memakai `getAyaTranslation`.
-4. ❌ Audio per-ayat — **ditolak pemilik, jangan dikerjakan** kecuali diminta lagi.
-5. ❌ Perluas bahasa terjemahan — **ditolak pemilik, jangan dikerjakan** kecuali diminta lagi.
-6. ✅ **Dua form umpan balik** — (a) koreksi terjemahan per ayat dikirim **langsung ke QuranEnc** (`POST /translations/note`, Server Action `lib/quran/note-action.ts`); (b) saran untuk website ini ke pengembang di **novalsofyan.business@gmail.com** di halaman About (`components/feedback/website-feedback-form.tsx`) — lewat `mailto:` karena repo tidak punya kredensial email server (SMTP/Resend) dan Workers tidak bisa SMTP; tidak ada yang terkirim sebelum pengguna menekan kirim di aplikasi emailnya.
-7. **Bagian Hadits dari portal yang sama** — layanan `hadeethenc.com/api/v1` (kategori → daftar → detail hadits+penjelasan) sebagai `lib/hadith/api.ts` terpisah, meniru pola `lib/quran/`. Ini fitur terbesar; kerjakan terakhir (belum disetujui).
 
 ### Model branch: `main` ↔ `cloudflare` (WAJIB mirror)
 

@@ -49,6 +49,22 @@ export function isChangelogTag(value: string | undefined): value is ChangelogTag
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: "offline-packs-2026-12-31",
+    version: "1.2.1",
+    date: "2026-12-31",
+    tag: "feature",
+    title: {
+      en: "Offline packages in the installed app",
+      id: "Paket offline di aplikasi terpasang",
+      ja: "インストール済みアプリのオフラインパッケージ",
+    },
+    description: {
+      en: "In the installed app (Settings), you can now download a basic package (all pages, app files and fonts, tajwid data, the active Qur'an text and translation) and optional packages for other texts and translations — each with its size, progress, cancel, delete, and retry, plus a “Download all” button and an update button when a new version is available. After downloading, every surah and juz can be opened without internet, even ones never opened before. Page titles and all texts now follow your language even offline. The Privacy Policy has been updated.",
+      id: "Di aplikasi terpasang (Pengaturan), sekarang kamu bisa mengunduh paket dasar (semua halaman, file aplikasi dan font, data tajwid, teks Al-Qur'an dan terjemahan yang aktif) dan paket opsional untuk teks dan terjemahan lain — masing-masing dengan ukuran, progress, batal, hapus, coba ulang, plus tombol “Unduh semua” dan tombol perbarui bila ada versi baru. Setelah diunduh, semua surat dan juz bisa dibuka tanpa internet, termasuk yang belum pernah dibuka. Judul tab dan semua teks kini mengikuti bahasamu bahkan saat offline. Kebijakan Privasi sudah diperbarui.",
+      ja: "インストール済みアプリ（設定）で、基本パッケージ（全ページ、アプリファイルとフォント、タジュウィードのデータ、アクティブなクルアーン本文と翻訳）と、他の本文・翻訳向けの任意パッケージをダウンロードできるようになりました。各パッケージにはサイズ、進行状況、キャンセル、削除、再試行があり、「すべてダウンロード」ボタンと新しいバージョンがあるときの更新ボタンも付いています。ダウンロード後は、まだ開いたことのないスーラやジュズも含め、すべてのスーラとジュズをインターネットなしで開けます。ページのタイトルとすべてのテキストがオフラインでもあなたの言語に従うようになりました。プライバシーポリシーも更新されています。",
+    },
+  },
+  {
     id: "search-bookmarks-juz-texts-2026-12-29",
     version: "1.2",
     date: "2026-12-29",

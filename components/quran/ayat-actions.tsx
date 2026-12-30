@@ -15,6 +15,7 @@ import {
 } from "@/lib/quran/last-read";
 import { dictionaries } from "@/lib/i18n/dictionaries";
 import { useLocale } from "@/lib/i18n/client";
+import { useOnline } from "@/lib/offline/client";
 
 interface AyatActionsProps {
   nomorSurat: number;
@@ -51,6 +52,7 @@ export default function AyatActions({
 }: AyatActionsProps) {
   const locale = useLocale();
   const strings = dictionaries[locale];
+  const online = useOnline();
   const [bookmarked, setBookmarked] = useState(false);
   const [copied, setCopied] = useState(false);
   const [isLastRead, setIsLastRead] = useState(false);
@@ -222,7 +224,16 @@ export default function AyatActions({
         )}
       </div>
 
-      {showCorrection && (
+      {showCorrection && !online && (
+        <p
+          role="alert"
+          className="mt-4 rounded-2xl bg-amber-50 p-4 text-sm leading-relaxed text-amber-900 dark:bg-amber-950/40 dark:text-amber-100"
+        >
+          {strings.needsInternet}
+        </p>
+      )}
+
+      {showCorrection && online && (
         <form action={noteAction} className="mt-4 rounded-2xl bg-green-50 p-4 dark:bg-neutral-800">
           <input type="hidden" name="translation_key" value={translationKey} />
           <input type="hidden" name="sura" value={nomorSurat} />
