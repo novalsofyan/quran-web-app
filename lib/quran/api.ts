@@ -27,8 +27,39 @@ import type {
 // Hanya boleh di-import dari Server Component / generate* functions.
 const API_BASE = "https://quranenc.com/api/v1";
 
+/**
+ * Fetch dengan retry untuk kegagalan jaringan sementara & 5xx (backoff
+ * eksponensial). Build Vercel pernah gagal `fetch failed` saat ratusan
+ * request prerender berjalan paralel ke QuranEnc — retry + pembatasan
+ * konkurensi pemanggilnya membuat build jauh lebih tahan.
+ */
+async function fetchWithRetry(url: string, attempts = 3): Promise<Response> {
+  let lastError: unknown;
+  for (let attempt = 0; attempt < attempts; attempt++) {
+    try {
+      const res = await fetch(url);
+      if (res.status >= 500 && attempt < attempts - 1) {
+        await new Promise((resolve) =>
+          setTimeout(resolve, 300 * 2 ** attempt),
+        );
+        continue;
+      }
+      return res;
+    } catch (error) {
+      lastError = error;
+      if (attempt === attempts - 1) throw error;
+      await new Promise((resolve) =>
+        setTimeout(resolve, 300 * 2 ** attempt),
+      );
+    }
+  }
+  throw lastError instanceof Error
+    ? lastError
+    : new Error(`Gagal fetch ${url}`);
+}
+
 async function fetchJson<T>(url: string): Promise<T> {
-  const res = await fetch(url);
+  const res = await fetchWithRetry(url);
   if (!res.ok) throw new Error(`Gagal fetch ${url}: HTTP ${res.status}`);
   return (await res.json()) as T;
 }
@@ -79,7 +110,7 @@ export async function getSuraTranslation(
   cacheLife("weeks");
 
   const url = `${API_BASE}/translation/sura/${translationKey}/${nomorSurat}`;
-  const res = await fetch(url);
+  const res = await fetchWithRetry(url);
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`Gagal fetch ${url}: HTTP ${res.status}`);
 
@@ -97,7 +128,7 @@ export async function getAyaTranslation(
   cacheLife("weeks");
 
   const url = `${API_BASE}/translation/aya/${translationKey}/${nomorSurat}/${nomorAyat}`;
-  const res = await fetch(url);
+  const res = await fetchWithRetry(url);
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`Gagal fetch ${url}: HTTP ${res.status}`);
 
@@ -166,11 +197,20 @@ export async function getOfflineTranslationPack(
   "use cache";
   cacheLife("weeks");
 
-  const perSurah = await Promise.all(
-    Array.from({ length: 114 }, (_, i) =>
-      getSuraTranslation(translationKey, i + 1),
-    ),
-  );
+  // Batasi konkurensi (jangan 114 fetch sekaligus): build di mesin
+  // kecil (mis. Vercel 1 worker) pernah gagal `fetch failed` karena
+  // ratusan request paralel ke QuranEnc.
+  const CHUNK_SIZE = 8;
+  const perSurah: Array<Awaited<ReturnType<typeof getSuraTranslation>>> = [];
+  for (let start = 0; start < 114; start += CHUNK_SIZE) {
+    const chunk = await Promise.all(
+      Array.from(
+        { length: Math.min(CHUNK_SIZE, 114 - start) },
+        (_, i) => getSuraTranslation(translationKey, start + i + 1),
+      ),
+    );
+    perSurah.push(...chunk);
+  }
   return perSurah.map((rows) =>
     (rows ?? []).map(
       (row) => [row.translation, row.footnotes] as [string, string],
