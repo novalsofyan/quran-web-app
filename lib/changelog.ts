@@ -50,18 +50,18 @@ export function isChangelogTag(value: string | undefined): value is ChangelogTag
 export const CHANGELOG: ChangelogEntry[] = [
   {
     id: "offline-packs-groups-2026-12-31",
-    version: "1.2.2",
+    version: "1.2.3",
     date: "2026-12-31",
     tag: "ui",
     title: {
-      en: "Tidier offline downloads",
-      id: "Unduhan offline lebih rapi",
-      ja: "オフラインのダウンロードがすっきり",
+      en: "Offline packages: grouped, faster, always up to date",
+      id: "Paket offline: berkelompok, lebih cepat, selalu terbaru",
+      ja: "オフラインパッケージ：グループ化、高速化、常に最新",
     },
     description: {
-      en: "In Settings, optional offline packages are now grouped — Qur'an texts, translations by language, and others — and collapsed by default. Tap a group to open it.",
-      id: "Di Pengaturan, paket offline tambahan sekarang dikelompokkan — teks Al-Qur'an, terjemahan per bahasa, dan lainnya — dan terlipat secara default. Ketuk grup untuk membukanya.",
-      ja: "設定で、追加のオフラインパッケージがグループ化され（クルアーン本文、言語別の翻訳、その他）、既定で折りたたまれました。グループをタップすると開きます。",
+      en: "Optional offline packages in Settings are now grouped (Qur'an texts, translations by language, others) and collapsed by default. Downloads run faster in parallel without re-downloading cached app files, the active text/translation from the basic package counts as downloaded, and only changed packages are marked for update with one “Update all” button.",
+      id: "Paket offline tambahan di Pengaturan sekarang berkelompok (teks Al-Qur'an, terjemahan per bahasa, lainnya) dan terlipat secara default. Unduhan berjalan paralel lebih cepat tanpa mengunduh ulang file aplikasi yang sudah ter-cache, teks/terjemahan aktif dari paket dasar dihitung sudah terunduh, dan hanya paket yang berubah yang ditandai untuk diperbarui lewat satu tombol “Perbarui semua”.",
+      ja: "設定の追加オフラインパッケージはグループ化され（クルアーン本文、言語別の翻訳、その他）、既定で折りたたまれました。ダウンロードは並行処理で高速化され、キャッシュ済みのアプリファイルは再取得せず、基本パッケージのアクティブな本文／翻訳はダウンロード済みとして扱われ、変更があったパッケージだけが「すべて更新」ボタンで更新対象になります。",
     },
   },
   {

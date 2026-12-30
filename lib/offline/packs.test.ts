@@ -6,7 +6,9 @@ import {
   compareVersions,
   extractAssetUrls,
   extractCssAssetUrls,
+  fnv1aHash,
   formatBytes,
+  hashJson,
   getAvailableTextIds,
   getAvailableTranslationKeys,
   isPackOutdated,
@@ -23,31 +25,60 @@ import {
 describe("paket offline", () => {
   it("cache names are versioned per pack and staging is distinct", () => {
     assert.equal(
-      packCacheName(textPackId("uthmani"), "1.2.2"),
-      "quran-pack-text-uthmani-1.2.2",
+      packCacheName(textPackId("uthmani"), "1.2.3"),
+      "quran-pack-text-uthmani-1.2.3",
     );
     assert.equal(
-      packStagingCacheName(translationPackId("english_saheeh"), "1.2.2"),
-      "quran-pack-translation-english-saheeh-staging-1.2.2",
+      packStagingCacheName(translationPackId("english_saheeh"), "1.2.3"),
+      "quran-pack-translation-english-saheeh-staging-1.2.3",
     );
     assert.ok(
-      packCacheName("base", "1.2.2").startsWith(packCachePrefix("base")),
+      packCacheName("base", "1.2.3").startsWith(packCachePrefix("base")),
     );
   });
 
   it("compares versions numerically per segment", () => {
     assert.ok(compareVersions("1.2.1", "1.2.0") > 0);
     assert.ok(compareVersions("1.10.0", "1.2.9") > 0);
-    assert.equal(compareVersions(APP_VERSION, "1.2.2"), 0);
+    assert.equal(compareVersions(APP_VERSION, "1.2.3"), 0);
+  });
+
+  it("marks outdated by content hash for data packs, by version for base", () => {
+    const record = { version: "abc123", bytes: 1, downloadedAt: "" };
     assert.equal(
-      isPackOutdated({ version: "1.2.1", bytes: 1, downloadedAt: "" }, "1.2.2"),
+      isPackOutdated(record, { manifestVersion: "1.2.3", packHash: "def456" }),
       true,
     );
     assert.equal(
-      isPackOutdated({ version: "1.2.2", bytes: 1, downloadedAt: "" }, "1.2.2"),
+      isPackOutdated(record, { manifestVersion: "1.2.3", packHash: "abc123" }),
       false,
     );
-    assert.equal(isPackOutdated(undefined, "1.2.2"), false);
+    assert.equal(
+      isPackOutdated(undefined, { manifestVersion: "1.2.3", packHash: "abc123" }),
+      false,
+    );
+    assert.equal(
+      isPackOutdated(
+        { version: "1.2.2", bytes: 1, downloadedAt: "" },
+        { manifestVersion: "1.2.3" },
+      ),
+      true,
+    );
+    assert.equal(
+      isPackOutdated(
+        { version: "1.2.3", bytes: 1, downloadedAt: "" },
+        { manifestVersion: "1.2.3" },
+      ),
+      false,
+    );
+  });
+
+  it("hashes content deterministically", () => {
+    const a = new TextEncoder().encode('{"1":["a"]}');
+    const b = new TextEncoder().encode('{"1":["b"]}');
+    assert.equal(fnv1aHash(a), fnv1aHash(new TextEncoder().encode('{"1":["a"]}')));
+    assert.notEqual(fnv1aHash(a), fnv1aHash(b));
+    assert.equal(hashJson({ "1": ["a"] }), fnv1aHash(a));
   });
 
   it("availability unions standalone packs with the base bundle", () => {

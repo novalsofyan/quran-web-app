@@ -5,6 +5,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { dictionaries } from "@/lib/i18n/dictionaries";
 import { useLocale } from "@/lib/i18n/client";
+import { useOnline } from "@/lib/offline/client";
+import type { ReactNode, MouseEventHandler } from "react";
 import ThemeToggle from "./theme-toggle";
 
 function isActive(pathname: string, href: string): boolean {
@@ -79,12 +81,63 @@ function NavIcon({ name }: { name: NavIconName }) {
   );
 }
 
+
+/**
+ * Tautan menu: <Link> client saat online; anchor biasa saat offline.
+ * Navigasi client App Router butuh payload RSC dari server — offline
+ * payload itu tidak bisa dipasok dokumen HTML ter-cache secara andal,
+ * sedangkan muat dokumen dari cache service worker selalu bekerja.
+ */
+function NavLink({
+  href,
+  offline,
+  className,
+  onClick,
+  ariaCurrent,
+  ariaLabel,
+  children,
+}: {
+  href: string;
+  offline: boolean;
+  className?: string;
+  onClick?: MouseEventHandler<HTMLAnchorElement>;
+  ariaCurrent?: "page" | undefined;
+  ariaLabel?: string;
+  children: ReactNode;
+}) {
+  if (offline) {
+    return (
+      <a
+        href={href}
+        className={className}
+        onClick={onClick}
+        aria-current={ariaCurrent}
+        aria-label={ariaLabel}
+      >
+        {children}
+      </a>
+    );
+  }
+  return (
+    <Link
+      href={href}
+      className={className}
+      onClick={onClick}
+      aria-current={ariaCurrent}
+      aria-label={ariaLabel}
+    >
+      {children}
+    </Link>
+  );
+}
+
 export default function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isMoreOpen, setIsMoreOpen] = useState(false);
   const moreRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
   const strings = dictionaries[useLocale()];
+  const offline = !useOnline();
 
   const primaryLinks: { label: string; href: string; icon: NavIconName }[] = [
     { label: strings.navHome, href: "/", icon: "home" },
@@ -166,10 +219,11 @@ export default function Navbar() {
           aria-label="Navigasi utama"
           className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-4 sm:px-6"
         >
-          <Link
+          <NavLink
             href="/"
+            offline={offline}
             className="group flex items-center gap-3"
-            aria-label="Qur'an Web — Home"
+            ariaLabel="Qur'an Web — Home"
           >
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-green-50 text-green-900 transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none">
               <svg
@@ -194,19 +248,20 @@ export default function Navbar() {
                 {strings.brandSubtitle}
               </span>
             </span>
-          </Link>
+          </NavLink>
 
           <div className="flex items-center gap-1">
             <ul className="hidden items-center gap-1 lg:flex">
               {primaryLinks.map((link) => (
                 <li key={link.href}>
-                  <Link
+                  <NavLink
                     href={link.href}
-                    aria-current={isActive(pathname, link.href) ? "page" : undefined}
+                    offline={offline}
+                    ariaCurrent={isActive(pathname, link.href) ? "page" : undefined}
                     className={linkClassName(link.href)}
                   >
                     {link.label}
-                  </Link>
+                  </NavLink>
                 </li>
               ))}
               <li>
@@ -256,10 +311,11 @@ export default function Navbar() {
                 >
                   {moreLinks.map((link) => (
                     <li key={link.href}>
-                      <Link
+                      <NavLink
                         href={link.href}
+                        offline={offline}
                         onClick={() => setIsMoreOpen(false)}
-                        aria-current={
+                        ariaCurrent={
                           isActive(pathname, link.href) ? "page" : undefined
                         }
                         className={`flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-green-300 focus-visible:outline-none ${
@@ -270,7 +326,7 @@ export default function Navbar() {
                       >
                         <NavIcon name={link.icon} />
                         {link.label}
-                      </Link>
+                      </NavLink>
                     </li>
                   ))}
                 </ul>
@@ -317,11 +373,12 @@ export default function Navbar() {
             {mobileLinks.map((link) => {
               const active = isActive(pathname, link.href);
               return (
-                <Link
+                <NavLink
                   key={link.href}
                   href={link.href}
+                  offline={offline}
                   onClick={() => setIsMenuOpen(false)}
-                  aria-current={active ? "page" : undefined}
+                  ariaCurrent={active ? "page" : undefined}
                   className={`flex items-center gap-4 rounded-3xl px-5 py-3.5 text-base font-semibold transition-all duration-300 focus-visible:ring-2 focus-visible:ring-green-300 focus-visible:outline-none motion-reduce:transition-none ${
                     active
                       ? "bg-white text-green-900 shadow-lg"
@@ -338,7 +395,7 @@ export default function Navbar() {
                     <NavIcon name={link.icon} />
                   </span>
                   <span>{link.label}</span>
-                </Link>
+                </NavLink>
               );
             })}
           </nav>

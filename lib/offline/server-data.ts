@@ -13,6 +13,7 @@ import { QURAN_TEXT_IDS } from "@/lib/quran/text-choice";
 import { getAllTajwidSegments } from "@/lib/quran/tajwid";
 import {
   APP_VERSION,
+  hashJson,
   BASE_PACK_ID,
   textPackId,
   translationPackId,
@@ -45,11 +46,13 @@ export async function getOfflineManifest(): Promise<OfflineManifest> {
   ];
 
   for (const textId of QURAN_TEXT_IDS) {
+    const textData = getAllAyatText(textId);
     packs.push({
       id: textPackId(textId),
       kind: "text",
       textId,
-      bytes: byteLength(getAllAyatText(textId)),
+      bytes: byteLength(textData),
+      hash: hashJson(textData),
     });
   }
 
@@ -67,6 +70,7 @@ export async function getOfflineManifest(): Promise<OfflineManifest> {
       languageIsoCode: translation.languageIsoCode,
       title: translation.title,
       bytes: byteLength(pack),
+      hash: hashJson(pack),
     } satisfies OfflineManifestPack);
   }
 

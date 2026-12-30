@@ -8,6 +8,7 @@ import Footer from "@/components/layout/footer";
 import ServiceWorkerRegister from "@/components/service-worker-register";
 import ThemeSync from "@/components/theme-sync";
 import LocaleSync from "@/components/locale-sync";
+import OfflineManifestCheck from "@/components/offline-manifest-check";
 
 const poppins = Poppins({
   variable: "--font-poppins",
@@ -76,6 +77,7 @@ export default function RootLayout({
         <ServiceWorkerRegister />
         <ThemeSync />
         <LocaleSync />
+        <OfflineManifestCheck />
         <div className="flex min-h-dvh flex-col">
           <Navbar />
           {/* Ruang untuk header fixed (h-16) agar konten tidak tertutup. */}
