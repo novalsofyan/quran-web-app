@@ -8,7 +8,7 @@ import type { QuranTextId } from "@/lib/quran/text-choice";
 import { QURAN_TEXT_IDS } from "@/lib/quran/text-choice";
 import type { TranslationOption } from "@/lib/quran/translation";
 
-export const APP_VERSION = "1.2.4";
+export const APP_VERSION = "1.2.5";
 
 export const OFFLINE_PACKS_STORAGE_KEY = "quran-web:offline-packs";
 export const OFFLINE_PACKS_EVENT = "quran-web:offline-packs-changed";

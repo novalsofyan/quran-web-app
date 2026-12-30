@@ -52,7 +52,7 @@ export function isChangelogTag(value: string | undefined): value is ChangelogTag
 export const CHANGELOG: ChangelogEntry[] = [
   {
     id: "offline-packs-2026-12-31",
-    version: "1.2.3",
+    version: "1.2.5",
     date: "2026-12-31",
     tag: "feature",
     title: {
@@ -61,9 +61,9 @@ export const CHANGELOG: ChangelogEntry[] = [
       ja: "インストール済みアプリのオフラインパッケージ",
     },
     description: {
-      en: "Download packages from Settings to read every surah and juz without internet. Other texts and translations can be downloaded separately, deleted, or updated all at once. Downloads are now faster. Covers updates 1.2.1 through 1.2.3.",
-      id: "Unduh paket dari Pengaturan untuk membaca semua surat dan juz tanpa internet. Teks dan terjemahan lain bisa diunduh terpisah, dihapus, atau diperbarui sekaligus. Unduhan kini lebih cepat. Mencakup pembaruan 1.2.1 sampai 1.2.3.",
-      ja: "設定からパッケージをダウンロードして、すべてのスーラとジュズをインターネットなしで読めます。他の本文と翻訳は個別にダウンロード、削除、またはまとめて更新できます。ダウンロードも速くなりました。1.2.1 から 1.2.3 の更新をまとめています。",
+      en: "Download packages from Settings to read every surah and juz without internet. Other texts and translations can be downloaded separately, deleted, or updated all at once. Downloads are now faster.",
+      id: "Unduh paket dari Pengaturan untuk membaca semua surat dan juz tanpa internet. Teks dan terjemahan lain bisa diunduh terpisah, dihapus, atau diperbarui sekaligus. Unduhan kini lebih cepat.",
+      ja: "設定からパッケージをダウンロードして、すべてのスーラとジュズをインターネットなしで読めます。他の本文と翻訳は個別にダウンロード、削除、またはまとめて更新できます。ダウンロードも速くなりました。",
     },
   },
   {

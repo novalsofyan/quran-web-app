@@ -44,7 +44,7 @@ describe("paket offline", () => {
   it("compares versions numerically per segment", () => {
     assert.ok(compareVersions("1.2.1", "1.2.0") > 0);
     assert.ok(compareVersions("1.10.0", "1.2.9") > 0);
-    assert.equal(compareVersions(APP_VERSION, "1.2.4"), 0);
+    assert.equal(compareVersions(APP_VERSION, "1.2.5"), 0);
   });
 
   it("marks outdated by content hash for data packs, by version for base", () => {
@@ -129,7 +129,7 @@ describe("paket offline", () => {
     const state: OfflinePacksState = {
       packs: {
         base: {
-          version: "1.2.4",
+          version: "1.2.5",
           bytes: 10,
           downloadedAt: "",
           textId: "msi",
@@ -150,7 +150,7 @@ describe("paket offline", () => {
 
   it("detects app updates and outdated installed packs from manifest", () => {
     const manifest = {
-      version: "1.2.5",
+      version: "1.2.6",
       packs: [
         { id: "base", kind: "base" as const, bytes: null },
         {
@@ -164,7 +164,7 @@ describe("paket offline", () => {
     };
     const state: OfflinePacksState = {
       packs: {
-        base: { version: "1.2.4", bytes: 10, downloadedAt: "" },
+        base: { version: "1.2.5", bytes: 10, downloadedAt: "" },
         "translation:english_saheeh": {
           version: "newhash",
           bytes: 10,
@@ -173,7 +173,7 @@ describe("paket offline", () => {
       },
     };
     assert.equal(isAppUpdateAvailable(manifest), true);
-    assert.equal(isAppUpdateAvailable({ ...manifest, version: "1.2.4" }), false);
+    assert.equal(isAppUpdateAvailable({ ...manifest, version: "1.2.5" }), false);
     assert.equal(isAppUpdateAvailable(null), false);
     assert.deepEqual(getOutdatedPackIds(manifest, state), ["base"]);
     assert.equal(hasOutdatedOfflinePacks(manifest, state), true);
