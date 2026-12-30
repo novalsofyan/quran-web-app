@@ -204,6 +204,11 @@ export interface UIStrings {
   offlinePackNotDownloaded: string;
   offlinePackError: string;
   offlinePackActiveNote: string;
+  appUpdateTitle: string;
+  appUpdateReload: string;
+  dataUpdateTitle: string;
+  dataUpdateView: string;
+  dataUpdateClose: string;
   metadataDescription: string;
 
   lastReadTitle: string;
@@ -550,6 +555,11 @@ const en: UIStrings = {
   offlinePackError: "Download failed. Please try again.",
   offlinePackActiveNote:
     "Included in the basic package (active text/translation when downloaded).",
+  appUpdateTitle: "New version available",
+  appUpdateReload: "Reload",
+  dataUpdateTitle: "Data update available",
+  dataUpdateView: "View",
+  dataUpdateClose: "Close",
   metadataDescription:
     "Read the Qur'an in Uthmani Madinah, MSI, or IndoPak text with English, Indonesian, or Japanese translations — also offline after downloading packages.",
 
@@ -908,6 +918,11 @@ const id: UIStrings = {
   offlinePackError: "Unduhan gagal. Coba lagi ya.",
   offlinePackActiveNote:
     "Termasuk paket dasar (teks/terjemahan aktif saat diunduh).",
+  appUpdateTitle: "Versi baru tersedia",
+  appUpdateReload: "Muat ulang",
+  dataUpdateTitle: "Ada pembaruan data",
+  dataUpdateView: "Lihat",
+  dataUpdateClose: "Tutup",
   metadataDescription:
     "Baca Al-Qur'an teks Utsmani Madinah, MSI, atau IndoPak dengan terjemahan Inggris, Indonesia, atau Jepang — bisa juga offline setelah mengunduh paket.",
 
@@ -1265,6 +1280,11 @@ const ja: UIStrings = {
   offlinePackError: "ダウンロードに失敗しました。もう一度お試しください。",
   offlinePackActiveNote:
     "基本パッケージに含まれます（ダウンロード時のアクティブな本文／翻訳）。",
+  appUpdateTitle: "新しいバージョンがあります",
+  appUpdateReload: "再読み込み",
+  dataUpdateTitle: "データの更新があります",
+  dataUpdateView: "表示",
+  dataUpdateClose: "閉じる",
   metadataDescription:
     "ウスマーニー・マディーナ、MSI、インドパークの本文で、英語・インドネシア語・日本語の翻訳付きクルアーンを読めます — パッケージをダウンロードすればオフラインでも。",
 

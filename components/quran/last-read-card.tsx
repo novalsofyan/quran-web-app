@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
-import Link from "next/link";
+import AppLink from "@/components/ui/app-link";
 import {
   clearLastRead,
   formatRelativeTime,
@@ -81,9 +81,9 @@ export default function LastReadCard() {
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          <Link href={continueHref} className="btn-secondary">
+          <AppLink href={continueHref} className="btn-secondary">
             {strings.lastReadContinue}
-          </Link>
+          </AppLink>
           <button
             type="button"
             onClick={clearLastRead}

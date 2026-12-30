@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import AppLink from "@/components/ui/app-link";
 import { dictionaries, type Locale } from "@/lib/i18n/dictionaries";
 import { useClientLocale } from "@/lib/i18n/client";
 import { readSettings } from "@/lib/settings";
@@ -9,14 +9,14 @@ import {
   parseQuranTextId,
   type QuranTextId,
 } from "@/lib/quran/text-choice";
-import {
-  offlineMetaUrl,
-  offlineTextUrl,
-  offlineTranslationUrl,
-  type OfflineMetaPayload,
-} from "@/lib/offline/packs";
 import { useOnline } from "@/lib/offline/client";
-import { DEFAULT_TRANSLATION_BY_LOCALE } from "@/lib/i18n/dictionaries";
+import { usePwaLocalMode } from "@/components/pwa/pwa-local-context";
+import {
+  loadOfflineMeta,
+  loadOfflineText,
+  loadOfflineTranslation,
+} from "@/lib/offline/local-cache";
+import { resolveTranslationKey } from "@/lib/quran/translation";
 
 export interface VerseOfTheDayInitial {
   nomorSurat: number;
@@ -64,36 +64,36 @@ export default function VerseOfTheDayClient({
   initialLocale,
   fontClassNames,
 }: {
-  initial: VerseOfTheDayInitial;
+  initial: VerseOfTheDayInitial | null;
   initialLocale: Locale;
   fontClassNames: Record<QuranTextId, string>;
 }) {
   const locale = useClientLocale(initialLocale);
   const strings = dictionaries[locale];
   const online = useOnline();
-  const [offlineVerse, setOfflineVerse] = useState<VerseState>(initial);
-  const verse = online ? initial : offlineVerse;
+  const localMode = usePwaLocalMode();
+  const useLocal = localMode || !online;
+  const [localVerse, setLocalVerse] = useState<VerseState | null>(initial);
+  const verse = useLocal ? localVerse : initial;
 
   useEffect(() => {
-    if (online) return;
+    if (!useLocal) return;
     let cancelled = false;
     void (async () => {
       try {
         const settings = readSettings();
         const textId = parseQuranTextId(settings.quranTextId);
-        const translationKey =
-          DEFAULT_TRANSLATION_BY_LOCALE[locale] ??
-          DEFAULT_TRANSLATION_BY_LOCALE.en;
-        const [metaRes, textRes, transRes] = await Promise.all([
-          fetch(offlineMetaUrl()),
-          fetch(offlineTextUrl(textId)),
-          fetch(offlineTranslationUrl(translationKey)),
+        const meta = await loadOfflineMeta();
+        const translationKey = resolveTranslationKey(
+          meta.translations,
+          locale,
+          settings.translationKey,
+        );
+        const [text, trans] = await Promise.all([
+          loadOfflineText(textId),
+          loadOfflineTranslation(translationKey),
         ]);
-        if (!metaRes.ok || !textRes.ok || !transRes.ok) return;
-        const meta = (await metaRes.json()) as OfflineMetaPayload;
-        const text = (await textRes.json()) as Record<string, string[]>;
-        const trans = (await transRes.json()) as Array<Array<[string, string]>>;
-        const counts = meta.surah.map((s) => s.jumlahAyatByText.uthmani);
+        const counts = meta.surah.map((s) => s.jumlahAyatByText[textId]);
         const total = counts.reduce((sum, n) => sum + n, 0);
         const position = positionByGlobalIndex(counts, todayGlobalIndex(total));
         if (cancelled || !position) return;
@@ -102,15 +102,32 @@ export default function VerseOfTheDayClient({
         const translation = trans[nomorSurat - 1]?.[nomorAyat - 1]?.[0];
         const namaLatin = meta.surah[nomorSurat - 1]?.namaLatin;
         if (!arabicText || !translation || !namaLatin) return;
-        setOfflineVerse({ nomorSurat, nomorAyat, namaLatin, translation, arabicText, textId });
+        setLocalVerse({ nomorSurat, nomorAyat, namaLatin, translation, arabicText, textId });
       } catch {
-        // Paket belum lengkap: tetap tampilkan data awal dari server.
+        // Paket belum lengkap: tetap tampilkan data awal bila ada.
       }
     })();
     return () => {
       cancelled = true;
     };
-  }, [online, locale]);
+  }, [useLocal, locale]);
+
+  if (!verse) {
+    return (
+      <section
+        aria-label={strings.verseOfDayTitle}
+        aria-busy="true"
+        className="animate-fade-up mx-auto w-full max-w-6xl px-4 pb-14 sm:px-6"
+      >
+        <div className="animate-pulse rounded-3xl border border-green-900/10 bg-white p-6 shadow-sm sm:p-8 dark:border-white/10 dark:bg-neutral-900">
+          <div className="h-3 w-28 rounded-full bg-green-200 dark:bg-neutral-800" />
+          <div className="mt-4 h-8 w-3/4 rounded-full bg-green-100 dark:bg-neutral-800" />
+          <div className="mt-4 h-4 w-full rounded-full bg-green-100 dark:bg-neutral-800" />
+          <div className="mt-2 h-4 w-2/3 rounded-full bg-green-100 dark:bg-neutral-800" />
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section
@@ -135,21 +152,12 @@ export default function VerseOfTheDayClient({
           <span className="text-sm font-semibold text-green-900 dark:text-green-200">
             QS. {verse.namaLatin} ({verse.nomorSurat}): {verse.nomorAyat}
           </span>
-          {online ? (
-            <Link
-              href={`/quran-apps/${verse.nomorSurat}#ayat-${verse.nomorAyat}`}
-              className="text-sm font-semibold text-green-700 transition-all duration-300 hover:-translate-x-0.5 hover:text-green-900 dark:text-green-300 dark:hover:text-green-100"
-            >
-              {strings.verseOfDayRead}
-            </Link>
-          ) : (
-            <a
-              href={`/quran-apps/${verse.nomorSurat}#ayat-${verse.nomorAyat}`}
-              className="text-sm font-semibold text-green-700 transition-all duration-300 hover:-translate-x-0.5 hover:text-green-900 dark:text-green-300 dark:hover:text-green-100"
-            >
-              {strings.verseOfDayRead}
-            </a>
-          )}
+          <AppLink
+            href={`/quran-apps/${verse.nomorSurat}#ayat-${verse.nomorAyat}`}
+            className="text-sm font-semibold text-green-700 transition-all duration-300 hover:-translate-x-0.5 hover:text-green-900 dark:text-green-300 dark:hover:text-green-100"
+          >
+            {strings.verseOfDayRead}
+          </AppLink>
         </div>
       </div>
     </section>

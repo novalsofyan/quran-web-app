@@ -2,9 +2,14 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 import {
+  OFFLINE_MANIFEST_EVENT,
+  OFFLINE_MANIFEST_STORAGE_KEY,
   OFFLINE_PACKS_EVENT,
   emptyOfflinePacksState,
+  hasOutdatedOfflinePacks,
+  isAppUpdateAvailable,
   readOfflinePacksState,
+  type OfflineManifest,
   type OfflinePacksState,
 } from "./packs";
 
@@ -79,6 +84,64 @@ export function useOfflinePacksState(): OfflinePacksState {
     getPacksSnapshot,
     getPacksServerSnapshot,
   );
+}
+
+// --- Manifest paket terakhir --------------------------------------------
+
+function subscribeManifest(onChange: () => void): () => void {
+  window.addEventListener(OFFLINE_MANIFEST_EVENT, onChange);
+  window.addEventListener("storage", onChange);
+  return () => {
+    window.removeEventListener(OFFLINE_MANIFEST_EVENT, onChange);
+    window.removeEventListener("storage", onChange);
+  };
+}
+
+let manifestCache: OfflineManifest | null = null;
+let manifestCacheRaw: string | null = null;
+
+function getManifestSnapshot(): OfflineManifest | null {
+  const raw = (() => {
+    try {
+      return window.localStorage.getItem(OFFLINE_MANIFEST_STORAGE_KEY);
+    } catch {
+      return null;
+    }
+  })();
+  if (manifestCacheRaw === raw) return manifestCache;
+  manifestCacheRaw = raw;
+  try {
+    const parsed = raw ? (JSON.parse(raw) as OfflineManifest) : null;
+    manifestCache =
+      parsed && typeof parsed === "object" && Array.isArray(parsed.packs)
+        ? parsed
+        : null;
+  } catch {
+    manifestCache = null;
+  }
+  return manifestCache;
+}
+
+/** Manifest paket terakhir yang berhasil diambil (localStorage). */
+export function useLastManifest(): OfflineManifest | null {
+  return useSyncExternalStore(
+    subscribeManifest,
+    getManifestSnapshot,
+    () => null,
+  );
+}
+
+/** Ada versi aplikasi lebih baru di manifest dibanding versi yang berjalan. */
+export function useAppUpdateAvailable(): boolean {
+  const manifest = useLastManifest();
+  return isAppUpdateAvailable(manifest);
+}
+
+/** Ada paket offline terpasang yang isinya sudah usang dibanding manifest. */
+export function useOutdatedOfflinePacks(): boolean {
+  const manifest = useLastManifest();
+  const packsState = useOfflinePacksState();
+  return hasOutdatedOfflinePacks(manifest, packsState);
 }
 
 // --- Mode PWA (installed app) --------------------------------------------

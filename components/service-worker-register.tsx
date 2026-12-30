@@ -10,9 +10,11 @@ export default function ServiceWorkerRegister() {
     if (!("serviceWorker" in navigator)) return;
 
     const registerSW = () => {
-      navigator.serviceWorker.register("/sw.js").catch((error) => {
-        console.error("Service Worker registration failed:", error);
-      });
+      navigator.serviceWorker
+        .register("/sw.js", { updateViaCache: "none" })
+        .catch((error) => {
+          console.error("Service Worker registration failed:", error);
+        });
     };
 
     window.addEventListener("load", registerSW);

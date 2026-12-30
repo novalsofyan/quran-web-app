@@ -8,6 +8,7 @@ import {
   type TranslationOption,
 } from "@/lib/quran/translation";
 import { writeSettings } from "@/lib/settings";
+import { usePwaLocalMode } from "@/components/pwa/pwa-local-context";
 import type { Locale } from "@/lib/i18n/dictionaries";
 
 interface TranslationPickerProps {
@@ -44,6 +45,7 @@ export default function TranslationPicker({
   unavailableNote,
 }: TranslationPickerProps) {
   const router = useRouter();
+  const localMode = usePwaLocalMode();
   const [selectedKey, setSelectedKey] = useState(initialKey);
 
   // Sinkronkan pilihan dari server (mis. setelah ganti bahasa/refresh)
@@ -66,7 +68,7 @@ export default function TranslationPicker({
     setSelectedKey(key);
     tulisCookieTerjemahan(key);
     onSelect?.();
-    router.refresh();
+    if (!localMode) router.refresh();
   };
 
   return (

@@ -8,6 +8,8 @@
 // Semua pembaruan pada tanggal yang sama digabung menjadi satu entri
 // "Pembaruan besar" (keputusan pemilik 2026-12-27). Bukan daftar semua
 // commit: hanya milestone penting yang dikelompokkan, urut terbaru dulu.
+// Aturan tanggal: satu tanggal satu entri — gabungkan semua pembaruan pada
+// tanggal yang sama ke entri itu dan pakai versi tertinggi hari itu.
 //
 // Untuk menambah entri baru: tambahkan di AWAL array CHANGELOG.
 // Maksimal 10 entri ditampilkan per halaman (lihat CHANGELOG_PAGE_SIZE).
@@ -49,24 +51,8 @@ export function isChangelogTag(value: string | undefined): value is ChangelogTag
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
-    id: "offline-packs-groups-2026-12-31",
-    version: "1.2.3",
-    date: "2026-12-31",
-    tag: "ui",
-    title: {
-      en: "Offline packages: grouped, faster, always up to date",
-      id: "Paket offline: berkelompok, lebih cepat, selalu terbaru",
-      ja: "オフラインパッケージ：グループ化、高速化、常に最新",
-    },
-    description: {
-      en: "Optional offline packages in Settings are now grouped (Qur'an texts, translations by language, others) and collapsed by default. Downloads run faster in parallel without re-downloading cached app files, the active text/translation from the basic package counts as downloaded, and only changed packages are marked for update with one “Update all” button.",
-      id: "Paket offline tambahan di Pengaturan sekarang berkelompok (teks Al-Qur'an, terjemahan per bahasa, lainnya) dan terlipat secara default. Unduhan berjalan paralel lebih cepat tanpa mengunduh ulang file aplikasi yang sudah ter-cache, teks/terjemahan aktif dari paket dasar dihitung sudah terunduh, dan hanya paket yang berubah yang ditandai untuk diperbarui lewat satu tombol “Perbarui semua”.",
-      ja: "設定の追加オフラインパッケージはグループ化され（クルアーン本文、言語別の翻訳、その他）、既定で折りたたまれました。ダウンロードは並行処理で高速化され、キャッシュ済みのアプリファイルは再取得せず、基本パッケージのアクティブな本文／翻訳はダウンロード済みとして扱われ、変更があったパッケージだけが「すべて更新」ボタンで更新対象になります。",
-    },
-  },
-  {
     id: "offline-packs-2026-12-31",
-    version: "1.2.1",
+    version: "1.2.3",
     date: "2026-12-31",
     tag: "feature",
     title: {
@@ -75,9 +61,9 @@ export const CHANGELOG: ChangelogEntry[] = [
       ja: "インストール済みアプリのオフラインパッケージ",
     },
     description: {
-      en: "In the installed app (Settings), you can now download a basic package (all pages, app files and fonts, tajwid data, the active Qur'an text and translation) and optional packages for other texts and translations — each with its size, progress, cancel, delete, and retry, plus a “Download all” button and an update button when a new version is available. After downloading, every surah and juz can be opened without internet, even ones never opened before. Page titles and all texts now follow your language even offline. The Privacy Policy has been updated.",
-      id: "Di aplikasi terpasang (Pengaturan), sekarang kamu bisa mengunduh paket dasar (semua halaman, file aplikasi dan font, data tajwid, teks Al-Qur'an dan terjemahan yang aktif) dan paket opsional untuk teks dan terjemahan lain — masing-masing dengan ukuran, progress, batal, hapus, coba ulang, plus tombol “Unduh semua” dan tombol perbarui bila ada versi baru. Setelah diunduh, semua surat dan juz bisa dibuka tanpa internet, termasuk yang belum pernah dibuka. Judul tab dan semua teks kini mengikuti bahasamu bahkan saat offline. Kebijakan Privasi sudah diperbarui.",
-      ja: "インストール済みアプリ（設定）で、基本パッケージ（全ページ、アプリファイルとフォント、タジュウィードのデータ、アクティブなクルアーン本文と翻訳）と、他の本文・翻訳向けの任意パッケージをダウンロードできるようになりました。各パッケージにはサイズ、進行状況、キャンセル、削除、再試行があり、「すべてダウンロード」ボタンと新しいバージョンがあるときの更新ボタンも付いています。ダウンロード後は、まだ開いたことのないスーラやジュズも含め、すべてのスーラとジュズをインターネットなしで開けます。ページのタイトルとすべてのテキストがオフラインでもあなたの言語に従うようになりました。プライバシーポリシーも更新されています。",
+      en: "Download packages from Settings to read every surah and juz without internet. Other texts and translations can be downloaded separately, deleted, or updated all at once. Downloads are now faster. Covers updates 1.2.1 through 1.2.3.",
+      id: "Unduh paket dari Pengaturan untuk membaca semua surat dan juz tanpa internet. Teks dan terjemahan lain bisa diunduh terpisah, dihapus, atau diperbarui sekaligus. Unduhan kini lebih cepat. Mencakup pembaruan 1.2.1 sampai 1.2.3.",
+      ja: "設定からパッケージをダウンロードして、すべてのスーラとジュズをインターネットなしで読めます。他の本文と翻訳は個別にダウンロード、削除、またはまとめて更新できます。ダウンロードも速くなりました。1.2.1 から 1.2.3 の更新をまとめています。",
     },
   },
   {

@@ -8,7 +8,7 @@ import type { QuranTextId } from "@/lib/quran/text-choice";
 import { QURAN_TEXT_IDS } from "@/lib/quran/text-choice";
 import type { TranslationOption } from "@/lib/quran/translation";
 
-export const APP_VERSION = "1.2.3";
+export const APP_VERSION = "1.2.4";
 
 export const OFFLINE_PACKS_STORAGE_KEY = "quran-web:offline-packs";
 export const OFFLINE_PACKS_EVENT = "quran-web:offline-packs-changed";
@@ -128,6 +128,51 @@ export function isPackOutdated(
   if (record === undefined) return false;
   if (options.packHash) return record.version !== options.packHash;
   return compareVersions(record.version, options.manifestVersion) < 0;
+}
+
+/** Apakah teks & terjemahan aktif sudah tersedia di paket offline
+ *  (termasuk yang ikut terbundel di paket dasar). */
+export function hasActiveOfflinePair(
+  state: OfflinePacksState,
+  textId: QuranTextId,
+  translationKey: string,
+): boolean {
+  return (
+    getAvailableTextIds(state).has(textId) &&
+    getAvailableTranslationKeys(state).has(translationKey)
+  );
+}
+
+/** Ada versi aplikasi yang lebih baru di manifest dibanding APP_VERSION
+ *  yang sedang berjalan di halaman ini. */
+export function isAppUpdateAvailable(
+  manifest: OfflineManifest | null | undefined,
+): boolean {
+  if (!manifest?.version) return false;
+  return compareVersions(manifest.version, APP_VERSION) > 0;
+}
+
+/** Daftar paket terpasang yang isinya sudah berbeda dari manifest. */
+export function getOutdatedPackIds(
+  manifest: OfflineManifest | null | undefined,
+  state: OfflinePacksState,
+): string[] {
+  if (!manifest) return [];
+  return manifest.packs
+    .filter((pack) =>
+      isPackOutdated(state.packs[pack.id], {
+        manifestVersion: manifest.version,
+        packHash: pack.hash,
+      }),
+    )
+    .map((pack) => pack.id);
+}
+
+export function hasOutdatedOfflinePacks(
+  manifest: OfflineManifest | null | undefined,
+  state: OfflinePacksState,
+): boolean {
+  return getOutdatedPackIds(manifest, state).length > 0;
 }
 
 /**
@@ -289,12 +334,12 @@ export function packSentinelUrl(packId: string): string {
   return offlineMetaUrl();
 }
 
-/** Halaman HTML paket dasar: halaman statis + satu dokumen shell surat
- *  (`/quran-apps/1`) dan satu shell juz (`/quran-apps/juz/1`). Service
- *  worker menyajikan shell ini untuk navigasi surat/juz mana pun saat
- *  offline (Reader menurunkan nomor surat/juz dari URL dan merender
- *  ayatnya dari JSON paket) — mengunduh 144 dokumen penuh berisi ayat
- *  akan membengkak >100 MB tanpa manfaat tambahan. */
+/** Halaman HTML paket dasar: halaman statis aplikasi (termasuk /offline
+ *  sebagai shell netral). Surat/juz tidak diunduh sebagai dokumen per
+ *  rute; saat paket aktif tersedia, PwaLocalShell merender surat/juz dari
+ *  JSON lokal berdasarkan URL, dan navigasi antar rute berjalan
+ *  client-side. Dengan begitu tidak ada shell surat/juz lain yang bisa
+ *  tampil keliru. */
 export const BASE_PAGE_URLS: string[] = [
   "/",
   "/quran-apps",
@@ -312,8 +357,6 @@ export const BASE_PAGE_URLS: string[] = [
   "/img/apple-touch-icon.png",
   "/img/web-app-manifest-192x192.png",
   "/img/web-app-manifest-512x512.png",
-  "/quran-apps/1",
-  "/quran-apps/juz/1",
 ];
 
 /** Ambil URL aset internal (`/_next/…`, `/img/…`) dari HTML halaman.
